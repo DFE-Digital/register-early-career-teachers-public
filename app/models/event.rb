@@ -1,4 +1,6 @@
 class Event < ApplicationRecord
+  include APIReactions
+
   EVENT_TYPES = %w[
     active_lead_provider_created
     active_lead_provider_deleted
@@ -123,7 +125,7 @@ class Event < ApplicationRecord
     api_client_created
     api_client_updated
     api_client_secret_rotated
-  ].freeze
+  ].concat(API_REACTION_EVENT_TYPES).freeze
 
   belongs_to :author, class_name: "User"
   belongs_to :user

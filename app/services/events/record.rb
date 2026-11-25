@@ -129,7 +129,7 @@ module Events
 
     def record_event!
       check_relationship_attributes_are_persisted
-      Event.create!(**attributes)
+      Event.create!(**attributes).tap { Reactor.dispatch(it) }
     end
 
     # Induction Period Events
@@ -1751,6 +1751,30 @@ module Events
         contract_period:,
         happened_at: Time.zone.now
       ).record_event!
+    end
+
+    def self.record_api_mentorship_created_event!(lead_provider:, mentorship_period:, in_reaction_to:, payload:)
+      event_type = :api_mentorship_created
+      heading = "Mentorship created for #{lead_provider.name}"
+      metadata = { in_reaction_to_event_id: in_reaction_to&.id, payload: }
+
+      new(event_type:, author: Events::SystemAuthor.new, heading:, lead_provider:, mentorship_period:, metadata:, happened_at: Time.zone.now).record_event!
+    end
+
+    def self.record_api_mentorship_updated_event!(lead_provider:, mentorship_period:, in_reaction_to:, payload:)
+      event_type = :api_mentorship_updated
+      heading = "Mentorship updated for #{lead_provider.name}"
+      metadata = { in_reaction_to_event_id: in_reaction_to&.id, payload: }
+
+      new(event_type:, author: Events::SystemAuthor.new, heading:, lead_provider:, mentorship_period:, metadata:, happened_at: Time.zone.now).record_event!
+    end
+
+    def self.record_api_mentorship_deleted_event!(lead_provider:, mentorship_period:, in_reaction_to:)
+      event_type = :api_mentorship_deleted
+      heading = "Mentorship deleted for #{lead_provider.name}"
+      metadata = { in_reaction_to_event_id: in_reaction_to&.id }
+
+      new(event_type:, author: Events::SystemAuthor.new, heading:, lead_provider:, mentorship_period:, metadata:, happened_at: Time.zone.now).record_event!
     end
 
     def self.relationship_for(record)

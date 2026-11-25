@@ -11,6 +11,8 @@ RSpec.describe "Process batch events" do
     sign_in_as_appropriate_body_user(appropriate_body: appropriate_body_period)
   end
 
+  def perform_batch_jobs = perform_enqueued_jobs(except: Events::ReactToEventJob)
+
   scenario "upload claim CSV then action CSV", :aggregate_failures do
     # action
     page.goto(new_ab_batch_claim_path)
@@ -18,7 +20,7 @@ RSpec.describe "Process batch events" do
     when_i_upload_a_file("valid_complete_claim.csv")
 
     expect(PendingInductionSubmissionBatch.last).to be_processing
-    expect(perform_enqueued_jobs).to be(1)
+    expect(perform_batch_jobs).to be(1)
     expect(PendingInductionSubmissionBatch.last).to be_processed
     expect(Event.all.map(&:heading)).to eq([
       "The Appropriate Body started a bulk claim"
@@ -30,7 +32,7 @@ RSpec.describe "Process batch events" do
     page.get_by_role("button", name: "Claim ECTs").click
 
     expect(PendingInductionSubmissionBatch.last).to be_completing
-    expect(perform_enqueued_jobs).to be(1)
+    expect(perform_batch_jobs).to be(1)
     expect(PendingInductionSubmissionBatch.last).to be_completed
     expect(Event.all.map(&:heading)).to contain_exactly(
       "The Appropriate Body started a bulk claim",
@@ -40,10 +42,10 @@ RSpec.describe "Process batch events" do
     expect(AnalyticsBatchJob).to have_been_enqueued.once
       .with(pending_induction_submission_batch_id: PendingInductionSubmissionBatch.last.id)
     expect(AppropriateBodies::ProcessBatch::RegisterECTJob).to have_been_enqueued.twice
-    expect(perform_enqueued_jobs).to be(3)
+    expect(perform_batch_jobs).to be(3)
     expect(BeginECTInductionJob).to have_been_enqueued.twice
 
-    expect(perform_enqueued_jobs).to be(2)
+    expect(perform_batch_jobs).to be(2)
 
     expect(Event.all.map(&:heading)).to contain_exactly(
       "The Appropriate Body started a bulk claim",
@@ -69,7 +71,7 @@ RSpec.describe "Process batch events" do
     when_i_upload_a_file("valid_complete_action.csv")
 
     expect(PendingInductionSubmissionBatch.last).to be_processing
-    expect(perform_enqueued_jobs).to be(1)
+    expect(perform_batch_jobs).to be(1)
     expect(PendingInductionSubmissionBatch.last).to be_processed
     expect(Event.all.map(&:heading)).to contain_exactly(
       "The Appropriate Body started a bulk claim",
@@ -94,7 +96,7 @@ RSpec.describe "Process batch events" do
     page.get_by_role("button", name: "Record outcomes").click
 
     expect(PendingInductionSubmissionBatch.last).to be_completing
-    expect(perform_enqueued_jobs).to be(1)
+    expect(perform_batch_jobs).to be(1)
     expect(PendingInductionSubmissionBatch.last).to be_completed
     expect(Event.all.map(&:heading)).to contain_exactly(
       "The Appropriate Body started a bulk claim",
@@ -114,10 +116,10 @@ RSpec.describe "Process batch events" do
     expect(AnalyticsBatchJob).to have_been_enqueued.once
       .with(pending_induction_submission_batch_id: PendingInductionSubmissionBatch.last.id)
     expect(AppropriateBodies::ProcessBatch::RecordPassJob).to have_been_enqueued.twice
-    expect(perform_enqueued_jobs).to be(3)
+    expect(perform_batch_jobs).to be(3)
     expect(PassECTInductionJob).to have_been_enqueued.twice
 
-    expect(perform_enqueued_jobs).to be(2)
+    expect(perform_batch_jobs).to be(2)
 
     expect(Event.all.map(&:heading)).to contain_exactly(
       "The Appropriate Body started a bulk claim",
