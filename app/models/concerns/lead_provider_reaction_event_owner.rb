@@ -6,22 +6,24 @@ module LeadProviderReactionEventOwner
       def latest_relevant_timestamp(lead_provider:)
         api_creation_and_update_reaction_events.where(lead_provider:).maximum(:happened_at)
       end
-
-      def latest_emitted_payload(lead_provider:)
-        where(lead_provider:).order(:id).last&.metadata&.dig("payload")
-      end
-
-      def lead_providers_no_longer_involved
-        latest_event_ids = group(:lead_provider_id).select("MAX(events.id)")
-
-        LeadProvider
-          .where(id: Event.api_creation_and_update_reaction_events.where(id: latest_event_ids).select(:lead_provider_id))
-          .where.not(id: proxy_association.owner.involved_lead_providers.select(:id))
-      end
     end
 
-    delegate :latest_relevant_timestamp, :latest_emitted_payload, :lead_providers_no_longer_involved, to: :api_reaction_events
+    delegate :latest_relevant_timestamp, to: :api_reaction_events
   end
 
-  def involved_lead_providers = raise(NotImplementedError)
+  class_methods do
+    def involved_lead_provider_ids = raise(NotImplementedError)
+
+    def latest_api_reaction_events
+      foreign_key = reflect_on_association(:api_reaction_events).foreign_key
+
+      Event
+        .api_reaction_events
+        .where(foreign_key => select(:id))
+        .select("DISTINCT ON (events.#{foreign_key}, events.lead_provider_id) events.*")
+        .order(foreign_key.to_sym, :lead_provider_id, id: :desc)
+        .group_by(&foreign_key.to_sym)
+        .transform_values { it.index_by(&:lead_provider_id) }
+    end
+  end
 end
