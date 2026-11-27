@@ -36,7 +36,7 @@ module Induction
     end
 
     def clear_trs_responses
-      TRS::FakeTeacherStore.new.clear_all_options
+      TRS::FakeTeacherStore.new.clear_all
     end
 
     # @param label [Symbol] the sceanrio identifier
