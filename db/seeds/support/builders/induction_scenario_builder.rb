@@ -35,6 +35,10 @@ module Induction
       @trn_prefixes = []
     end
 
+    def clear_trs_responses
+      TRS::FakeTeacherStore.new.clear_all_options
+    end
+
     # @param label [Symbol] the sceanrio identifier
     # @param id [Integer] the ID encoded into the TRN
     # @yieldparam trn [String]
