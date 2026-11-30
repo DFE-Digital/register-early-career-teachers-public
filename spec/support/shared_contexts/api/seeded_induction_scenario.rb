@@ -16,6 +16,9 @@ RSpec.shared_context "seeded induction API request scenarios" do
 
   include_context "test TRS API returns a teacher"
 
+  # Seeding data exceeds the 3s request timeout allowance in the CI.
+  metadata[:request_timeout] = 30
+
   let(:appropriate_body_name) { "Golden Leaf Teaching School Hub" }
 
   let(:appropriate_body_period) do
