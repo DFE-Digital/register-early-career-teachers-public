@@ -39,7 +39,6 @@ class MentorshipPeriod < ApplicationRecord
     for_mentee(ECTAtSchoolPeriod.where(teacher_id:).select(:id))
       .or(for_mentor(MentorAtSchoolPeriod.where(teacher_id:).select(:id)))
   }
-  scope :affected_by, ->(event) { where(id: event.mentorship_period_id).or(involving_teacher(event.teacher_id)) }
 
   refresh_metadata -> { mentee.teacher }, on_event: %i[create destroy update]
 

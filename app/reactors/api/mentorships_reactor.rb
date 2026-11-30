@@ -3,7 +3,7 @@ module API
     def reacts_to?(event) = event.mentorship_period_id.present? || event.teacher_id.present?
 
     def react_to!(event)
-      MentorshipPeriod.affected_by(event).find_each do |mentorship_period|
+      mentorship_periods_affected_by(event).find_each do |mentorship_period|
         mentorship_period.with_lock do
           emit_reaction_events!(resource: mentorship_period, in_reaction_to: event)
         end
@@ -11,6 +11,10 @@ module API
     end
 
   private
+
+    def mentorship_periods_affected_by(event)
+      MentorshipPeriod.where(id: event.mentorship_period_id).or(MentorshipPeriod.involving_teacher(event.teacher_id))
+    end
 
     def payload_for(resource:, **)
       mentor = resource.mentor

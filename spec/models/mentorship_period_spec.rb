@@ -16,9 +16,8 @@ describe MentorshipPeriod do
     it { is_expected.to have_many(:api_reaction_events).class_name("Event") }
   end
 
-  describe ".affected_by" do
-    it "returns the event's mentorship period and the mentorship periods of the event's teacher" do
-      mentorship_period = FactoryBot.create(:mentorship_period)
+  describe ".involving_teacher" do
+    it "returns the mentorship periods where the teacher is the mentee or the mentor" do
       mentored_by_teacher = FactoryBot.create(:mentorship_period)
       mentoring_teacher = FactoryBot.create(:mentorship_period)
       FactoryBot.create(:mentorship_period)
@@ -26,7 +25,7 @@ describe MentorshipPeriod do
       teacher = mentored_by_teacher.mentor.teacher
       mentoring_teacher.mentee.update!(teacher:)
 
-      expect(MentorshipPeriod.affected_by(Event.new(mentorship_period:, teacher:))).to contain_exactly(mentorship_period, mentored_by_teacher, mentoring_teacher)
+      expect(MentorshipPeriod.involving_teacher(teacher.id)).to contain_exactly(mentored_by_teacher, mentoring_teacher)
     end
   end
 
