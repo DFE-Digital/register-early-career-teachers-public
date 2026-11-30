@@ -279,6 +279,23 @@ RSpec.describe Teachers::TRN::Merge do
             expect(destination_ect_training_period.reload.finished_on).to eq(Time.zone.today)
             expect(destination_mentorship_period.reload.finished_on).to eq(Time.zone.today)
           end
+
+          context "when the destination has periods which start in the future" do
+            let(:second_period_started_on) { Date.tomorrow }
+            let(:second_period_finished_on) { nil }
+
+            it "destroys future ECT periods" do
+              expect(ECTAtSchoolPeriods::Destroy).to receive(:call).with(
+                ect_at_school_period: destination_ect_at_school_period,
+                actioned_at: Date.current,
+                author: anything
+              ).and_call_original
+
+              expect { merge! }.to change {
+                ECTAtSchoolPeriod.exists?(destination_ect_at_school_period.id)
+              }.from(true).to(false)
+            end
+          end
         end
       end
 
@@ -317,6 +334,16 @@ RSpec.describe Teachers::TRN::Merge do
             expect(ect_at_school_period.reload.finished_on).to eq(Time.zone.today)
             expect(ect_training_period.reload.finished_on).to eq(Time.zone.today)
             expect(source_mentorship_period.reload.finished_on).to eq(Time.zone.today)
+          end
+
+          context "when the source has unstarted ECT periods" do
+            let(:first_period_started_on) { Date.tomorrow }
+
+            it "destroys the unstarted ECT periods at the destination" do
+              expect { merge! }.to change {
+                ECTAtSchoolPeriod.exists?(ect_at_school_period.id)
+              }.from(true).to(false)
+            end
           end
         end
       end
@@ -638,58 +665,93 @@ RSpec.describe Teachers::TRN::Merge do
           let!(:induction_period) do
             FactoryBot.create(:induction_period, :pass, teacher:)
           end
-          let(:second_period_finished_on) { nil }
 
-          it "ends the merged ECT, mentorship and training periods with today's date" do
-            expect(ECTAtSchoolPeriods::Finish).to receive(:new).with(
-              ect_at_school_period: destination_ect_at_school_period,
-              finished_on: Time.zone.today,
-              author: anything
-            ).and_call_original
+          context "when the destination teacher has an ongoing period" do
+            let(:second_period_finished_on) { nil }
 
-            merge!
+            it "ends the merged ECT, mentorship and training periods with today's date" do
+              expect(ECTAtSchoolPeriods::Finish).to receive(:new).with(
+                ect_at_school_period: destination_ect_at_school_period,
+                finished_on: Time.zone.today,
+                author: anything
+              ).and_call_original
 
-            expect(destination_ect_at_school_period.reload.finished_on).to eq(Time.zone.today)
-            expect(destination_ect_training_period.reload.finished_on).to eq(Time.zone.today)
-            expect(destination_mentorship_period.reload.finished_on).to eq(Time.zone.today)
+              merge!
+
+              expect(destination_ect_at_school_period.reload.finished_on).to eq(Time.zone.today)
+              expect(destination_ect_training_period.reload.finished_on).to eq(Time.zone.today)
+              expect(destination_mentorship_period.reload.finished_on).to eq(Time.zone.today)
+            end
+          end
+
+          context "when the destination teacher has periods which start in the future" do
+            let!(:future_ect_at_school_period) do
+              FactoryBot.create(:ect_at_school_period,
+                                teacher: destination,
+                                started_on: Date.tomorrow,
+                                finished_on: 2.days.from_now)
+            end
+
+            it "destroys the future ECT periods at the destination" do
+              expect { merge! }.to change {
+                ECTAtSchoolPeriod.exists?(future_ect_at_school_period.id)
+              }.from(true).to(false)
+            end
           end
         end
 
         context "when the destination teacher has completed induction" do
           let!(:induction_period) { FactoryBot.create(:induction_period, :pass, teacher: destination) }
 
-          let!(:overlapping_training_period) do
-            FactoryBot.create(:training_period,
-                              :for_ect,
-                              :with_school_partnership,
-                              school_partnership: ect_training_period.school_partnership,
-                              ect_at_school_period: overlapping_ect_period,
-                              started_on: overlapping_period_started_on,
-                              finished_on: overlapping_period_finished_on)
+          context "when the source teacher has an ongoing period" do
+            let!(:overlapping_training_period) do
+              FactoryBot.create(:training_period,
+                                :for_ect,
+                                :with_school_partnership,
+                                school_partnership: ect_training_period.school_partnership,
+                                ect_at_school_period: overlapping_ect_period,
+                                started_on: overlapping_period_started_on,
+                                finished_on: overlapping_period_finished_on)
+            end
+
+            let!(:overlapping_mentorship_period) do
+              FactoryBot.create(:mentorship_period,
+                                mentee: overlapping_ect_period,
+                                mentor:,
+                                started_on: overlapping_period_started_on,
+                                finished_on: overlapping_period_finished_on)
+            end
+
+            let(:overlapping_period_finished_on) { nil }
+
+            it "ends the merged ECT, mentorship and training periods with today's date" do
+              expect(ECTAtSchoolPeriods::Finish).to receive(:new).with(
+                ect_at_school_period: destination_ect_at_school_period,
+                finished_on: Time.zone.today,
+                author: anything
+              ).and_call_original
+
+              merge!
+
+              expect(destination_ect_at_school_period.reload.finished_on).to eq(Time.zone.today)
+              expect(destination_ect_training_period.reload.finished_on).to eq(Time.zone.today)
+              expect(destination_mentorship_period.reload.finished_on).to eq(Time.zone.today)
+            end
           end
 
-          let!(:overlapping_mentorship_period) do
-            FactoryBot.create(:mentorship_period,
-                              mentee: overlapping_ect_period,
-                              mentor:,
-                              started_on: overlapping_period_started_on,
-                              finished_on: overlapping_period_finished_on)
-          end
+          context "when the source teacher has a period which starts in the future" do
+            let!(:future_ect_at_school_period) do
+              FactoryBot.create(:ect_at_school_period,
+                                teacher: source,
+                                started_on: 1.month.from_now,
+                                finished_on: 2.months.from_now)
+            end
 
-          let(:overlapping_period_finished_on) { nil }
-
-          it "ends the merged ECT, mentorship and training periods with today's date" do
-            expect(ECTAtSchoolPeriods::Finish).to receive(:new).with(
-              ect_at_school_period: destination_ect_at_school_period,
-              finished_on: Time.zone.today,
-              author: anything
-            ).and_call_original
-
-            merge!
-
-            expect(destination_ect_at_school_period.reload.finished_on).to eq(Time.zone.today)
-            expect(destination_ect_training_period.reload.finished_on).to eq(Time.zone.today)
-            expect(destination_mentorship_period.reload.finished_on).to eq(Time.zone.today)
+            it "destroys future ect_at_school_periods" do
+              expect { merge! }.to change {
+                ECTAtSchoolPeriod.exists?(future_ect_at_school_period.id)
+              }.from(true).to(false)
+            end
           end
         end
       end

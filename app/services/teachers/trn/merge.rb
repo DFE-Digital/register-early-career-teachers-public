@@ -19,7 +19,8 @@ module Teachers
           move_teacher_id_changes
           move_data
           move_mentor_ineligibility_data
-          finish_ongoing_ect_periods!
+          destroy_unstarted_ect_periods_if_induction_complete!
+          finish_ongoing_ect_periods_if_induction_complete!
           record_teacher_id_change
           refresh_metadata
           record_merge_event
@@ -130,7 +131,7 @@ module Teachers
         )
       end
 
-      def finish_ongoing_ect_periods!
+      def finish_ongoing_ect_periods_if_induction_complete!
         return if destination.reload.induction_periods.unfinished.exists?
 
         destination.ect_at_school_periods.reload.unfinished.each do |ect_at_school_period|
@@ -139,6 +140,18 @@ module Teachers
             finished_on: Time.zone.today,
             author:
           ).finish!
+        end
+      end
+
+      def destroy_unstarted_ect_periods_if_induction_complete!
+        return if destination.reload.induction_periods.unfinished.exists?
+
+        destination.ect_at_school_periods.reload.started_after(Date.current).each do |ect_at_school_period|
+          ::ECTAtSchoolPeriods::Destroy.call(
+            ect_at_school_period:,
+            actioned_at: Date.current,
+            author:
+          )
         end
       end
 
