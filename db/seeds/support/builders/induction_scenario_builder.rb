@@ -174,6 +174,8 @@ module Induction
       @trs_options = {}
     end
 
+    def teacher(...) = TeacherHistories::TeacherBuilder.teacher(...)
+
     def seed(count: 1)
       count.times do |index|
         trn = teacher_trn(index)

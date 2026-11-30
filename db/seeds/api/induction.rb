@@ -19,8 +19,6 @@ umber_teaching_school_hub = AppropriateBodyPeriod.with_display_name("Umber Teach
 # 31 Aug 2011 -> now
 istip = AppropriateBodyPeriod.with_display_name("Independent Schools Teacher Induction Panel (ISTIP)").first!
 
-def teacher(...) = TeacherHistories::TeacherBuilder.teacher(...)
-
 # Each scenario needs a trs_responds_with if seeded into an environment with ENABLE_FAKE_TRS_API: false
 # so that we can determine that we should use the TRS::FakeAPIClient for these TRNs
 Induction::ScenarioBuilder.define do
