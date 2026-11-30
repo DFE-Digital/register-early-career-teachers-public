@@ -92,6 +92,24 @@ RSpec.describe API::MentorshipsReactor do
         )
       end
 
+      context "when the school's URN is replaced" do
+        let(:gias_school) { FactoryBot.create(:gias_school, :with_school, status: :closed, closed_on: Date.yesterday) }
+        let(:school) { gias_school.school }
+        let(:successor_gias_school) { FactoryBot.create(:gias_school, status: :open) }
+
+        before do
+          FactoryBot.create(:gias_school_link, :successor_unique, from_gias_school: gias_school, to_gias_school: successor_gias_school)
+        end
+
+        it "updates the lead provider with the new URN" do
+          expect { GIAS::Reconciliation::Replace.replace!(gias_school) }.to emit_events(
+            [:api_mentorship_updated, { lead_provider: ambition_institute, mentorship_period: }]
+          )
+
+          expect(mentorship_period.latest_emitted_payload(lead_provider: ambition_institute)["school_urn"]).to eq(successor_gias_school.urn)
+        end
+      end
+
       context "when the ECT's lead provider is changed" do
         include_context "safe_schedules"
 
