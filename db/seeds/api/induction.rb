@@ -24,8 +24,6 @@ def teacher(...) = TeacherHistories::TeacherBuilder.teacher(...)
 # Each scenario needs a trs_responds_with if seeded into an environment with ENABLE_FAKE_TRS_API: false
 # so that we can determine that we should use the TRS::FakeAPIClient for these TRNs
 Induction::ScenarioBuilder.define do
-  clear_trs_responses
-
   scenario :new_ect_provider_led_claim, id: 1 do |trn:, name:, **|
     trs_responds_with(induction_status: "RequiredToComplete")
 

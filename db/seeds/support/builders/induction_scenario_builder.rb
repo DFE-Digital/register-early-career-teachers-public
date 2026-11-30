@@ -26,7 +26,10 @@ module Induction
     # @yieldparam builder [ScenarioBuilder]
     # @return [ScenarioBuilder]
     def self.define(&block)
-      new.tap { |builder| builder.instance_eval(&block) }
+      new.tap do |builder|
+        builder.clear_trs_responses
+        builder.instance_eval(&block)
+      end
     end
 
     def initialize
