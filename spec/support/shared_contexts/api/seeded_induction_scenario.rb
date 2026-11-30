@@ -1,4 +1,8 @@
 RSpec.shared_context "seeded induction API request scenarios" do
+  before do
+    allow(Rails.application.config).to receive(:induction_scenario_seed_count).and_return(1)
+  end
+
   include_context "with seeds", %w[
     contract_periods
     lead_providers
