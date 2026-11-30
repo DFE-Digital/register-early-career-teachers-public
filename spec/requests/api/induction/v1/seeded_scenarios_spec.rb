@@ -217,7 +217,7 @@ RSpec.describe "seeded induction API scenarios", type: :request do
     let(:trn) { "9008000" }
 
     before do
-      allow(TRS::APIClient).to receive(:new).and_return(TRS::TestAPIClient.new(induction_status: "Passed"))
+      allow(TRS::APIClient).to receive(:build).and_return(TRS::TestAPIClient.new(induction_status: "Passed"))
     end
 
     it "cannot be claimed, released or passed" do
@@ -252,7 +252,7 @@ RSpec.describe "seeded induction API scenarios", type: :request do
     let(:trn) { "9009000" }
 
     before do
-      allow(TRS::APIClient).to receive(:new).and_return(TRS::TestAPIClient.new(induction_status: "Failed"))
+      allow(TRS::APIClient).to receive(:build).and_return(TRS::TestAPIClient.new(induction_status: "Failed"))
     end
 
     it "cannot be claimed, released or passed" do
@@ -287,7 +287,7 @@ RSpec.describe "seeded induction API scenarios", type: :request do
     let(:trn) { "9010000" }
 
     before do
-      allow(TRS::APIClient).to receive(:new).and_return(TRS::TestAPIClient.new(has_qts: false))
+      allow(TRS::APIClient).to receive(:build).and_return(TRS::TestAPIClient.new(has_qts: false))
     end
 
     it "cannot be claimed, released or passed" do
@@ -322,7 +322,7 @@ RSpec.describe "seeded induction API scenarios", type: :request do
     let(:trn) { "9011000" }
 
     before do
-      allow(TRS::APIClient).to receive(:new).and_return(TRS::TestAPIClient.new(induction_status: "Exempt"))
+      allow(TRS::APIClient).to receive(:build).and_return(TRS::TestAPIClient.new(induction_status: "Exempt"))
     end
 
     it "cannot be claimed, released or passed" do
@@ -357,7 +357,7 @@ RSpec.describe "seeded induction API scenarios", type: :request do
     let(:trn) { "9012000" }
 
     before do
-      allow(TRS::APIClient).to receive(:new).and_return(TRS::TestAPIClient.new(is_prohibited_from_teaching: true))
+      allow(TRS::APIClient).to receive(:build).and_return(TRS::TestAPIClient.new(is_prohibited_from_teaching: true))
     end
 
     it "cannot be claimed, released or passed" do

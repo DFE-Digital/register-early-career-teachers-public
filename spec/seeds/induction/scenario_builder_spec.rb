@@ -32,6 +32,14 @@ describe Induction::ScenarioBuilder do
         have_attributes(trn: "9001001", trs_first_name: "ECT-Manager", trs_last_name: "New-ect-1")
       )
     end
+
+    it "clears the fake teacher store" do
+      teacher_store = instance_double(TRS::FakeTeacherStore)
+      allow(TRS::FakeTeacherStore).to receive(:new).and_return(teacher_store)
+      expect(teacher_store).to receive(:clear_all).once
+
+      described_class.define {}
+    end
   end
 
   describe "#scenario" do
@@ -303,6 +311,29 @@ describe Induction::ScenarioBuilder do
           ["9001000", "ECT-Manager New-ect-provider-led-0", 0],
           ["9101000", "Mosaic New-ect-provider-led-0", 0]
         ])
+      end
+
+      context "when trs_responds_with options are specified" do
+        let(:teacher_store) { instance_double(TRS::FakeTeacherStore) }
+
+        before do
+          allow(TRS::FakeTeacherStore).to receive(:new).and_return(teacher_store)
+
+          teachers = seeded_teachers
+
+          builder.scenario(:passed_ect_provider_led, id: 15) do |trn:, name:, index:|
+            trs_responds_with(induction_status: "Passed")
+            teachers << [trn, name, index]
+          end
+        end
+
+        it "stores the options for the scenario TRN" do
+          expect(teacher_store).to receive(:set_options).with("9015000", induction_status: "Passed")
+
+          builder.client("ECT Manager", trn_prefix: "90") do
+            seed :passed_ect_provider_led
+          end
+        end
       end
 
       [0, 1001, 1.5].each do |count|
