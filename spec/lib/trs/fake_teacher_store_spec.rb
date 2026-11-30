@@ -257,4 +257,18 @@ describe TRS::FakeTeacherStore do
       store.clear(trn)
     end
   end
+
+  describe "#clear_all" do
+    before do
+      allow(redis).to receive(:scan_each).with(match: "*:options", count: 100).and_return([options_key])
+      allow(redis).to receive(:scan_each).with(match: "*:induction", count: 100).and_return([induction_key])
+    end
+
+    it "deletes both options and induction details" do
+      expect(redis).to receive(:del).with(options_key)
+      expect(redis).to receive(:del).with(induction_key)
+
+      store.clear_all
+    end
+  end
 end

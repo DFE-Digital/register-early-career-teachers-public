@@ -96,6 +96,28 @@ describe TRS::FakeAPIClient do
           expect { trs_teacher }.to raise_error(TRS::Errors::TeacherMerged)
         end
       end
+
+      context "when induction info is also present for the TRN" do
+        let(:stored_options) { { "induction_status" => "InProgress" } }
+        let(:stored_induction) do
+          {
+            "status" => "Passed",
+            "startDate" => 3.years.ago.to_date.to_s,
+            "completedDate" => 1.month.ago.to_date.to_s,
+            "modifiedOn" => 1.week.ago.to_date.to_s
+          }
+        end
+
+        before do
+          allow(redis).to receive(:hgetall)
+            .with("#{trn}:induction")
+            .and_return(stored_induction)
+        end
+
+        it "is used in preferrence to the stored options" do
+          expect(trs_teacher.trs_induction_status).to eq "Passed"
+        end
+      end
     end
 
     it "does not carry options between lookups on the same client" do
