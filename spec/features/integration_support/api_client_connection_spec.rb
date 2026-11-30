@@ -35,6 +35,15 @@ RSpec.describe "Integration support API client connection" do
     then_i_am_redirected_back_with_an_error
   end
 
+  scenario "cancelling the authorisation request" do
+    given_i_request_authorization_for(golden_leaf_teaching_school_hub, when_signed_in_as: golden_leaf_teaching_school_hub)
+    then_my_client_is_preselected
+
+    when_i_start_the_authorisation_request
+    when_i_cancel_the_authorisation_request
+    then_i_am_redirected_back_with_an_error
+  end
+
 private
 
   def given_i_request_authorization_for(appropriate_body, when_signed_in_as:)
@@ -68,12 +77,12 @@ private
 
   def then_i_am_asked_to_authorise_the_client
     expect(page.locator("body")).to contain_text(
-      "Test Client has asked for access to early career teacher (ECT) data for Golden Leaf Teaching School Hub."
+      "Allow Test Client to send Golden Leaf Teaching School Hub data to Department for Education (DfE)"
     )
   end
 
   def when_i_authorise_the_client
-    page.get_by_role("button", name: "Authorise").click
+    page.get_by_role("button", name: "Allow access and return to Test Client").click
   end
 
   def then_i_am_redirected_back_with_a_code
@@ -99,6 +108,10 @@ private
   def when_i_revoke_the_access_token
     page.get_by_role("link", name: "Revoke access token").click
     page.get_by_role("button", name: "Revoke token").click
+  end
+
+  def when_i_cancel_the_authorisation_request
+    page.get_by_role("button", name: "Cancel and return to Test Client").click
   end
 
   def then_the_access_token_is_revoked
