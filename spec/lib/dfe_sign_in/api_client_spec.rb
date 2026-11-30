@@ -120,47 +120,46 @@ describe DfESignIn::APIClient do
   describe "#organisations" do
     subject { client.organisations(user_id:) }
 
-    let(:response_body) do
-      [
-        {
-          "id" => "aaaaaaaa-bbbb-cccc-1111-222222222222",
-          "name" => "Some Teaching School Hub",
-          "LegalName" => nil,
-          "category" => { "id" => "008", "name" => "Other Stakeholders" },
-          "urn" => nil,
-          "uid" => nil,
-          "upin" => nil,
-          "ukprn" => nil,
-          "establishmentNumber" => nil,
-          "status" => { "id" => 1, "name" => "Open" },
-          "closedOn" => nil,
-          "address" => "Something Road, Somewhere",
-          "telephone" => nil,
-          "statutoryLowAge" => nil,
-          "statutoryHighAge" => nil,
-          "legacyId" => "1111111",
-          "companyRegistrationNumber" => "22222222",
-          "SourceSystem" => nil,
-          "providerTypeName" => nil,
-          "ProviderTypeCode" => nil,
-          "GIASProviderType" => nil,
-          "PIMSProviderType" => nil,
-          "PIMSProviderTypeCode" => nil,
-          "PIMSStatusName" => nil,
-          "pimsStatus" => nil,
-          "GIASStatusName" => nil,
-          "GIASStatus" => nil,
-          "MasterProviderStatusName" => nil,
-          "MasterProviderStatusCode" => nil,
-          "OpenedOn" => nil,
-          "DistrictAdministrativeName" => nil,
-          "DistrictAdministrativeCode" => nil,
-          "DistrictAdministrative_code" => nil,
-          "IsOnAPAR" => nil
-        }
-      ]
+    let(:organisation) do
+      {
+        "id" => "aaaaaaaa-bbbb-cccc-1111-222222222222",
+        "name" => "Some Teaching School Hub",
+        "LegalName" => nil,
+        "category" => { "id" => "008", "name" => "Other Stakeholders" },
+        "urn" => nil,
+        "uid" => nil,
+        "upin" => nil,
+        "ukprn" => nil,
+        "establishmentNumber" => nil,
+        "status" => { "id" => 1, "name" => "Open" },
+        "closedOn" => nil,
+        "address" => "Something Road, Somewhere",
+        "telephone" => nil,
+        "statutoryLowAge" => nil,
+        "statutoryHighAge" => nil,
+        "legacyId" => "1111111",
+        "companyRegistrationNumber" => "22222222",
+        "SourceSystem" => nil,
+        "providerTypeName" => nil,
+        "ProviderTypeCode" => nil,
+        "GIASProviderType" => nil,
+        "PIMSProviderType" => nil,
+        "PIMSProviderTypeCode" => nil,
+        "PIMSStatusName" => nil,
+        "pimsStatus" => nil,
+        "GIASStatusName" => nil,
+        "GIASStatus" => nil,
+        "MasterProviderStatusName" => nil,
+        "MasterProviderStatusCode" => nil,
+        "OpenedOn" => nil,
+        "DistrictAdministrativeName" => nil,
+        "DistrictAdministrativeCode" => nil,
+        "DistrictAdministrative_code" => nil,
+        "IsOnAPAR" => nil
+      }
     end
 
+    let(:response_body) { [organisation] }
     let(:client) { DfESignIn::APIClient.new }
     let(:connection) { client.instance_variable_get(:@connection) }
     let(:user_id) { "b41b3462-62f8-4b43-8d4b-407f7f115056" }
@@ -181,6 +180,42 @@ describe DfESignIn::APIClient do
 
     it "returns an array of DfESignIn::Organisation" do
       expect(subject).to all(be_a(DfESignIn::Organisation))
+    end
+
+    context "when organisations have school URNs or nil URNs" do
+      let(:response_body) do
+        [
+          organisation,
+          organisation.merge(
+            "id" => "bbbbbbbb-cccc-dddd-2222-333333333333",
+            "name" => "Some School",
+            "urn" => "123456"
+          )
+        ]
+      end
+
+      it "preserves organisation IDs, names and nullable school URNs" do
+        expect(subject).to contain_exactly(
+          have_attributes(
+            id: "aaaaaaaa-bbbb-cccc-1111-222222222222",
+            name: "Some Teaching School Hub",
+            urn: nil
+          ),
+          have_attributes(
+            id: "bbbbbbbb-cccc-dddd-2222-333333333333",
+            name: "Some School",
+            urn: "123456"
+          )
+        )
+      end
+    end
+
+    context "when an organisation has no school URN" do
+      let(:response_body) { [organisation.except("urn")] }
+
+      it "returns a nil URN" do
+        expect(subject.first.urn).to be_nil
+      end
     end
   end
 
