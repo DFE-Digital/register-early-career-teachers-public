@@ -36,7 +36,9 @@ module TRS
 
     def exists?(trn)
       # used to determine whether this TRN has been seeded with options
-      safely { redis.exists?(options_key(trn)) }
+      # let it fail hard if redis unavailable so that we don't inadvertantly
+      # put seed data into preprod trs
+      redis.exists?(options_key(trn))
     end
 
     # Options
@@ -58,7 +60,7 @@ module TRS
     end
 
     def clear_all
-      ["*:options", "*:induction"].each do |key_pattern|
+      [options_key("*"), induction_key("*")].each do |key_pattern|
         redis.scan_each(match: key_pattern, count: 100).each_slice(500) { |keys| redis.del(*keys) }.count
       end
     end
@@ -90,8 +92,8 @@ module TRS
       @redis ||= Redis.new(url: ENV.fetch("REDIS_CACHE_URL", "redis://localhost:6379"))
     end
 
-    def options_key(trn) = "#{trn}:options"
-    def induction_key(trn) = "#{trn}:induction"
+    def options_key(trn) = "trs:options:#{trn}"
+    def induction_key(trn) = "trs:induction:#{trn}"
 
     def safely
       yield

@@ -3,8 +3,8 @@ describe TRS::FakeTeacherStore do
 
   let(:redis) { instance_double(Redis) }
   let(:trn) { "1234567" }
-  let(:options_key) { "#{trn}:options" }
-  let(:induction_key) { "#{trn}:induction" }
+  let(:options_key) { "trs:options:#{trn}" }
+  let(:induction_key) { "trs:induction:#{trn}" }
 
   describe "#options_for" do
     before do
@@ -260,8 +260,8 @@ describe TRS::FakeTeacherStore do
 
   describe "#clear_all" do
     before do
-      allow(redis).to receive(:scan_each).with(match: "*:options", count: 100).and_return([options_key])
-      allow(redis).to receive(:scan_each).with(match: "*:induction", count: 100).and_return([induction_key])
+      allow(redis).to receive(:scan_each).with(match: "trs:options:*", count: 100).and_return([options_key])
+      allow(redis).to receive(:scan_each).with(match: "trs:induction:*", count: 100).and_return([induction_key])
     end
 
     it "deletes both options and induction details" do

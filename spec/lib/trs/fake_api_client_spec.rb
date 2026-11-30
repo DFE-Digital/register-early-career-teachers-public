@@ -45,7 +45,7 @@ describe TRS::FakeAPIClient do
 
       before do
         allow(redis).to receive(:hgetall)
-          .with("#{trn}:options")
+          .with("trs:options:#{trn}")
           .and_return(stored_options)
       end
 
@@ -110,7 +110,7 @@ describe TRS::FakeAPIClient do
 
         before do
           allow(redis).to receive(:hgetall)
-            .with("#{trn}:induction")
+            .with("trs:induction:#{trn}")
             .and_return(stored_induction)
         end
 
@@ -225,7 +225,7 @@ describe TRS::FakeAPIClient do
   describe "Redis data storing functionality", :redis do
     let(:teacher) { FactoryBot.build(:teacher) }
     let(:trn) { teacher.trn }
-    let(:key) { "#{trn}:induction" }
+    let(:key) { "trs:induction:#{trn}" }
     let(:start_date) { 3.months.ago.to_date }
 
     let(:redis) do
