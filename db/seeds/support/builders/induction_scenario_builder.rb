@@ -99,9 +99,9 @@ module Induction
       )
     end
 
-    # @param count [Integer] how many instances of each scenario to seed
+    # @param count [Integer] how many instances of each scenario to seed (defaults to INDUCTION_SCENARIO_SEED_COUNT, or 1)
     # @return [void]
-    def seed_all(count: 1)
+    def seed_all(count: Rails.application.config.induction_scenario_seed_count)
       @scenarios.each_key { |label| seed(label, count:) }
     end
 

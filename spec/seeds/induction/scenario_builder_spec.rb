@@ -5,6 +5,7 @@ describe Induction::ScenarioBuilder do
 
   before do
     allow(Rails.application.config).to receive(:oauth_api_client_seed_credentials) { credentials_json }
+    allow(Rails.application.config).to receive(:induction_scenario_seed_count).and_return(1)
   end
 
   describe ".define" do
@@ -375,6 +376,33 @@ describe Induction::ScenarioBuilder do
             ["9002000", "ECT-Manager Ongoing-ect-0", 0],
             ["9002001", "ECT-Manager Ongoing-ect-1", 1]
           ])
+        end
+
+        context "when the configured seed count is five" do
+          before do
+            allow(Rails.application.config).to receive(:induction_scenario_seed_count).and_return(5)
+          end
+
+          it "seeds five examples of each scenario with unique TRNs" do
+            builder.client("ECT Manager", trn_prefix: "90") do
+              seed_all
+            end
+
+            expect(seeded_teachers.map(&:first)).to eq(
+              ("9001000".."9001004").to_a + ("9002000".."9002004").to_a
+            )
+          end
+
+          it "allows an explicit count to override the configured count" do
+            builder.client("ECT Manager", trn_prefix: "90") do
+              seed_all(count: 1)
+            end
+
+            expect(seeded_teachers).to eq([
+              ["9001000", "ECT-Manager New-ect-provider-led-0", 0],
+              ["9002000", "ECT-Manager Ongoing-ect-0", 0]
+            ])
+          end
         end
       end
     end
