@@ -6,9 +6,10 @@ RSpec.describe APISeedData::Helpers::TRNGenerator, type: :helper do
       end
     end
 
-    # TRNs >= 9_000_000 reserved for induction API testing
-    it "only draws from TRNs up to 8,999,999" do
-      expect(ALL_TRNS.max).to eq(8_999_999)
+    # TRNs >= 9_000_000 reserved for induction API testing and
+    # TRNS >= 8_000_000 reserved for GIAS seeding.
+    it "only draws from TRNs up to 7,999,999" do
+      expect(ALL_TRNS.max).to eq(7_999_999)
     end
   end
 end
