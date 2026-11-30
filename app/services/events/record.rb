@@ -129,7 +129,7 @@ module Events
 
     def record_event!
       check_relationship_attributes_are_persisted
-      Event.create!(**attributes).tap { Reactor.dispatch(it) }
+      Event.transaction { Event.create!(**attributes).tap { Reactor.dispatch(it) } }
     end
 
     # Induction Period Events
