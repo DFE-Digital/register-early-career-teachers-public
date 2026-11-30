@@ -114,7 +114,7 @@ describe TRS::FakeAPIClient do
             .and_return(stored_induction)
         end
 
-        it "is used in preferrence to the stored options" do
+        it "is used in preference to the stored options" do
           expect(trs_teacher.trs_induction_status).to eq "Passed"
         end
       end
