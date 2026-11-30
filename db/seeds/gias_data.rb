@@ -198,7 +198,7 @@ def populate_school(gias_school, lead_provider, counter = 0)
   3.times do |i|
     start_date = start_dates[i]
     contract_period = contract_periods[i]
-    mentees << teacher(9_000_000 + counter, "Teacher #{counter}") do
+    mentees << teacher(8_000_000 + counter, "Teacher #{counter}") do
       counter += 1
       ect_at_school_period(school, start_date) do
         training_period(lead_provider, contract_period, start_date) do
@@ -209,7 +209,7 @@ def populate_school(gias_school, lead_provider, counter = 0)
       end
     end
 
-    mentors << teacher(9_000_000 + counter, "Teacher #{counter}") do
+    mentors << teacher(8_000_000 + counter, "Teacher #{counter}") do
       counter += 1
       mentor_at_school_period(school, start_date) do
         training_period(lead_provider, contract_period, start_date) do
@@ -249,7 +249,7 @@ def overlap_scenarios(predecessor_school:, successor_school:, lead_provider:, co
     print_seed_info("🧪 #{Colourize.text(scenario[:name], :blue)}", indent: 2)
 
     counter += 1
-    mentor_trn = 9_000_000 + counter
+    mentor_trn = 8_000_000 + counter
     mentees_to_create = []
     mentor_teacher = teacher(mentor_trn, "#{scenario[:name]} Mentor") do
       scenario[:periods].each_with_index do |period, index|
@@ -269,7 +269,7 @@ def overlap_scenarios(predecessor_school:, successor_school:, lead_provider:, co
         next unless school_key == :predecessor
 
         counter += 1
-        mentee = { trn: 9_000_000 + counter, name: "#{scenario[:name]}#{index} Mentee", school:, started_on:, date_range: }
+        mentee = { trn: 8_000_000 + counter, name: "#{scenario[:name]}#{index} Mentee", school:, started_on:, date_range: }
         mentees_to_create << mentee
       end
     end
