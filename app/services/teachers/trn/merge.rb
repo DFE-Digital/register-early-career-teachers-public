@@ -19,6 +19,7 @@ module Teachers
           move_teacher_id_changes
           move_data
           move_mentor_ineligibility_data
+          finish_ongoing_ect_periods!
           record_teacher_id_change
           refresh_metadata
           record_merge_event
@@ -127,6 +128,18 @@ module Teachers
           api_from_teacher_id: teacher.api_id,
           api_to_teacher_id: destination.api_id
         )
+      end
+
+      def finish_ongoing_ect_periods!
+        return if destination.reload.induction_periods.unfinished.exists?
+
+        destination.ect_at_school_periods.reload.unfinished.each do |ect_at_school_period|
+          ::ECTAtSchoolPeriods::Finish.new(
+            ect_at_school_period:,
+            finished_on: Time.zone.today,
+            author:
+          ).finish!
+        end
       end
 
       # The declarative refresh hook only re-points the destination's metadata on
