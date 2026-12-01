@@ -90,7 +90,7 @@ runs:
         AUTHOR="${{ github.event.pull_request.user.login }}"
         echo "Author: $AUTHOR"
 
-        API_AUTHORS=("ethax-ross" "leandroalemao" "mooktakim" "peterdavidhamilton" "craigmdavidson")
+        API_AUTHORS=("ethax-ross" "tonyheadford" "peterdavidhamilton" "craigmdavidson")
 
         api_author="false"
 
@@ -118,15 +118,15 @@ runs:
       if: (steps.check_label.outputs.has_label == 'true' || steps.check_author.outputs.api_author == 'true') && inputs.pull-request-number != '' && inputs.environment != 'production'
       shell: bash
       run: |
-          echo "Running API seeds background job..."
-          make ci review get-cluster-credentials
-          kubectl exec -n cpd-development \
-            deployment/cpd-ec2-review-${{ inputs.pull-request-number }}-web \
-            -- sh -c '
-              cd /app &&
-              DISABLE_DATABASE_ENVIRONMENT_CHECK=1 \
-              RAILS_ENV=${{ inputs.environment }} \
-              /usr/local/bin/bundle exec rails runner "RunAPISeedsJob.perform_later"
-            '
+        echo "Running API seeds background job..."
+        make ci review get-cluster-credentials
+        kubectl exec -n cpd-development \
+          deployment/cpd-ec2-review-${{ inputs.pull-request-number }}-web \
+          -- sh -c '
+            cd /app &&
+            DISABLE_DATABASE_ENVIRONMENT_CHECK=1 \
+            RAILS_ENV=${{ inputs.environment }} \
+            /usr/local/bin/bundle exec rails runner "RunAPISeedsJob.perform_later"
+          '
       env:
         PULL_REQUEST_NUMBER: ${{ inputs.pull-request-number }}
