@@ -32,6 +32,11 @@ jobs:
     name: Lint
     uses: ./.github/workflows/lint.yml
 
+  api:
+    if: contains(github.event.pull_request.labels.*.name, 'API seeds')
+    name: RSpec (API seeds)
+    uses: ./.github/workflows/api_seed_specs.yml
+
   rspec:
     name: RSpec
     uses: ./.github/workflows/rspec.yml
@@ -175,13 +180,13 @@ jobs:
       id-token: write
 
     steps:
-    - name: Deploy Domains Infrastructure
-      uses: DFE-Digital/github-actions/deploy-domains-infra@master
-      with:
-        azure-client-id:  ${{ secrets.AZURE_CLIENT_ID }}
-        azure-tenant-id:  ${{ secrets.AZURE_TENANT_ID }}
-        azure-subscription-id:  ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-        terraform-base: config/terraform/domains/infrastructure
+      - name: Deploy Domains Infrastructure
+        uses: DFE-Digital/github-actions/deploy-domains-infra@master
+        with:
+          azure-client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          azure-tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          azure-subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          terraform-base: config/terraform/domains/infrastructure
 
   deploy_domains_env:
     name: Deploy Domains to ${{ matrix.domain_environment }} environment
@@ -202,9 +207,9 @@ jobs:
       - name: Deploy Domains Environment
         uses: DFE-Digital/github-actions/deploy-domains-env@master
         with:
-          azure-client-id:  ${{ secrets.AZURE_CLIENT_ID }}
-          azure-tenant-id:  ${{ secrets.AZURE_TENANT_ID }}
-          azure-subscription-id:  ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          azure-client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          azure-tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          azure-subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
           environment: ${{ matrix.domain_environment }}
           healthcheck: healthcheck
           terraform-base: config/terraform/domains/environment_domains

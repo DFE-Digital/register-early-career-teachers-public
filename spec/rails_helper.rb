@@ -44,6 +44,9 @@ RSpec.configure do |config|
   config.infer_spec_type_from_file_location!
   config.filter_rails_from_backtrace!
 
+  # Test API seed data on demand
+  config.filter_run_excluding :api_seeds unless ENV["API_SEEDS"]
+
   config.before do
     # Ensure registration window (i.e contract periods) are always open
     allow(Schools::RegistrationWindow).to receive(:closed?).and_return(false)

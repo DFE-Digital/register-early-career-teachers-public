@@ -1,4 +1,4 @@
-RSpec.describe "seeded induction API scenarios", type: :request do
+RSpec.describe "seeded induction API scenarios", :api_seeds, type: :request do
   include_context "seeded induction API request scenarios"
 
   let(:trs_full_name) { "Kirk Van Houten" }
