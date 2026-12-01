@@ -39,6 +39,16 @@ describe API::OAuth::AuthorizationRequest do
         expect(authorization_request).to have_error(:client, "can't be blank")
       end
     end
+
+    context "when no matching logged in appropriate body is found" do
+      before { authorization_request.logged_in_appropriate_body_period_id = nil }
+
+      it "denies access rather than attempting to load a missing appropriate body" do
+        expect(authorization_request).to be_invalid
+        expect(authorization_request).to have_error(:appropriate_body_id, "does not match the logged-in Appropriate Body")
+        expect(authorization_request.error_code).to eq(:access_denied)
+      end
+    end
   end
 
   describe "delegations" do

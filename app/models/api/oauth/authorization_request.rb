@@ -29,6 +29,7 @@ module API
       validates :redirect_uri, inclusion: { in: ->(request) { request.client.redirect_uris } }, if: :client
 
       delegate :name, to: :client, prefix: true, allow_nil: true
+      delegate :external_id, to: :logged_in_appropriate_body_period, prefix: true, allow_nil: true
 
       def client = @client ||= Client.find_by(client_id:)
 
@@ -43,11 +44,7 @@ module API
     private
 
       def logged_in_appropriate_body_period
-        @logged_in_appropriate_body_period ||= AppropriateBodyPeriod.find(logged_in_appropriate_body_period_id)
-      end
-
-      def logged_in_appropriate_body_period_external_id
-        logged_in_appropriate_body_period&.external_id
+        @logged_in_appropriate_body_period ||= AppropriateBodyPeriod.find(logged_in_appropriate_body_period_id) if logged_in_appropriate_body_period_id
       end
     end
   end
