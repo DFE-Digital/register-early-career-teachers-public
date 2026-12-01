@@ -32,8 +32,7 @@ jobs:
     name: Lint
     uses: ./.github/workflows/lint.yml
 
-  api:
-    if: contains(github.event.pull_request.labels.*.name, 'API seeds')
+  api-seeds:
     name: RSpec (API seeds)
     uses: ./.github/workflows/api_seed_specs.yml
 
@@ -51,7 +50,7 @@ jobs:
 
   all-checks-passed:
     name: All checks passed
-    needs: [openapi, brakeman, lint, rspec]
+    needs: [openapi, brakeman, lint, api-seeds, rspec]
     runs-on: ubuntu-latest
     if: always()
     steps:
