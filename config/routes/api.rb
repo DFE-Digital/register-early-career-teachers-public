@@ -90,9 +90,16 @@ end
 
 constraints -> { Rails.application.config.enable_apis_under_development } do
   namespace :oauth, module: "api/oauth" do
-    get "authorize", to: "authorizations#new", as: :authorization
-    post "authorize", to: "authorizations#create"
-    delete "authorize", to: "authorizations#destroy"
+    if Rails.application.config.enable_unauthenticated_oauth_authorizations
+      get "authorize", to: "unauthenticated_authorizations#new", as: :authorization
+      post "authorize", to: "unauthenticated_authorizations#create"
+      delete "authorize", to: "unauthenticated_authorizations#destroy"
+    else
+      get "authorize", to: "authorizations#new", as: :authorization
+      post "authorize", to: "authorizations#create"
+      delete "authorize", to: "authorizations#destroy"
+    end
+
     post "token", to: "authorizations/access_tokens#create", as: :access_token
     post "revoke", to: "authorizations/revocations#create", as: :revocation
   end
