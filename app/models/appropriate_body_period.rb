@@ -91,7 +91,10 @@ class AppropriateBodyPeriod < ApplicationRecord
 
   # Validations
   validates :started_on, presence: true
-  validate :last_chosen_by_compatible_schools, if: -> { persisted? && will_save_change_to_body_type? }
+  with_options if: -> { persisted? && will_save_change_to_body_type? } do
+    validate :last_chosen_by_compatible_schools
+    validate :reported_by_compatible_schools
+  end
 
   validate :name_is_unique_among_overlapping_periods, unless: :teaching_school?
 
@@ -173,14 +176,29 @@ class AppropriateBodyPeriod < ApplicationRecord
 private
 
   def last_chosen_by_compatible_schools
-    independent_types = compatible_with_independent_schools? ? [] : GIAS::Types::INDEPENDENT_SCHOOLS_TYPES
-    state_funded_types = compatible_with_state_funded_schools? ? [] : GIAS::Types::STATE_SCHOOL_TYPES
-
     incompatible_schools = last_chosen_by_schools.in_gias_schools.where(
-      gias_schools: { type_name: independent_types + state_funded_types }
+      gias_schools: { type_name: incompatible_school_types }
     )
 
     errors.add(:last_chosen_by_schools, :invalid) if incompatible_schools.exists?
+  end
+
+  def reported_by_compatible_schools
+    incompatible_periods = ECTAtSchoolPeriod.current_or_future
+      .where(school_reported_appropriate_body_id: id)
+      .joins(school: :gias_school)
+      .where(gias_schools: { type_name: incompatible_school_types })
+
+    return unless incompatible_periods.exists?
+
+    errors.add(:body_type, "would make the school-reported appropriate body invalid for a current or future ECT at school period")
+  end
+
+  def incompatible_school_types
+    independent_types = compatible_with_independent_schools? ? [] : GIAS::Types::INDEPENDENT_SCHOOLS_TYPES
+    state_funded_types = compatible_with_state_funded_schools? ? [] : GIAS::Types::STATE_SCHOOL_TYPES
+
+    independent_types + state_funded_types
   end
 
   def name_is_not_a_teaching_school_hub_name
