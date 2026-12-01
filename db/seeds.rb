@@ -31,7 +31,7 @@ SemanticLogger.silence(:warn) do
     seed_files.each do |seed_file|
       puts "\r\n🪴 planting #{seed_file}"
 
-      ApplicationRecord.transaction { load(seed_file) }
+      ApplicationRecord.transaction { load(seed_file, true) }
     end
   end
   puts "\n🚜 seeding complete"

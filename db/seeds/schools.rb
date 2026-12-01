@@ -1,8 +1,3 @@
-def describe_school(school)
-  school_urn = Colourize.text(school.urn, :yellow)
-  print_seed_info("#{school.name} (#{school_urn})", indent: 2)
-end
-
 opened_on = Date.parse("1999-09-01")
 
 [
