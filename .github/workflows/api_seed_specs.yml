@@ -1,0 +1,88 @@
+# API seeds for third party testing in sandbox are run conditionally to avoid delays.
+---
+name: API seed specs
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  api_seed_changes:
+    name: Check for API seed changes
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    outputs:
+      seeds: ${{ steps.filter.outputs.seeds }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter
+        with:
+          base: ${{ github.event.merge_group.base_sha || github.event.pull_request.base.sha || github.event.before }}
+          filters: |
+            seeds:
+              - "app/**/api/**"
+              - "db/seeds/api/**"
+              - "spec/**/api/**"
+
+  api_seed_specs:
+    name: Run API seed specs
+    needs: api_seed_changes
+    if: needs.api_seed_changes.outputs.seeds == 'true'
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    env:
+      RAILS_ENV: test
+      DB_USERNAME: postgres
+      DB_PASSWORD: ""
+      DB_HOSTNAME: 127.0.0.1
+      DB_PORT: 5432
+      ENCRYPTION_PRIMARY_KEY: test_primary_key
+      ENCRYPTION_DETERMINISTIC_KEY: test_deterministic_key
+      ENCRYPTION_DERIVATION_SALT: test_derivation_salt
+      CI: true
+      REDIS_CACHE_URL: "redis://127.0.0.1:6379"
+
+    services:
+      postgres:
+        image: postgres:18.6-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ""
+          POSTGRES_HOST_AUTH_METHOD: "trust"
+        ports:
+          - 5432:5432
+        options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
+
+      redis:
+        image: redis
+        ports:
+          - 6379:6379
+        options: --entrypoint redis-server
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: ./.github/actions/prepare-app-env
+        id: test
+        with:
+          prepare-test-database: "true"
+          prepare-assets: "true"
+
+      # The tag alone loads the whole suite first so it is more performant to restrict
+      # the run to API request specs asserting seeded outcomes.
+      - name: Run tests
+        env:
+          API_SEEDS: "true"
+        run: |-
+          bundle exec rspec --tag api_seeds spec/requests/api
