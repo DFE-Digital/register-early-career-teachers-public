@@ -21,7 +21,7 @@ jobs:
       ENCRYPTION_DETERMINISTIC_KEY: test_deterministic_key
       ENCRYPTION_DERIVATION_SALT: test_derivation_salt
       CI: true
-      REDIS_CACHE_URL: 'redis://127.0.0.1:6379'
+      REDIS_CACHE_URL: "redis://127.0.0.1:6379"
       ENABLE_KNAPSACK_TIME_OFFSET_WARNING: true
 
     services:
@@ -63,5 +63,6 @@ jobs:
         env:
           CI_NODE_TOTAL: ${{ matrix.ci_node_total }}
           CI_NODE_INDEX: ${{ matrix.ci_node_index }}
+        # Excluding the api_seeds tag
         run: |-
-          bundle exec rake knapsack:rspec
+          bundle exec rake "knapsack:rspec[--tag ~api_seeds]"

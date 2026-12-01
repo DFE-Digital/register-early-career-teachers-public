@@ -79,8 +79,10 @@ jobs:
           prepare-test-database: "true"
           prepare-assets: "true"
 
+      # The tag alone loads the whole suite first so it is more performant to restrict
+      # the run to API request specs asserting seeded outcomes.
       - name: Run tests
         env:
           API_SEEDS: "true"
         run: |-
-          bundle exec rspec --tag api_seeds
+          bundle exec rspec --tag api_seeds spec/requests/api
