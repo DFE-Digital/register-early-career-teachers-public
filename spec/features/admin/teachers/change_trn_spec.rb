@@ -468,7 +468,7 @@ private
     expect(@destination_school_period.reload).to have_attributes(
       teacher_id: @destination.id,
       started_on: Date.new(2026, 1, 1),
-      finished_on: nil
+      finished_on: Time.zone.today
     )
 
     merged_period = @destination.ect_at_school_periods.where(school: @source_school).latest_first.first
