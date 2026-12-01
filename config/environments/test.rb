@@ -11,6 +11,7 @@ Rails.application.configure do
   config.after_initialize do
     Prosopite.rails_logger = true
     Prosopite.raise = true
+    Prosopite.pause_during("factory_bot.run_factory")
 
     Prosopite.allow_stack_paths = [
       /metadata|declarative_updates/, # We expect N+1s from metadata refreshing and the touch model due to the way we generically refresh/touch objects.
