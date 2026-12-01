@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   api_seed_changes:
-    name: Check whether API seeds are affected
+    name: Check for API seed changes
     permissions:
       contents: read
     runs-on: ubuntu-latest
@@ -79,7 +79,7 @@ jobs:
           prepare-test-database: "true"
           prepare-assets: "true"
 
-      - name: Run API seed tests
+      - name: Run tests
         env:
           API_SEEDS: "true"
         run: |-
