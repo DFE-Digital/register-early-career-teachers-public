@@ -33,8 +33,8 @@ jobs:
 
   api_seed_specs:
     name: Run API seed specs
-    needs: api_seeds_changes
-    if: needs.changes.outputs.seeds == 'true'
+    needs: api_seed_changes
+    if: needs.api_seed_changes.outputs.seeds == 'true'
     permissions:
       contents: read
     runs-on: ubuntu-latest
