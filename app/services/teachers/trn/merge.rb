@@ -10,7 +10,9 @@ module Teachers
       def merge!
         return unless eligibility.can_be_merged?
 
-        teacher_started_induction_on = teacher.induction_periods.minimum(:started_on)
+        teacher_started_induction_on = teacher.first_induction_period&.started_on
+        teacher_completed_induction_on = teacher.last_induction_period&.finished_on
+        outcome = teacher.last_induction_period&.outcome
 
         ActiveRecord::Base.transaction do
           move_school_periods
@@ -29,7 +31,9 @@ module Teachers
 
         TRSSyncJob.perform_later(
           teacher: destination,
-          teacher_started_induction_on:
+          teacher_started_induction_on:,
+          teacher_completed_induction_on:,
+          outcome:
         )
       end
 
@@ -132,19 +136,20 @@ module Teachers
       end
 
       def finish_ongoing_ect_periods_if_induction_complete!
-        return if destination.reload.induction_periods.unfinished.exists?
+        return unless destination.reload.induction_periods.with_outcome.exists?
 
         destination.ect_at_school_periods.reload.unfinished.each do |ect_at_school_period|
           ::ECTAtSchoolPeriods::Finish.new(
             ect_at_school_period:,
             finished_on: Time.zone.today,
+            record_event: false,
             author:
           ).finish!
         end
       end
 
       def destroy_unstarted_ect_periods_if_induction_complete!
-        return if destination.reload.induction_periods.unfinished.exists?
+        return unless destination.reload.induction_periods.with_outcome.exists?
 
         destination.ect_at_school_periods.reload.started_after(Date.current).each do |ect_at_school_period|
           ::ECTAtSchoolPeriods::Destroy.call(
