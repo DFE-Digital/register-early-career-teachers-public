@@ -4,8 +4,9 @@ RSpec.describe APISeedData::SchoolScenarios do
   let(:environment) { "sandbox" }
   let(:logger) { instance_double(Logger, info: nil, "formatter=" => nil, "level=" => nil) }
 
-  let(:contract_period_2024) { FactoryBot.create(:contract_period, year: 2024) }
-  let(:contract_period_2025) { FactoryBot.create(:contract_period, year: 2025) }
+  let!(:contract_period_2024) { FactoryBot.create(:contract_period, year: 2024) }
+  let!(:contract_period_2025) { FactoryBot.create(:contract_period, year: 2025) }
+  let!(:contract_period_current) { FactoryBot.create(:contract_period, :current) }
 
   let(:lead_provider_count) { LeadProvider.count }
   let(:framework_agreement_count) { FrameworkAgreement.count }
@@ -14,10 +15,11 @@ RSpec.describe APISeedData::SchoolScenarios do
     allow(Logger).to receive(:new).with($stdout) { logger }
     allow(Rails).to receive(:env) { environment.inquiry }
 
-    # Create lead providers with framework agreements for both contract periods
+    # Create lead providers with framework agreements for each contract period
     FactoryBot.create_list(:lead_provider, 2).each do |lead_provider|
       FactoryBot.create(:framework_agreement, lead_provider:, contract_period: contract_period_2024)
       FactoryBot.create(:framework_agreement, lead_provider:, contract_period: contract_period_2025)
+      FactoryBot.create(:framework_agreement, lead_provider:, contract_period: contract_period_current)
     end
 
     # Create delivery partners
