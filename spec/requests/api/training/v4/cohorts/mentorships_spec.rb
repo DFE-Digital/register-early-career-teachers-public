@@ -1,0 +1,263 @@
+RSpec.describe "GET /api/training/v4/cohorts/:year/mentorships", type: :request do
+  let(:lead_provider) { framework_agreement.lead_provider }
+  let(:api_token) { FactoryBot.create(:api_token, lead_provider:) }
+  let(:cohort) { framework_agreement.contract_period_year }
+  let(:framework_agreement) { FactoryBot.create(:framework_agreement) }
+  let(:mentorship_periods) { FactoryBot.create_list(:mentorship_period, 3) }
+  let(:timestamp) { 1.day.ago }
+
+  def create_mentorship_event(mentorship_period, type: :created, framework_agreement: self.framework_agreement, happened_at: timestamp)
+    metadata = {}
+    metadata[:payload] = API::Training::V4::MentorshipSerializer.render_as_hash(mentorship_period, view: :reaction).as_json unless type == :deleted
+
+    FactoryBot.create(:event, mentorship_period:, framework_agreement:, happened_at:,
+                              lead_provider: framework_agreement.lead_provider,
+                              author_type: "system", event_type: "api_mentorship_#{type}", metadata:)
+  end
+
+  before do
+    mentorship_periods.each do |mentorship_period|
+      create_mentorship_event(mentorship_period, happened_at: timestamp - 1.day)
+      create_mentorship_event(mentorship_period, type: :updated)
+    end
+  end
+
+  it "returns mentorships with their latest event timestamps as the updated_at" do
+    get "/api/training/v4/cohorts/#{cohort}/mentorships", headers: api_headers(token: api_token.token)
+
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body).to match_array(
+      mentorship_periods.map { |mentorship_period|
+        a_hash_including(
+          "id" => mentorship_period.api_id,
+          "updated_at" => timestamp.utc.iso8601,
+          "started_on" => mentorship_period.started_on.iso8601,
+          "finished_on" => mentorship_period.finished_on&.iso8601,
+          "school_urn" => mentorship_period.mentee.school.urn.to_s,
+          "mentor_trn" => mentorship_period.mentor.teacher.trn,
+          "mentee_trn" => mentorship_period.mentee.teacher.trn,
+          "mentee_id" => mentorship_period.mentee.teacher.api_id,
+          "mentor_id" => mentorship_period.mentor.teacher.api_id,
+          "mentor_email" => mentorship_period.mentor.email,
+          "mentor_full_name" => mentorship_period.mentor.teacher.full_name
+        )
+      }
+    )
+  end
+
+  it "returns an empty array when the framework agreement has no mentorship events" do
+    framework_agreement.events.api_mentorship_events.destroy_all
+
+    get "/api/training/v4/cohorts/#{cohort}/mentorships", headers: api_headers(token: api_token.token)
+
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body).to be_empty
+  end
+
+  it "returns not found when the cohort is invalid" do
+    get "/api/training/v4/cohorts/invalid/mentorships", headers: api_headers(token: api_token.token)
+
+    expect(response).to have_http_status(:not_found)
+    expect(response.parsed_body).to eq(
+      "errors" => [{ "title" => "Resource not found", "detail" => "No cohort for the given year could be found." }]
+    )
+  end
+
+  it "excludes mentorships recorded for the same provider in another cohort" do
+    other_framework_agreement = FactoryBot.create(:framework_agreement, :for_year, year: cohort + 1, lead_provider:)
+    other_mentorship_period = FactoryBot.create(:mentorship_period)
+    create_mentorship_event(other_mentorship_period, framework_agreement: other_framework_agreement)
+
+    get "/api/training/v4/cohorts/#{cohort}/mentorships", headers: api_headers(token: api_token.token)
+
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body.pluck("id")).to match_array(mentorship_periods.map(&:api_id))
+  end
+
+  it "excludes mentorships recorded for another provider in the same cohort" do
+    other_lead_provider = FactoryBot.create(:lead_provider)
+    other_framework_agreement = FactoryBot.create(:framework_agreement, :for_year, year: cohort, lead_provider: other_lead_provider)
+    other_mentorship_period = FactoryBot.create(:mentorship_period)
+
+    create_mentorship_event(other_mentorship_period, framework_agreement: other_framework_agreement)
+
+    get "/api/training/v4/cohorts/#{cohort}/mentorships", headers: api_headers(token: api_token.token)
+
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body.pluck("id")).to match_array(mentorship_periods.map(&:api_id))
+  end
+
+  it "excludes a mentorship when its latest event for the framework agreement is a deletion" do
+    create_mentorship_event(mentorship_periods.first, type: :deleted, happened_at: timestamp + 1.hour)
+
+    get "/api/training/v4/cohorts/#{cohort}/mentorships", headers: api_headers(token: api_token.token)
+
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body.pluck("id")).not_to include(mentorship_periods.first.api_id)
+  end
+
+  it "ignores deletion events for other framework agreements" do
+    other_lead_provider = FactoryBot.create(:lead_provider)
+    other_provider_agreement = FactoryBot.create(:framework_agreement, :for_year, year: cohort, lead_provider: other_lead_provider)
+    other_cohort_agreement = FactoryBot.create(:framework_agreement, :for_year, year: cohort + 1, lead_provider:)
+
+    [other_provider_agreement, other_cohort_agreement].each do |other_framework_agreement|
+      create_mentorship_event(mentorship_periods.first, type: :deleted, framework_agreement: other_framework_agreement, happened_at: timestamp + 1.hour)
+    end
+
+    get "/api/training/v4/cohorts/#{cohort}/mentorships", headers: api_headers(token: api_token.token)
+
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body.pluck("id")).to match_array(mentorship_periods.map(&:api_id))
+  end
+
+  it "returns a mentorship when a creation follows its deletion" do
+    create_mentorship_event(mentorship_periods.first, type: :deleted, happened_at: timestamp + 1.hour)
+    create_mentorship_event(mentorship_periods.first, happened_at: timestamp + 2.hours)
+
+    get "/api/training/v4/cohorts/#{cohort}/mentorships", headers: api_headers(token: api_token.token)
+
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body.pluck("id")).to match_array(mentorship_periods.map(&:api_id))
+  end
+
+  describe "filtering" do
+    it "filters by mentee_teacher_identifier" do
+      mentorship_period = mentorship_periods.first
+      mentee = mentorship_period.mentee.teacher
+
+      get "/api/training/v4/cohorts/#{cohort}/mentorships",
+          params: { mentee_teacher_identifier: mentee.api_id },
+          headers: api_headers(token: api_token.token)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body.pluck("id")).to eq([mentorship_period.api_id])
+    end
+
+    it "filters by mentor_teacher_identifier" do
+      mentorship_period = mentorship_periods.last
+      mentor = mentorship_period.mentor.teacher
+
+      get "/api/training/v4/cohorts/#{cohort}/mentorships",
+          params: { mentor_teacher_identifier: mentor.api_id },
+          headers: api_headers(token: api_token.token)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body.pluck("id")).to eq([mentorship_period.api_id])
+    end
+
+    it "filters by updated_since" do
+      updated_since = timestamp + 1.hour
+      create_mentorship_event(mentorship_periods.first, type: :updated, happened_at: updated_since)
+      create_mentorship_event(mentorship_periods.second, happened_at: updated_since + 1.hour)
+
+      get "/api/training/v4/cohorts/#{cohort}/mentorships",
+          params: { updated_since: updated_since.iso8601 },
+          headers: api_headers(token: api_token.token)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body.pluck("id")).to eq([mentorship_periods.second.api_id, mentorship_periods.first.api_id])
+    end
+
+    it "ignores a blank filter parameter" do
+      get "/api/training/v4/cohorts/#{cohort}/mentorships",
+          params: { updated_since: "", mentee_teacher_identifier: "", mentor_teacher_identifier: "" }, headers: api_headers(token: api_token.token)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body.pluck("id")).to match_array(mentorship_periods.map(&:api_id))
+    end
+
+    it "rejects an invalid updated_since timestamp" do
+      get "/api/training/v4/cohorts/#{cohort}/mentorships",
+          params: { updated_since: "not-a-timestamp" }, headers: api_headers(token: api_token.token)
+
+      expect(response).to have_http_status(:bad_request)
+      expect(response.parsed_body).to eq(
+        "errors" => [{ "title" => "Bad request", "detail" => "The updated_since must be a valid ISO 8601 timestamp." }]
+      )
+    end
+  end
+
+  it "returns mentorships in reverse chronological order based on their latest events" do
+    timestamps = [timestamp + 1.hour, timestamp + 5.hours, timestamp + 2.hours]
+
+    mentorship_periods.zip(timestamps).each do |mentorship_period, happened_at|
+      create_mentorship_event(mentorship_period, type: :updated, happened_at:)
+    end
+
+    get "/api/training/v4/cohorts/#{cohort}/mentorships", headers: api_headers(token: api_token.token)
+
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body.pluck("updated_at")).to eq(timestamps.sort.reverse.map { |timestamp| timestamp.utc.iso8601 })
+  end
+
+  describe "pagination" do
+    before { stub_const("Pagy::DEFAULT", Pagy::DEFAULT.merge(api_per_page: 1, api_max_per_page: 2)) }
+
+    it "defaults to the first page with the configured page size" do
+      get "/api/training/v4/cohorts/#{cohort}/mentorships", headers: api_headers(token: api_token.token)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body.pluck("id")).to eq([mentorship_periods.last.api_id])
+    end
+
+    it "returns the requested number of mentorships" do
+      get "/api/training/v4/cohorts/#{cohort}/mentorships",
+          params: { limit: 2 }, headers: api_headers(token: api_token.token)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body.pluck("id").count).to eq(2)
+    end
+
+    it "caps the page size at the configured maximum" do
+      get "/api/training/v4/cohorts/#{cohort}/mentorships",
+          params: { limit: 3 }, headers: api_headers(token: api_token.token)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body.pluck("id")).to eq(mentorship_periods.last(2).reverse.map(&:api_id))
+    end
+
+    it "returns an empty array beyond the last page" do
+      get "/api/training/v4/cohorts/#{cohort}/mentorships",
+          params: { page: 3, limit: 2 }, headers: api_headers(token: api_token.token)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body).to be_empty
+    end
+
+    it "returns the requested page" do
+      get "/api/training/v4/cohorts/#{cohort}/mentorships",
+          params: { page: 2 }, headers: api_headers(token: api_token.token)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body.pluck("id")).to eq([mentorship_periods.second.api_id])
+    end
+
+    it "treats decimal page numbers as their integer part" do
+      get "/api/training/v4/cohorts/#{cohort}/mentorships",
+          params: { page: 2.2 }, headers: api_headers(token: api_token.token)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body.pluck("id")).to eq([mentorship_periods.second.api_id])
+    end
+
+    [{ page: 0 }, { page: -1 }, { page: "two" }, { limit: 0 }, { limit: -1 }, { limit: "two" }].each do |pagination_params|
+      it "returns bad request for pagination parameters: #{pagination_params}" do
+        get "/api/training/v4/cohorts/#{cohort}/mentorships",
+            params: pagination_params, headers: api_headers(token: api_token.token)
+
+        page_key, page_value = pagination_params.first
+
+        expect(response).to have_http_status(:bad_request)
+        expect(response.parsed_body).to match(
+          "errors" => [
+            {
+              "title" => "Bad request",
+              "detail" => /expected :#{page_key} >= 1; got "#{page_value}"/
+            }
+          ]
+        )
+      end
+    end
+  end
+end

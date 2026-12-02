@@ -208,6 +208,8 @@ RSpec.configure do |config|
         },
         schemas: {
           **API::OAuth::ErrorSerializer.openapi_schema_definition(include_namespace: true),
+          **API::Training::V4::ErrorSerializer.openapi_schema_definition,
+          **API::Training::V4::MentorshipSerializer.openapi_schema_definition,
         },
       },
     },

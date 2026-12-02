@@ -32,8 +32,8 @@ describe Event do
     end
 
     describe ".latest_first" do
-      it "adds an order by clause for happened_at desc to the query" do
-        expect(Event.latest_first.to_sql).to include('ORDER BY "events"."happened_at" DESC')
+      it "orders by happened_at desc with id desc as a tie-breaker" do
+        expect(Event.latest_first.to_sql).to include('ORDER BY "events"."happened_at" DESC, "events"."id" DESC')
       end
     end
 
@@ -65,6 +65,82 @@ describe Event do
         expect(Event.api_reaction_events).to contain_exactly(created, updated, deleted)
         expect(Event.api_creation_and_update_reaction_events).to contain_exactly(created, updated)
         expect(Event.api_reaction_events).not_to include(oauth)
+      end
+    end
+
+    describe "mentorship event scopes" do
+      let(:framework_agreement) { FactoryBot.create(:framework_agreement) }
+      let(:mentorship_period) { FactoryBot.create(:mentorship_period) }
+      let(:event_attributes) do
+        { author_type: "system", event_type: "api_mentorship_created", framework_agreement:, mentorship_period: }
+      end
+
+      describe ".api_mentorship_events and .api_mentorship_creation_and_update_events" do
+        it "only includes mentorship event types even when other API reactions reference a mentorship" do
+          other_reaction_type = "api_oauth_access_token_revoked"
+          stub_const("Event::APIReactions::API_REACTION_EVENT_TYPES", Event::API_REACTION_EVENT_TYPES + [other_reaction_type])
+          stub_const("Event::APIReactions::API_CREATE_AND_UPDATE_REACTION_EVENT_TYPES", Event::API_CREATE_AND_UPDATE_REACTION_EVENT_TYPES + [other_reaction_type])
+          mentorship_period = FactoryBot.create(:mentorship_period)
+          created, updated, deleted, _oauth, _unrelated = %i[
+            api_mentorship_created
+            api_mentorship_updated
+            api_mentorship_deleted
+            api_oauth_access_token_revoked
+            teacher_name_updated_by_user
+          ].map do |event_type|
+            FactoryBot.create(:event, author_type: "system", event_type:, mentorship_period:)
+          end
+
+          expect(Event.api_mentorship_events).to contain_exactly(created, updated, deleted)
+          expect(Event.api_mentorship_creation_and_update_events).to contain_exactly(created, updated)
+        end
+      end
+
+      describe ".latest_api_events_for_accessible_mentorships" do
+        it "selects the highest mentorship event ID independently for each mentorship and framework agreement" do
+          FactoryBot.create(:event, **event_attributes, happened_at: 1.hour.ago)
+          updated = FactoryBot.create(:event, **event_attributes, event_type: "api_mentorship_updated", happened_at: 2.days.ago)
+          other_mentorship = FactoryBot.create(:event, **event_attributes, mentorship_period: FactoryBot.create(:mentorship_period))
+          other_framework_agreement = FactoryBot.create(:event, **event_attributes, framework_agreement: FactoryBot.create(:framework_agreement))
+          FactoryBot.create(:event, **event_attributes, event_type: "api_oauth_access_token_revoked")
+
+          expect(Event.latest_api_events_for_accessible_mentorships).to contain_exactly(updated, other_mentorship, other_framework_agreement)
+          expect(framework_agreement.events.latest_api_events_for_accessible_mentorships).to contain_exactly(updated, other_mentorship)
+        end
+
+        it "omits deleted mentorships until a creation follows the deletion" do
+          FactoryBot.create(:event, **event_attributes)
+          FactoryBot.create(:event, **event_attributes, event_type: "api_mentorship_deleted")
+
+          expect(framework_agreement.events.latest_api_events_for_accessible_mentorships).to be_empty
+
+          recreated = FactoryBot.create(:event, **event_attributes)
+
+          expect(framework_agreement.events.latest_api_events_for_accessible_mentorships).to contain_exactly(recreated)
+        end
+      end
+
+      describe ".for_mentor_teacher_identifier and .for_mentee_teacher_identifier" do
+        it "filters by the UUID stored in the payload, excluding missing or different UUIDs" do
+          mentor_id = SecureRandom.uuid
+          mentee_id = SecureRandom.uuid
+          mentor_event = FactoryBot.create(:event, **event_attributes, metadata: { payload: { mentor_id:, mentee_id: SecureRandom.uuid } })
+          mentee_event = FactoryBot.create(:event, **event_attributes, metadata: { payload: { mentor_id: SecureRandom.uuid, mentee_id: } })
+          FactoryBot.create(:event, **event_attributes, metadata: {})
+
+          expect(framework_agreement.events.for_mentor_teacher_identifier(mentor_id)).to contain_exactly(mentor_event)
+          expect(framework_agreement.events.for_mentee_teacher_identifier(mentee_id)).to contain_exactly(mentee_event)
+        end
+
+        it "ignores blank UUIDs" do
+          event = FactoryBot.create(:event, **event_attributes)
+          FactoryBot.create(:event, **event_attributes, framework_agreement: FactoryBot.create(:framework_agreement))
+
+          [nil, "", " "].each do |api_id|
+            expect(framework_agreement.events.for_mentor_teacher_identifier(api_id)).to contain_exactly(event)
+            expect(framework_agreement.events.for_mentee_teacher_identifier(api_id)).to contain_exactly(event)
+          end
+        end
       end
     end
   end
