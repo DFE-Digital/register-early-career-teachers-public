@@ -1,5 +1,3 @@
-require "cgi"
-
 # @example DSL for induction API scenario seeding
 #
 #   Induction::ScenarioBuilder.define do
