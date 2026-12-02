@@ -18,7 +18,6 @@ inherit_mode:
     - Exclude
 
 AllCops:
-  TargetRubyVersion: 4.0
   StringLiteralsFrozenByDefault: true
 
 require:
