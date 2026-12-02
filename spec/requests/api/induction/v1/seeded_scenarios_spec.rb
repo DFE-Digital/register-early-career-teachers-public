@@ -1,7 +1,7 @@
 RSpec.describe "seeded induction API scenarios", :api_seeds, type: :request do
   include_context "seeded induction API request scenarios"
 
-  let(:trs_full_name) { "Kirk Van Houten" }
+  let(:trs_full_name) { "Kirk Van Houten fail" }
   let(:date_of_birth) { "2001-05-13" }
 
   let(:training_programme) { "provider_led" }
