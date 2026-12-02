@@ -17,25 +17,41 @@ private
   end
 
   def authorised?
-    current_user&.school_user?
+    return false unless current_user&.school_user?
+    return false if school_urn.blank?
+
+    if current_user.dfe_sign_in?
+      Schools::AuthoriseUser.new(
+        dfe_sign_in_user_id: current_user.dfe_sign_in_user_id,
+        school_urn:
+      ).authorise!
+    else
+      current_user.school_urn.to_s == school_urn
+    end
+  rescue Schools::AuthoriseUser::NotAuthorised
+    false
   end
 
   def set_school
-    @school = school_from_session
-    @decorated_school = Schools::DecoratedSchool.new(school_from_session)
+    @school = school_from_url
+    @decorated_school = Schools::DecoratedSchool.new(@school)
   end
 
-  def school_from_session
-    School.joins(:gias_school).find_by_urn(current_user.school_urn)
+  def school_urn
+    request.path_parameters[:school_urn]
+  end
+
+  def school_from_url
+    School.joins(:gias_school).find_by!(urn: school_urn)
   end
 
   def redirect_if_school_access_blocked
     return unless current_user&.school_user?
     return unless current_user.dfe_sign_in?
 
-    blocker = Schools::AccessBlocker.new(school_urn: current_user.school_urn)
+    blocker = Schools::AccessBlocker.new(school_urn:)
     return unless blocker.blocked?
 
-    redirect_to(schools_access_denied_path)
+    redirect_to(schools_access_denied_path(school_urn:))
   end
 end

@@ -2,12 +2,14 @@ module Navigation
   class Primary
     include Rails.application.routes.url_helpers
 
-    attr_accessor :current_path, :current_user, :inverse
+    attr_accessor :current_path, :current_user, :inverse, :school, :school_urn
 
-    def initialize(current_path:, current_user: nil, inverse: false)
+    def initialize(current_path:, current_user: nil, inverse: false, school: (current_user.school if current_user&.school_user?), school_urn: school&.urn)
       @current_path = current_path
       @current_user = current_user
       @inverse = inverse
+      @school = school
+      @school_urn = school_urn
     end
 
     def govuk_header_arguments
@@ -61,11 +63,15 @@ module Navigation
           { text: "API clients", href: admin_api_clients_path, active_when: "/admin/api-clients", if: :can_manage_api_clients? },
           { text: "Tools", href: admin_tools_path, active_when: "/admin/tools", if: :can_see_tools? }
         ],
-        school_user: [
-          { text: "ECTs", href: schools_ects_home_path, active_when: schools_ects_path },
-          { text: "Mentors", href: schools_mentors_home_path, active_when: schools_mentors_path },
-          { text: "Induction tutor", href: schools_induction_tutor_path, active_when: "/school/induction-tutor" }
-        ],
+        school_user: if school_urn
+                       [
+                         { text: "ECTs", href: schools_ects_home_path(school_urn:), active_when: schools_ects_path(school_urn:) },
+                         { text: "Mentors", href: schools_mentors_home_path, active_when: schools_mentors_path },
+                         { text: "Induction tutor", href: schools_induction_tutor_path, active_when: "/school/induction-tutor" }
+                       ]
+                     else
+                       []
+                     end,
         training_api_documentation: [
           { text: "Home", href: "/api/docs/training/guidance" },
           { text: "Swagger API documentation", href: "/api/docs/training/v3", active_when: "/api/docs/training/v3" },
@@ -130,7 +136,7 @@ module Navigation
     end
 
     def induction_details_service
-      @induction_details_service ||= Schools::InductionTutorDetails.new(current_user)
+      @induction_details_service ||= Schools::InductionTutorDetails.new(current_user, school:)
     end
   end
 end

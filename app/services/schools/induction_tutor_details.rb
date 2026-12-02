@@ -4,8 +4,9 @@ module Schools
 
     attr_reader :user
 
-    def initialize(user)
+    def initialize(user, school: (user.school if user&.school_user?))
       @user = user
+      @school = school
     end
 
     def update_required?
@@ -27,7 +28,8 @@ module Schools
 
   private
 
-    def school = @school ||= @user&.school
+    attr_reader :school
+
     def last_updated_year = school.induction_tutor_last_nominated_in&.year
 
     def closest_contract_period

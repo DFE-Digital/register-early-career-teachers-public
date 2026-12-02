@@ -1,8 +1,14 @@
 describe "Schools access guard" do
   let(:school) { gias_school.school }
 
-  describe "GET /school/home/ects" do
-    subject(:perform_request) { get schools_ects_home_path }
+  before do
+    allow(Schools::AuthoriseUser).to receive(:new)
+      .with(dfe_sign_in_user_id: kind_of(String), school_urn: gias_school.urn.to_s)
+      .and_return(instance_double(Schools::AuthoriseUser, authorise!: true))
+  end
+
+  describe "GET /school/:school_urn/home/ects" do
+    subject(:perform_request) { get schools_ects_home_path(school_urn: gias_school.urn) }
 
     context "when the gias school is closed" do
       let(:gias_school) { FactoryBot.create(:gias_school, :with_school, :state_school_type, status: :closed) }
@@ -12,7 +18,7 @@ describe "Schools access guard" do
       it "redirects to the school access denied page" do
         perform_request
 
-        expect(response).to redirect_to(schools_access_denied_path)
+        expect(response).to redirect_to(schools_access_denied_path(school_urn: gias_school.urn))
       end
     end
 
@@ -24,7 +30,7 @@ describe "Schools access guard" do
       it "redirects to the school access denied page" do
         perform_request
 
-        expect(response).to redirect_to(schools_access_denied_path)
+        expect(response).to redirect_to(schools_access_denied_path(school_urn: gias_school.urn))
       end
     end
 
@@ -48,7 +54,7 @@ describe "Schools access guard" do
       it "redirects to the school access denied page and shows the gias school name" do
         perform_request
 
-        expect(response).to redirect_to(schools_access_denied_path)
+        expect(response).to redirect_to(schools_access_denied_path(school_urn: gias_school.urn))
         follow_redirect!
 
         expect(response.body).to include(gias_school.name)
@@ -63,7 +69,7 @@ describe "Schools access guard" do
       it "redirects to the school access denied page" do
         perform_request
 
-        expect(response).to redirect_to(schools_access_denied_path)
+        expect(response).to redirect_to(schools_access_denied_path(school_urn: gias_school.urn))
       end
     end
 
@@ -84,8 +90,8 @@ describe "Schools access guard" do
     end
   end
 
-  describe "GET /school/access-denied" do
-    subject(:perform_request) { get schools_access_denied_path }
+  describe "GET /school/:school_urn/access-denied" do
+    subject(:perform_request) { get schools_access_denied_path(school_urn: gias_school.urn) }
 
     before { sign_in_as(:school_user, method: :dfe_sign_in, school:) }
 

@@ -80,7 +80,7 @@ module ECTHelper
 
   # @param ect [ECTAtSchoolPeriod]
   def link_to_ect(ect)
-    govuk_link_to(teacher_full_name(ect.teacher), schools_ect_path(ect), no_visited_state: true)
+    govuk_link_to(teacher_full_name(ect.teacher), schools_ect_path(school_urn: ect.school.urn, id: ect.id), no_visited_state: true)
   end
 
   # @param ect [ECTAtSchoolPeriod]

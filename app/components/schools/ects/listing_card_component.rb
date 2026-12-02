@@ -20,7 +20,7 @@ module Schools
           "Tell us if #{teacher_full_name(teacher)} will be ",
           govuk_link_to(
             "continuing their training or if they have left your school.",
-            "#{schools_ect_path(ect_at_school_period)}#training-details",
+            "#{schools_ect_path(school_urn: ect_at_school_period.school.urn, id: ect_at_school_period.id)}#training-details",
             no_visited_state: true
           )
         ])

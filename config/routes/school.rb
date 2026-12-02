@@ -1,5 +1,16 @@
 namespace :schools, path: :school do
-  get "/access-denied", to: "access#show", as: :access_denied
+  scope path: ":school_urn" do
+    get "/access-denied", to: "access#show", as: :access_denied
+
+    get "/home/ects", to: "ects#index", as: :ects_home
+    resources :ects, only: %i[index show]
+
+    scope module: :ects, path: "/ects/:ect_id", as: :ects do
+      namespace :change_email_address_wizard, path: "change-email-address" do
+        concerns :wizardable, wizard: Schools::ECTs::ChangeEmailAddressWizard
+      end
+    end
+  end
 
   get "/registration-window-closed",
       to: "registration_window_closed#show",
@@ -9,8 +20,7 @@ namespace :schools, path: :school do
            only: %i[new create],
            path: "opt-out-of-reminder-emails"
 
-  get "/home/ects", to: "ects#index", as: :ects_home
-  resources :ects, only: %i[index show] do
+  resources :ects, only: [] do
     resource :mentorship, only: %i[new create] do
       get :confirmation
     end
@@ -22,10 +32,6 @@ namespace :schools, path: :school do
   scope module: :ects, path: "/ects/:ect_id", as: :ects do
     namespace :change_name_wizard, path: "change-name" do
       concerns :wizardable, wizard: Schools::ECTs::ChangeNameWizard
-    end
-
-    namespace :change_email_address_wizard, path: "change-email-address" do
-      concerns :wizardable, wizard: Schools::ECTs::ChangeEmailAddressWizard
     end
 
     namespace :change_working_pattern_wizard, path: "change-working-pattern" do

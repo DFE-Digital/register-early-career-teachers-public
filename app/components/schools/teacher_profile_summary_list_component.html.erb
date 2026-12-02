@@ -18,7 +18,7 @@
     <% row.with_action(
       text: "Change",
       visually_hidden_text: "email address",
-      href: schools_ects_change_email_address_wizard_edit_path(@ect),
+      href: schools_ects_change_email_address_wizard_edit_path(school_urn: @ect.school.urn, ect_id: @ect.id),
       classes: "govuk-link--no-visited-state"
     ) %>
   <% end %>
