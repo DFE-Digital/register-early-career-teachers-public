@@ -481,7 +481,6 @@ RSpec.describe Teachers::TRN::Merge do
       it "preserves the source teacher’s timeline events on the destination" do
         Events::Record.record_teacher_trn_replaced_event!(
           teacher:,
-          author: Events::SystemAuthor.new,
           old_trn: "1234567",
           new_trn: teacher.trn
         )

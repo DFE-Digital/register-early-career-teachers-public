@@ -138,18 +138,17 @@ describe MentorshipPeriod do
         FactoryBot.create(:training_period, ect_at_school_period:, school_partnership:, started_on: 1.year.ago.to_date, finished_on: nil)
 
         perform_enqueued_jobs do
-          Events::Record.record_teacher_starts_being_mentored_event!(author:, mentor:, mentee:, ect_at_school_period:, mentorship_period:, school:)
+          Events::Record.record_teacher_starts_being_mentored_event!(mentor:, mentee:, ect_at_school_period:, mentorship_period:, school:)
         end
       end
 
       def make_change_visible_to_lead_provider!
-        MentorshipPeriods::Finish.new(mentorship_period:, finished_on: Date.current, author:).finish!
+        MentorshipPeriods::Finish.new(mentorship_period:, finished_on: Date.current).finish!
       end
 
       def make_change_invisible_to_lead_provider!
         mentorship_period.update!(ecf_end_induction_record_id: SecureRandom.uuid)
         Events::Record.record_admin_data_fix_event!(
-          author:,
           body: "Linked the ECF end induction record",
           zendesk_ticket_id: nil,
           modifications: mentorship_period.saved_changes,

@@ -6,8 +6,7 @@ RSpec.describe TrainingPeriods::Create do
       school_partnership:,
       expression_of_interest:,
       training_programme:,
-      finished_on:,
-      author:
+      finished_on:
     ).call
   end
 
@@ -81,8 +80,7 @@ RSpec.describe TrainingPeriods::Create do
           school_partnership:,
           training_programme:,
           finished_on:,
-          schedule: other_schedule,
-          author:
+          schedule: other_schedule
         ).call
       end
 
@@ -144,8 +142,7 @@ RSpec.describe TrainingPeriods::Create do
           school_partnership:,
           training_programme:,
           finished_on:,
-          schedule: other_schedule,
-          author:
+          schedule: other_schedule
         ).call
       end
 
@@ -207,7 +204,7 @@ RSpec.describe TrainingPeriods::Create do
     it "calls new with the provider_led arguments" do
       allow(TrainingPeriods::Create).to receive(:new).with(any_args).and_call_original
 
-      TrainingPeriods::Create.provider_led(period:, started_on:, school_partnership:, expression_of_interest:, finished_on:, schedule:, mentee:, author:)
+      TrainingPeriods::Create.provider_led(period:, started_on:, school_partnership:, expression_of_interest:, finished_on:, schedule:, mentee:)
 
       expect(TrainingPeriods::Create).to have_received(:new).with(
         period:,
@@ -218,7 +215,7 @@ RSpec.describe TrainingPeriods::Create do
         finished_on:,
         schedule:,
         mentee:,
-        author:,
+
         contract_period: nil
       )
     end

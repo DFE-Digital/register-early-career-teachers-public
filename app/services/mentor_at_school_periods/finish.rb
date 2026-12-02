@@ -1,10 +1,9 @@
 class MentorAtSchoolPeriods::Finish
-  attr_reader :teacher, :finished_on, :author, :reported_by_school_id
+  attr_reader :teacher, :finished_on, :reported_by_school_id
 
-  def initialize(teacher:, finished_on:, author:, reported_by_school_id: nil)
+  def initialize(teacher:, finished_on:, reported_by_school_id: nil)
     @teacher = teacher
     @finished_on = finished_on
-    @author = author
     @reported_by_school_id = reported_by_school_id
   end
 
@@ -54,7 +53,7 @@ private
     period.mentorship_periods.contains_date(finished_on).each do |mentorship_period|
       effective_date = [finished_on, mentorship_period.mentee.finished_on].compact.min
 
-      MentorshipPeriods::Finish.new(mentorship_period:, finished_on: effective_date, author:).finish!
+      MentorshipPeriods::Finish.new(mentorship_period:, finished_on: effective_date).finish!
     end
   end
 
@@ -76,7 +75,7 @@ private
     destroy_unstarted_training_periods!(period)
 
     period.training_periods.contains_date(finished_on).each do |training_period|
-      TrainingPeriods::Finish.mentor_training(training_period:, mentor_at_school_period: period, finished_on:, author:).finish!
+      TrainingPeriods::Finish.mentor_training(training_period:, mentor_at_school_period: period, finished_on:).finish!
     end
   end
 
@@ -97,7 +96,6 @@ private
 
   def record_mentor_left_school_event!(period)
     Events::Record.record_teacher_left_school_as_mentor!(
-      author:,
       mentor_at_school_period: period,
       teacher:,
       school: period.school,

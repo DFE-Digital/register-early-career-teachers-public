@@ -1,5 +1,5 @@
 describe ContractPeriods::Create do
-  subject(:service) { described_class.new(author:, params:) }
+  subject(:service) { described_class.new(params:) }
 
   let(:params) do
     {
@@ -22,7 +22,6 @@ describe ContractPeriods::Create do
 
   describe "#initialize" do
     it "accepts and assigns the author and params" do
-      expect(service.author).to eql(author)
       expect(service.contract_period).to be_a(ContractPeriod)
     end
   end

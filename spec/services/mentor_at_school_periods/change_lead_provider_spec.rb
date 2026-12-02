@@ -1,5 +1,5 @@
 RSpec.describe MentorAtSchoolPeriods::ChangeLeadProvider, type: :service do
-  subject { described_class.call(mentor_at_school_period, new_lead_provider: lead_provider, old_lead_provider:, author:) }
+  subject { described_class.call(mentor_at_school_period, new_lead_provider: lead_provider, old_lead_provider:) }
 
   include_context "safe_schedules"
 

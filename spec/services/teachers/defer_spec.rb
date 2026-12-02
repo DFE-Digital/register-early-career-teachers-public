@@ -6,7 +6,6 @@ RSpec.describe Teachers::Defer do
 
   let(:service) do
     described_class.new(
-      author:,
       lead_provider:,
       reason:,
       teacher:,

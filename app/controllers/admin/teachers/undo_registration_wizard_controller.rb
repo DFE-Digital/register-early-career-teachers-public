@@ -77,7 +77,6 @@ module Admin
         @wizard = wizard_class.new(
           current_step:,
           step_params: params,
-          author: current_user,
           teacher_id: @teacher.id,
           store:
         )

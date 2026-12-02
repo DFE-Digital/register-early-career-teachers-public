@@ -1,7 +1,5 @@
 RSpec.describe Declarations::Void do
-  subject(:instance) do
-    described_class.new(author:, declaration:)
-  end
+  subject(:instance) { described_class.new(declaration:) }
 
   let(:declaration) { FactoryBot.create(:declaration, :payable) }
   let(:author) do
@@ -23,7 +21,7 @@ RSpec.describe Declarations::Void do
       mentor_completion_service = instance_double(Declarations::MentorCompletion)
       allow(Declarations::MentorCompletion)
         .to receive(:new)
-        .with(author:, declaration:)
+        .with(declaration:)
         .and_return(mentor_completion_service)
 
       expect(mentor_completion_service).to receive(:perform).once

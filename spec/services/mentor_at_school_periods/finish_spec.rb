@@ -1,5 +1,5 @@
 describe MentorAtSchoolPeriods::Finish do
-  subject { MentorAtSchoolPeriods::Finish.new(teacher:, finished_on:, author:, reported_by_school_id:) }
+  subject { MentorAtSchoolPeriods::Finish.new(teacher:, finished_on:, reported_by_school_id:) }
 
   let(:teacher) { FactoryBot.create(:teacher) }
   let(:started_on) { 3.months.ago.to_date }
@@ -107,7 +107,7 @@ describe MentorAtSchoolPeriods::Finish do
     end
 
     context "when the mentor's leaving date is earlier than the ECT's leaving date" do
-      subject { MentorAtSchoolPeriods::Finish.new(teacher:, finished_on: mentor_finished_on, author:, reported_by_school_id:) }
+      subject { MentorAtSchoolPeriods::Finish.new(teacher:, finished_on: mentor_finished_on, reported_by_school_id:) }
 
       let(:mentor_finished_on) { finished_on + 1.month }
       let(:ect_finished_on) { finished_on + 2.months }
@@ -127,7 +127,7 @@ describe MentorAtSchoolPeriods::Finish do
     end
 
     context "when the ECT is already reported as leaving on an earlier date than the mentor's leaving date" do
-      subject { MentorAtSchoolPeriods::Finish.new(teacher:, finished_on: mentor_finished_on, author:, reported_by_school_id:) }
+      subject { MentorAtSchoolPeriods::Finish.new(teacher:, finished_on: mentor_finished_on, reported_by_school_id:) }
 
       let(:mentor_finished_on) { finished_on + 2.months }
       let(:ect_finished_on) { finished_on + 1.month }
@@ -200,7 +200,7 @@ describe MentorAtSchoolPeriods::Finish do
     end
 
     context "when there are no ongoing mentor at school periods" do
-      subject { MentorAtSchoolPeriods::Finish.new(teacher: teacher_with_no_periods, finished_on:, author:) }
+      subject { MentorAtSchoolPeriods::Finish.new(teacher: teacher_with_no_periods, finished_on:) }
 
       let(:teacher_with_no_periods) { FactoryBot.create(:teacher) }
       let(:school) { FactoryBot.create(:school) }

@@ -1,11 +1,5 @@
 RSpec.describe Admin::Users::RemoveUserForm do
-  subject(:form) do
-    described_class.new(
-      user:,
-      author:,
-      confirmed:
-    )
-  end
+  subject(:form) { described_class.new(user:, confirmed:) }
 
   let!(:user) { FactoryBot.create(:user) }
   let!(:author_user) { FactoryBot.create(:user, :user_manager) }
@@ -21,12 +15,11 @@ RSpec.describe Admin::Users::RemoveUserForm do
       expect(User.exists?(user.id)).to be(false)
     end
 
-    it "passes the author and user to the removal service" do
+    it "passes the user to the removal service" do
       dfe_users = instance_double(Admin::DfEUsers)
 
       allow(Admin::DfEUsers)
         .to receive(:new)
-        .with(author:)
         .and_return(dfe_users)
 
       allow(dfe_users)

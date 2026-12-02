@@ -1,5 +1,5 @@
 describe FrameworkAgreements::Create do
-  subject(:service) { described_class.new(author:, contract_period:, lead_provider_id:) }
+  subject(:service) { described_class.new(contract_period:, lead_provider_id:) }
 
   let(:contract_period) { FactoryBot.create(:contract_period, :next) }
   let(:lead_provider) { FactoryBot.create(:lead_provider) }

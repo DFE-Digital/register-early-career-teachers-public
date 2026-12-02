@@ -2,17 +2,16 @@ module Statements
   class AuthorisePayment
     class NotAuthorisable < StandardError; end
 
-    attr_reader :statement, :author
+    attr_reader :statement
 
     def self.check_payable_statements_for_errors
       Statement.with_status(:payable).find_each do |statement|
-        new(statement:, author: Events::SystemAuthor.new).report_invalid_declarations
+        new(statement:).report_invalid_declarations
       end
     end
 
-    def initialize(statement:, author:)
+    def initialize(statement:)
       @statement = statement
-      @author = author
     end
 
     def authorise!
@@ -67,21 +66,19 @@ module Statements
     end
 
     def record_declaration_paid_event!(declaration)
-      Events::Record.record_teacher_declaration_paid!(author:,
-                                                      teacher: declaration.teacher,
+      Events::Record.record_teacher_declaration_paid!(teacher: declaration.teacher,
                                                       training_period: declaration.training_period,
                                                       declaration:)
     end
 
     def record_declaration_clawed_back_event!(declaration)
-      Events::Record.record_teacher_declaration_clawed_back!(author:,
-                                                             teacher: declaration.teacher,
+      Events::Record.record_teacher_declaration_clawed_back!(teacher: declaration.teacher,
                                                              training_period: declaration.training_period,
                                                              declaration:)
     end
 
     def record_statement_authorised_for_payment_event!
-      Events::Record.record_statement_authorised_for_payment_event!(author:, statement:)
+      Events::Record.record_statement_authorised_for_payment_event!(statement:)
     end
   end
 end

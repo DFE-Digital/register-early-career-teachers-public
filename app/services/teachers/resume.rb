@@ -1,9 +1,8 @@
 module Teachers
   class Resume
-    attr_reader :author, :lead_provider, :teacher, :training_period
+    attr_reader :lead_provider, :teacher, :training_period
 
-    def initialize(author:, lead_provider:, teacher:, training_period:)
-      @author = author
+    def initialize(lead_provider:, teacher:, training_period:)
       @lead_provider = lead_provider
       @teacher = teacher
       @training_period = training_period
@@ -17,8 +16,7 @@ module Teachers
           finished_on: training_period.at_school_period_finished_on,
           school_partnership: training_period.school_partnership,
           expression_of_interest: nil,
-          schedule: training_period.schedule,
-          author:
+          schedule: training_period.schedule
         ).call
 
         record_resume_event!(new_training_period)
@@ -33,7 +31,6 @@ module Teachers
       return if new_training_period.blank?
 
       Events::Record.record_teacher_training_period_resumed_event!(
-        author:,
         training_period:,
         teacher:,
         lead_provider:,

@@ -8,6 +8,7 @@ RSpec.describe API::Teachers::Withdraw, type: :model do
     )
   end
 
+  let(:author) { Events::LeadProviderAPIAuthor.new(lead_provider:) }
   let(:reason) { (described_class::WITHDRAWAL_REASONS - described_class::MENTOR_ONLY_WITHDRAWAL_REASONS).sample }
 
   it_behaves_like "an API teacher shared action" do
@@ -107,9 +108,8 @@ RSpec.describe API::Teachers::Withdraw, type: :model do
 
       it "withdraws the training period via withdraw service" do
         withdraw_service = double("Teachers::Withdraw")
-        author = an_instance_of(Events::LeadProviderAPIAuthor)
 
-        allow(Teachers::Withdraw).to receive(:new).with(author:, lead_provider:, reason:, teacher:, training_period:).and_return(withdraw_service)
+        allow(Teachers::Withdraw).to receive(:new).with(lead_provider:, reason:, teacher:, training_period:).and_return(withdraw_service)
         allow(withdraw_service).to receive(:withdraw)
 
         instance.withdraw

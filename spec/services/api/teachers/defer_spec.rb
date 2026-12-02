@@ -111,9 +111,8 @@ RSpec.describe API::Teachers::Defer, type: :model do
 
             it "defers the training period via defer service" do
               defer_service = double("Teachers::Defer")
-              author = an_instance_of(Events::LeadProviderAPIAuthor)
 
-              allow(Teachers::Defer).to receive(:new).with(author:, lead_provider:, reason:, teacher:, training_period:).and_return(defer_service)
+              allow(Teachers::Defer).to receive(:new).with(lead_provider:, reason:, teacher:, training_period:).and_return(defer_service)
               allow(defer_service).to receive(:defer)
 
               instance.defer

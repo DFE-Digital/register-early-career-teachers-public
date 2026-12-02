@@ -1,6 +1,6 @@
 RSpec.describe Declarations::Actions::MarkDeclarationsEligible do
   describe ".mark" do
-    subject(:mark) { described_class.new(declarations:, author:).mark }
+    subject(:mark) { described_class.new(declarations:).mark }
 
     let(:author) { Events::SystemAuthor.new }
     let(:framework_agreement) { FactoryBot.create(:framework_agreement) }

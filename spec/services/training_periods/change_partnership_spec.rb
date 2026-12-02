@@ -1,6 +1,6 @@
 RSpec.describe TrainingPeriods::ChangePartnership do
   subject(:service_call) do
-    described_class.new(training_period:, school_partnership: other_school_partnership, author:).call
+    described_class.new(training_period:, school_partnership: other_school_partnership).call
   end
 
   let(:author) { Events::SystemAuthor.new }
@@ -59,13 +59,13 @@ RSpec.describe TrainingPeriods::ChangePartnership do
 
     it "raises when training_period is nil" do
       expect {
-        described_class.new(training_period: nil, school_partnership: other_school_partnership, author:).call
+        described_class.new(training_period: nil, school_partnership: other_school_partnership).call
       }.to raise_error(ArgumentError, "training_period is required")
     end
 
     it "raises when school_partnership is nil" do
       expect {
-        described_class.new(training_period:, school_partnership: nil, author:).call
+        described_class.new(training_period:, school_partnership: nil).call
       }.to raise_error(ArgumentError, "school_partnership is required")
     end
   end

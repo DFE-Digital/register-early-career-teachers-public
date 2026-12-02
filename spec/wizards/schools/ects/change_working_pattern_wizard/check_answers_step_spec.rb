@@ -5,7 +5,6 @@ describe Schools::ECTs::ChangeWorkingPatternWizard::CheckAnswersStep, type: :mod
     Schools::ECTs::ChangeWorkingPatternWizard::Wizard.new(
       current_step: :check_answers,
       step_params: ActionController::Parameters.new(check_answers: params),
-      author:,
       store:,
       ect_at_school_period:
     )

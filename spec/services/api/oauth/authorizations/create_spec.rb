@@ -1,5 +1,5 @@
 describe API::OAuth::Authorizations::Create do
-  subject(:service) { described_class.new(authorization_request:, author:) }
+  subject(:service) { described_class.new(authorization_request:) }
 
   let(:appropriate_body_period) { FactoryBot.create(:appropriate_body_period) }
   let(:client) { FactoryBot.create(:api_oauth_client) }

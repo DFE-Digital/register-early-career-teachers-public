@@ -1,9 +1,8 @@
 module Declarations
   class Void
-    attr_reader :author, :declaration
+    attr_reader :declaration
 
-    def initialize(author:, declaration:)
-      @author = author
+    def initialize(declaration:)
       @declaration = declaration
     end
 
@@ -20,12 +19,11 @@ module Declarations
   private
 
     def complete_mentor!
-      MentorCompletion.new(author:, declaration:).perform
+      MentorCompletion.new(declaration:).perform
     end
 
     def record_void_event!
       Events::Record.record_teacher_declaration_voided!(
-        author:,
         teacher: declaration.training_period.teacher,
         training_period: declaration.training_period,
         declaration:

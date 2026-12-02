@@ -43,14 +43,14 @@ module ECTAtSchoolPeriods
           it "finishes the existing training period" do
             freeze_time
 
-            SwitchTraining.to_school_led(ect_at_school_period, author:)
+            SwitchTraining.to_school_led(ect_at_school_period)
 
             expect { training_period.reload }.not_to raise_error
             expect(training_period.finished_on).to eq(Date.yesterday)
           end
 
           it "creates a new school-led training period" do
-            SwitchTraining.to_school_led(ect_at_school_period, author:)
+            SwitchTraining.to_school_led(ect_at_school_period)
 
             expect(ect_at_school_period.reload).to be_school_led_training_programme
           end
@@ -70,14 +70,14 @@ module ECTAtSchoolPeriods
           end
 
           it "removes the existing training period" do
-            SwitchTraining.to_school_led(ect_at_school_period, author:)
+            SwitchTraining.to_school_led(ect_at_school_period)
 
             expect { training_period.reload }
               .to raise_error(ActiveRecord::RecordNotFound)
           end
 
           it "creates a new school-led training period" do
-            SwitchTraining.to_school_led(ect_at_school_period, author:)
+            SwitchTraining.to_school_led(ect_at_school_period)
 
             expect(ect_at_school_period.reload).to be_school_led_training_programme
           end
@@ -99,13 +99,13 @@ module ECTAtSchoolPeriods
           it "removes the existing training period" do
             freeze_time
 
-            SwitchTraining.to_school_led(ect_at_school_period, author:)
+            SwitchTraining.to_school_led(ect_at_school_period)
 
             expect { training_period.reload }.to raise_error(ActiveRecord::RecordNotFound)
           end
 
           it "creates a new school-led training period" do
-            SwitchTraining.to_school_led(ect_at_school_period, author:)
+            SwitchTraining.to_school_led(ect_at_school_period)
 
             expect(ect_at_school_period.reload).to be_school_led_training_programme
           end
@@ -129,14 +129,14 @@ module ECTAtSchoolPeriods
           end
 
           it "removes the existing training period" do
-            SwitchTraining.to_school_led(ect_at_school_period, author:)
+            SwitchTraining.to_school_led(ect_at_school_period)
 
             expect { training_period.reload }
               .to raise_error(ActiveRecord::RecordNotFound)
           end
 
           it "creates a new school-led training period that starts on the ECT start date" do
-            SwitchTraining.to_school_led(ect_at_school_period, author:)
+            SwitchTraining.to_school_led(ect_at_school_period)
 
             expect(ect_at_school_period.reload).to be_school_led_training_programme
             new_training_period = TrainingPeriod.last
@@ -158,7 +158,7 @@ module ECTAtSchoolPeriods
         end
 
         it "raises an error" do
-          expect { SwitchTraining.to_school_led(ect_at_school_period, author:) }
+          expect { SwitchTraining.to_school_led(ect_at_school_period) }
             .to raise_error(IncorrectTrainingProgrammeError)
         end
       end
@@ -170,7 +170,7 @@ module ECTAtSchoolPeriods
 
         it "creates a new school-led training period" do
           expect {
-            SwitchTraining.to_school_led(ect_at_school_period, author:)
+            SwitchTraining.to_school_led(ect_at_school_period)
           }.to change(TrainingPeriod, :count).by(1)
 
           ect_at_school_period_from_database = ECTAtSchoolPeriod.find(ect_at_school_period.id)
@@ -189,7 +189,7 @@ module ECTAtSchoolPeriods
         end
 
         it "creates a training period that finishes on the same date" do
-          SwitchTraining.to_school_led(ect_at_school_period, author:)
+          SwitchTraining.to_school_led(ect_at_school_period)
 
           new_training_period = ect_at_school_period.reload.latest_training_period
           expect(new_training_period).not_to be_unfinished
@@ -203,7 +203,7 @@ module ECTAtSchoolPeriods
         end
 
         it "creates an ongoing training period" do
-          SwitchTraining.to_school_led(ect_at_school_period, author:)
+          SwitchTraining.to_school_led(ect_at_school_period)
 
           new_training_period = ect_at_school_period.reload.latest_training_period
           expect(new_training_period).to be_unfinished
@@ -217,7 +217,7 @@ module ECTAtSchoolPeriods
         let(:mentorship_period) { nil }
 
         it "raises an error" do
-          expect { SwitchTraining.to_school_led(ect_at_school_period, author:) }
+          expect { SwitchTraining.to_school_led(ect_at_school_period) }
             .to raise_error(ArgumentError)
         end
       end
@@ -264,14 +264,14 @@ module ECTAtSchoolPeriods
           it "finishes the existing training period" do
             freeze_time
 
-            SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:)
+            SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:)
 
             expect { training_period.reload }.not_to raise_error
             expect(training_period.finished_on).to eq(Date.yesterday)
           end
 
           it "creates a new provider-led training period with that partnership" do
-            SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:)
+            SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:)
 
             expect(ect_at_school_period.reload).to be_provider_led_training_programme
             new_training_period = ect_at_school_period.training_periods.last
@@ -283,7 +283,7 @@ module ECTAtSchoolPeriods
             before { travel_to contract_period.finished_on }
 
             it "finds the existing partnership and assigns it" do
-              SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:)
+              SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:)
 
               new_training_period = ect_at_school_period.training_periods.last
               expect(new_training_period.school_partnership).to eq(school_partnership)
@@ -295,14 +295,14 @@ module ECTAtSchoolPeriods
           it "finishes the existing training period" do
             freeze_time
 
-            SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:)
+            SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:)
 
             expect { training_period.reload }.not_to raise_error
             expect(training_period.finished_on).to eq(Date.yesterday)
           end
 
           it "creates a new provider-led training period with an expression of interest" do
-            SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:)
+            SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:)
 
             expect(ect_at_school_period.reload).to be_provider_led_training_programme
             new_training_period = ect_at_school_period.training_periods.last
@@ -314,7 +314,7 @@ module ECTAtSchoolPeriods
             before { travel_to contract_period.finished_on }
 
             it "finds the framework_agreement with the correct contract period" do
-              SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:)
+              SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:)
 
               new_training_period = ect_at_school_period.training_periods.last
               expect(new_training_period.expression_of_interest).to eq(framework_agreement)
@@ -337,13 +337,13 @@ module ECTAtSchoolPeriods
           it "finishes the existing training period" do
             freeze_time
 
-            SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:)
+            SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:)
 
             expect { training_period.reload }.to raise_error(ActiveRecord::RecordNotFound)
           end
 
           it "creates a new provider-led training period with an expression of interest" do
-            SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:)
+            SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:)
 
             expect(ect_at_school_period.reload).to be_provider_led_training_programme
             new_training_period = ect_at_school_period.training_periods.last
@@ -380,14 +380,14 @@ module ECTAtSchoolPeriods
             end
 
             it "removes the existing training period" do
-              SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:)
+              SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:)
 
               expect { training_period.reload }
                 .to raise_error(ActiveRecord::RecordNotFound)
             end
 
             it "creates a new provider-led training period that starts on the ECT start date" do
-              SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:)
+              SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:)
 
               expect(ect_at_school_period.reload).to be_provider_led_training_programme
               new_training_period = TrainingPeriod.last
@@ -417,7 +417,7 @@ module ECTAtSchoolPeriods
             end
 
             it "creates a new provider-led training period that starts on the ECT start date" do
-              SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:)
+              SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:)
 
               expect(ect_at_school_period.reload).to be_provider_led_training_programme
               new_training_period = TrainingPeriod.last
@@ -441,7 +441,7 @@ module ECTAtSchoolPeriods
         end
 
         it "raises an error" do
-          expect { SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:) }
+          expect { SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:) }
             .to raise_error(IncorrectTrainingProgrammeError)
         end
       end
@@ -495,14 +495,14 @@ module ECTAtSchoolPeriods
               let(:contract_period) { contract_period_2024 }
 
               it "finishes the existing training period" do
-                SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:)
+                SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:)
 
                 expect { training_period.reload }.not_to raise_error
                 expect(training_period.finished_on).to eq(Date.yesterday)
               end
 
               it "retains the previous schedule and contract period" do
-                SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:)
+                SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:)
 
                 new_training_period = ect_at_school_period.reload.training_periods.last
                 schedule = new_training_period.schedule
@@ -512,7 +512,7 @@ module ECTAtSchoolPeriods
 
               it "does not set the ECT's payments frozen year" do
                 expect {
-                  SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:)
+                  SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:)
                 }.not_to change(ect_at_school_period.teacher, :ect_payments_frozen_year)
               end
             end
@@ -527,14 +527,14 @@ module ECTAtSchoolPeriods
               end
 
               it "finishes the existing training period" do
-                SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:)
+                SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:)
 
                 expect { training_period.reload }.not_to raise_error
                 expect(training_period.finished_on).to eq(Date.yesterday)
               end
 
               it "moves to the successor contract period with an extended schedule" do
-                SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:)
+                SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:)
 
                 expect(ect_at_school_period.reload).to be_provider_led_training_programme
                 new_training_period = ect_at_school_period.reload.training_periods.last
@@ -545,7 +545,7 @@ module ECTAtSchoolPeriods
 
               it "sets the ECT's payments frozen year to 2021" do
                 expect {
-                  SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:)
+                  SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:)
                 }.to change(ect_at_school_period.teacher, :ect_payments_frozen_year).from(nil).to(2021)
               end
             end
@@ -587,14 +587,14 @@ module ECTAtSchoolPeriods
             end
 
             it "finishes the existing training period" do
-              SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:)
+              SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:)
 
               expect { training_period.reload }.not_to raise_error
               expect(training_period.finished_on).to eq(Date.yesterday)
             end
 
             it "retains the schedule from the open contract period" do
-              SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:)
+              SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:)
 
               new_training_period = ect_at_school_period.reload.training_periods.last
               schedule = new_training_period.schedule
@@ -604,7 +604,7 @@ module ECTAtSchoolPeriods
 
             it "does not set the ECT's payments frozen year" do
               expect {
-                SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:)
+                SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:)
               }.not_to change(ect_at_school_period.teacher, :ect_payments_frozen_year)
             end
           end
@@ -665,8 +665,7 @@ module ECTAtSchoolPeriods
             it "retains the previous provider-led contract period" do
               SwitchTraining.to_provider_led(
                 ect_at_school_period,
-                lead_provider:,
-                author:
+                lead_provider:
               )
 
               new_training_period = ect_at_school_period
@@ -741,8 +740,7 @@ module ECTAtSchoolPeriods
             it "retains the most recent previous provider-led contract period" do
               SwitchTraining.to_provider_led(
                 ect_at_school_period,
-                lead_provider:,
-                author:
+                lead_provider:
               )
 
               new_training_period = ect_at_school_period
@@ -790,14 +788,14 @@ module ECTAtSchoolPeriods
               let(:previous_training_period_finished_on) { 2.months.ago }
 
               it "finishes the existing training period" do
-                SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:)
+                SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:)
 
                 expect { training_period.reload }.not_to raise_error
                 expect(training_period.finished_on).to eq(Date.yesterday)
               end
 
               it "retains the previous schedule and contract period" do
-                SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:)
+                SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:)
 
                 new_training_period = ect_at_school_period.reload.training_periods.last
                 schedule = new_training_period.schedule
@@ -807,7 +805,7 @@ module ECTAtSchoolPeriods
 
               it "does not set the ECT's payments frozen year" do
                 expect {
-                  SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:)
+                  SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:)
                 }.not_to change(ect_at_school_period.teacher, :ect_payments_frozen_year)
               end
             end
@@ -822,14 +820,14 @@ module ECTAtSchoolPeriods
               end
 
               it "finishes the existing training period" do
-                SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:)
+                SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:)
 
                 expect { training_period.reload }.not_to raise_error
                 expect(training_period.finished_on).to eq(Date.yesterday)
               end
 
               it "moves to the successor contract period with an extended schedule" do
-                SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:)
+                SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:)
 
                 expect(ect_at_school_period.reload).to be_provider_led_training_programme
                 new_training_period = ect_at_school_period.reload.training_periods.last
@@ -840,7 +838,7 @@ module ECTAtSchoolPeriods
 
               it "sets the ECT's payments frozen year to 2021" do
                 expect {
-                  SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:)
+                  SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:)
                 }.to change(ect_at_school_period.teacher, :ect_payments_frozen_year).from(nil).to(2021)
               end
             end
@@ -878,14 +876,14 @@ module ECTAtSchoolPeriods
             end
 
             it "finishes the existing training period" do
-              SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:)
+              SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:)
 
               expect { training_period.reload }.not_to raise_error
               expect(training_period.finished_on).to eq(Date.yesterday)
             end
 
             it "retains the schedule from the open contract period" do
-              SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:)
+              SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:)
 
               new_training_period = ect_at_school_period.reload.training_periods.last
               schedule = new_training_period.schedule
@@ -895,7 +893,7 @@ module ECTAtSchoolPeriods
 
             it "does not set the ECT's payments frozen year" do
               expect {
-                SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:)
+                SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:)
               }.not_to change(ect_at_school_period.teacher, :ect_payments_frozen_year)
             end
           end
@@ -909,7 +907,7 @@ module ECTAtSchoolPeriods
 
         it "creates a new provider-led training period (with expression of interest if no partnership)" do
           expect {
-            SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:)
+            SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:)
           }.to change(TrainingPeriod, :count).by(2)
 
           ect_at_school_period_from_database = ECTAtSchoolPeriod.find(ect_at_school_period.id)
@@ -928,7 +926,7 @@ module ECTAtSchoolPeriods
         end
 
         it "raises an error" do
-          expect { SwitchTraining.to_provider_led(ect_at_school_period, lead_provider: nil, author:) }
+          expect { SwitchTraining.to_provider_led(ect_at_school_period, lead_provider: nil) }
             .to raise_error(NoTrainingPeriodError)
         end
       end
@@ -943,7 +941,7 @@ module ECTAtSchoolPeriods
         end
 
         it "creates a training period that finishes on the same date" do
-          SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:)
+          SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:)
 
           new_training_period = ect_at_school_period.reload.latest_training_period
           expect(new_training_period).not_to be_unfinished
@@ -957,7 +955,7 @@ module ECTAtSchoolPeriods
         end
 
         it "creates an ongoing training period" do
-          SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:)
+          SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:)
 
           new_training_period = ect_at_school_period.reload.latest_training_period
           expect(new_training_period).to be_unfinished
@@ -972,7 +970,7 @@ module ECTAtSchoolPeriods
         let(:mentorship_period) { nil }
 
         it "raises an error" do
-          expect { SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:) }
+          expect { SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:) }
             .to raise_error(ArgumentError)
         end
       end
@@ -992,7 +990,7 @@ module ECTAtSchoolPeriods
         context "when the mentor has never had provider-led training" do
           context "when there is no confirmed school partnership" do
             it "assigns the mentor to the same lead provider with an expression of interest" do
-              expect { SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:) }
+              expect { SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:) }
                 .to change(TrainingPeriod, :count).by(2)
 
               expect(mentor_at_school_period.reload).to be_provider_led_training_programme
@@ -1006,7 +1004,7 @@ module ECTAtSchoolPeriods
             it "records a `new_training_period_for_mentor` event" do
               freeze_time
 
-              SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:)
+              SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:)
 
               new_training_period = mentor_at_school_period.reload.training_periods.last
 
@@ -1035,7 +1033,7 @@ module ECTAtSchoolPeriods
               before { travel_to contract_period.finished_on }
 
               it "finds the framework agreement with the correct contract period" do
-                SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:)
+                SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:)
 
                 new_training_period = mentor_at_school_period.reload.training_periods.last
                 expect(new_training_period.expression_of_interest).to eq(framework_agreement)
@@ -1088,7 +1086,7 @@ module ECTAtSchoolPeriods
             end
 
             it "keeps the ECT in the earlier contract period" do
-              SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:)
+              SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:)
 
               new_training_period = ect_at_school_period.reload.latest_training_period
               expect(new_training_period.school_partnership).to eq(previous_school_partnership)
@@ -1107,7 +1105,7 @@ module ECTAtSchoolPeriods
               end
 
               it "creates the mentor's training period with the current partnership and schedule" do
-                expect { SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:) }
+                expect { SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:) }
                   .to change(TrainingPeriod, :count).by(2)
 
                 new_training_period = mentor_at_school_period.reload.training_periods.last
@@ -1119,7 +1117,7 @@ module ECTAtSchoolPeriods
 
             context "when the school has no partnership with the lead provider in the current contract period" do
               it "creates the mentor's training period with a current expression of interest and schedule" do
-                expect { SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:) }
+                expect { SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:) }
                   .to change(TrainingPeriod, :count).by(2)
 
                 new_training_period = mentor_at_school_period.reload.training_periods.last
@@ -1133,7 +1131,7 @@ module ECTAtSchoolPeriods
               let(:framework_agreement) { nil }
 
               it "does not create a training period for the mentor" do
-                expect { SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:) }
+                expect { SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:) }
                   .to change(TrainingPeriod, :count).by(1)
 
                 expect(mentor_at_school_period.reload.training_periods).to be_empty
@@ -1142,7 +1140,7 @@ module ECTAtSchoolPeriods
               it "does not record a `new_training_period_for_mentor` event" do
                 expect(Events::Record).not_to receive(:record_teacher_starts_training_period_event!)
 
-                SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:)
+                SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:)
               end
             end
           end
@@ -1163,7 +1161,7 @@ module ECTAtSchoolPeriods
             end
 
             it "assigns the mentor to the same lead provider" do
-              expect { SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:) }
+              expect { SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:) }
                 .to change(TrainingPeriod, :count).by(2)
 
               expect(mentor_at_school_period.reload).to be_provider_led_training_programme
@@ -1190,7 +1188,7 @@ module ECTAtSchoolPeriods
               before { travel_to contract_period.finished_on }
 
               it "finds the existing lead provider" do
-                SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:)
+                SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:)
 
                 new_training_period = mentor_at_school_period.reload.training_periods.last
                 expect(new_training_period.school_partnership).to eq(school_partnership)
@@ -1211,7 +1209,7 @@ module ECTAtSchoolPeriods
               end
 
               it "assigns a January schedule" do
-                SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:)
+                SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:)
 
                 new_training_period = mentor_at_school_period.reload.training_periods.last
                 expect(new_training_period.schedule.identifier).to eq("ecf-standard-january")
@@ -1227,7 +1225,7 @@ module ECTAtSchoolPeriods
               end
 
               it "assigns a September schedule" do
-                SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:)
+                SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:)
 
                 new_training_period = mentor_at_school_period.reload.training_periods.last
                 expect(new_training_period.schedule.identifier).to eq("ecf-standard-september")
@@ -1243,7 +1241,7 @@ module ECTAtSchoolPeriods
               end
 
               it "assigns an April schedule" do
-                SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:)
+                SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:)
 
                 new_training_period = mentor_at_school_period.reload.training_periods.last
                 expect(new_training_period.schedule.identifier).to eq("ecf-standard-april")
@@ -1263,7 +1261,7 @@ module ECTAtSchoolPeriods
             end
 
             it "assigns a `finished_on` date for the training period" do
-              SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:)
+              SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:)
 
               new_training_period = mentor_at_school_period.reload.training_periods.last
               expect(new_training_period.finished_on).to eq(mentor_at_school_period.finished_on)
@@ -1277,14 +1275,14 @@ module ECTAtSchoolPeriods
           end
 
           it "does not create a new training period for the mentor" do
-            expect { SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:) }
+            expect { SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:) }
               .to change(TrainingPeriod, :count).by(1)
 
             expect(TrainingPeriod.where(mentor_at_school_period:)).to contain_exactly(previous_training_period)
           end
 
           it "does not record a `new_training_period_for_mentor` event" do
-            SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:)
+            SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:)
 
             expect(Event.where(event_type: "teacher_starts_training_period", mentor_at_school_period:)).to be_empty
           end
@@ -1312,7 +1310,7 @@ module ECTAtSchoolPeriods
           end
 
           it "does not create a new training period for the mentor" do
-            expect { SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:) }
+            expect { SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:) }
               .to change(TrainingPeriod, :count).by(1)
 
             expect(mentor_at_school_period.training_periods).to be_empty
@@ -1332,13 +1330,13 @@ module ECTAtSchoolPeriods
           end
 
           it "does not create a new training period for the mentor" do
-            SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:)
+            SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:)
 
             expect(mentor_at_school_period.training_periods).to be_empty
           end
 
           it "does not record a `new_training_period_for_mentor` event" do
-            SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:)
+            SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:)
 
             expect(Event.where(event_type: "teacher_starts_training_period", mentor_at_school_period:)).to be_empty
           end
@@ -1348,14 +1346,14 @@ module ECTAtSchoolPeriods
           let(:mentorship_period) { nil }
 
           it "does not create a new training period for the mentor" do
-            expect { SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:) }
+            expect { SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:) }
               .to change(TrainingPeriod, :count).by(1)
 
             expect(mentor_at_school_period.training_periods).to be_empty
           end
 
           it "does not record a `new_training_period_for_mentor` event" do
-            SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:, author:)
+            SwitchTraining.to_provider_led(ect_at_school_period, lead_provider:)
 
             expect(Event.where(event_type: "teacher_starts_training_period", mentor_at_school_period:)).to be_empty
           end

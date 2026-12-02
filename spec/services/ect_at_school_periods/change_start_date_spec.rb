@@ -2,8 +2,7 @@ RSpec.describe ECTAtSchoolPeriods::ChangeStartDate do
   subject(:change_start_date) do
     described_class.change(
       ect_at_school_period,
-      started_on: new_started_on,
-      author:
+      started_on: new_started_on
     )
   end
 

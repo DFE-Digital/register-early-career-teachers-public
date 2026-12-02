@@ -52,7 +52,7 @@ module TeacherHistories
       if declaration.save
         print_seed_info("🧾 #{declaration.declaration_type} declaration added (#{declaration.evidenced_at.to_date})", indent:)
 
-        Events::Record.record_declaration_created_event!(author:, teacher: training_period.teacher, lead_provider: training_period.lead_provider, declaration:)
+        Events::Record.record_declaration_created_event!(teacher: training_period.teacher, lead_provider: training_period.lead_provider, declaration:)
       else
         print_seed_info("Invalid #{declaration.declaration_type} declaration #{declaration.evidenced_at}", error: true, indent:)
         print_seed_info("Valid milestones:", error: true, indent: indent(2))
@@ -69,12 +69,6 @@ module TeacherHistories
       if block_given?
         DeclarationBuilder.new(declaration).instance_eval(&block)
       end
-    end
-
-  private
-
-    def author
-      Events::SystemAuthor.new
     end
   end
 end

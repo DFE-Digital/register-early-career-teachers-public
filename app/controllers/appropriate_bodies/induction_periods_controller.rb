@@ -48,7 +48,6 @@ module AppropriateBodies
 
     def update_induction_period_service
       Induction::Periods::UpdateInductionPeriod.new(
-        author: current_user,
         induction_period:,
         params: induction_period_params
       )

@@ -7,13 +7,12 @@ module Admin
           class ScheduleNotFoundError < StandardError; end
           class FrameworkAgreementNotFoundError < StandardError; end
 
-          attr_reader :training_period, :contract_period, :school_partnership, :author
+          attr_reader :training_period, :contract_period, :school_partnership
 
-          def initialize(training_period:, contract_period:, school_partnership:, author:)
+          def initialize(training_period:, contract_period:, school_partnership:)
             @training_period = training_period
             @contract_period = contract_period
             @school_partnership = school_partnership
-            @author = author
           end
 
           def change_contract_period!
@@ -91,7 +90,6 @@ module Admin
 
           def record_contract_period_changed_event!(from_contract_period:)
             ::Events::Record.record_teacher_contract_period_changed_event!(
-              author:,
               original_training_period: training_period,
               new_training_period: training_period,
               teacher: training_period.teacher,

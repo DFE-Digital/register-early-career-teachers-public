@@ -9,13 +9,13 @@ module API
           token:,
           description:
         ).tap do |api_token|
-          Events::Record.record_lead_provider_api_token_created_event!(author: Events::SystemAuthor.new, api_token:)
+          Events::Record.record_lead_provider_api_token_created_event!(api_token:)
         end
       end
 
       def revoke_lead_provider_api_token!(api_token:)
         api_token.destroy!
-        Events::Record.record_lead_provider_api_token_revoked_event!(author: Events::SystemAuthor.new, api_token:)
+        Events::Record.record_lead_provider_api_token_revoked_event!(api_token:)
       end
 
       def find_lead_provider_api_token(token:)

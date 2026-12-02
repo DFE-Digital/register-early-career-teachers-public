@@ -33,7 +33,6 @@ module GIAS::Reconciliation
         ::ECTAtSchoolPeriods::Finish.new(
           ect_at_school_period:,
           finished_on: closed_on,
-          author:,
           reported_by_school_id:
         ).finish!
       end
@@ -42,8 +41,7 @@ module GIAS::Reconciliation
         ::MentorAtSchoolPeriods::Finish.new(
           teacher: mentor_at_school_period.teacher,
           reported_by_school_id:,
-          finished_on: closed_on,
-          author:
+          finished_on: closed_on
         )
         .finish_periods_at_reported_school!
       end
@@ -51,11 +49,11 @@ module GIAS::Reconciliation
 
     def destroy_unstarted_periods!
       mentor_at_school_periods.started_after(closed_on).each do |mentor_at_school_period|
-        ::MentorAtSchoolPeriods::Destroy.call(mentor_at_school_period:, author:, actioned_at: closed_on)
+        ::MentorAtSchoolPeriods::Destroy.call(mentor_at_school_period:, actioned_at: closed_on)
       end
 
       ect_at_school_periods.started_after(closed_on).each do |ect_at_school_period|
-        ::ECTAtSchoolPeriods::Destroy.call(ect_at_school_period:, author:, actioned_at: closed_on)
+        ::ECTAtSchoolPeriods::Destroy.call(ect_at_school_period:, actioned_at: closed_on)
       end
     end
 
@@ -78,8 +76,7 @@ module GIAS::Reconciliation
       Events::Record.record_school_closed_event!(
         school:,
         gias_school:,
-        happened_at: closed_on,
-        author:
+        happened_at: closed_on
       )
     end
 
@@ -88,7 +85,5 @@ module GIAS::Reconciliation
     delegate :school, to: :gias_school
     delegate :closed_on, to: :gias_school
     delegate :ect_at_school_periods, :mentor_at_school_periods, to: :school
-
-    def author = Events::SystemAuthor.new
   end
 end

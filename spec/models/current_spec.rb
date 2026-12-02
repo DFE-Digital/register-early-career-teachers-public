@@ -41,4 +41,16 @@ RSpec.describe Current, type: :model do
       expect(Current.session).to eq(current_session)
     end
   end
+
+  describe "author" do
+    it "is derived from user and can be retrieved" do
+      Current.user = current_user
+      expect(Current.author).to eq(current_user)
+    end
+
+    it "falls back to the system author" do
+      Current.user = nil
+      expect(Current.author).to be_an_instance_of(Events::SystemAuthor)
+    end
+  end
 end

@@ -21,37 +21,40 @@ RSpec.describe API::MentorshipsReactor do
   describe "#react_to!" do
     it "tells each lead provider training the ECT about a new mentorship" do
       expect {
-        Events::Record.record_teacher_starts_being_mentored_event!(author:, mentor:, mentee:, ect_at_school_period:, mentorship_period:, school:)
+        Events::Record.record_teacher_starts_being_mentored_event!(mentor:, mentee:, ect_at_school_period:, mentorship_period:, school:)
       }.to emit_events(
         [:api_mentorship_created, { lead_provider: ambition_institute, mentorship_period: }]
       )
     end
 
-    it "ignores events about a whole school" do
-      school_user = Sessions::Users::SchoolUser.new(
-        email: "velma.dinkley@example.com",
-        name: "Velma Dinkley",
-        school_urn: school.urn,
-        dfe_sign_in_organisation_id: SecureRandom.uuid,
-        dfe_sign_in_user_id: SecureRandom.uuid,
-        dfe_sign_in_roles: %w[SchoolUser]
-      )
+    context "for school-wide events" do
+      let(:author) do
+        Sessions::Users::SchoolUser.new(
+          email: "velma.dinkley@example.com",
+          name: "Velma Dinkley",
+          school_urn: school.urn,
+          dfe_sign_in_organisation_id: SecureRandom.uuid,
+          dfe_sign_in_user_id: SecureRandom.uuid,
+          dfe_sign_in_roles: %w[SchoolUser]
+        )
+      end
 
-      expect {
-        Events::Record.record_school_user_signs_in_event!(author: school_user, school:)
-      }.not_to have_enqueued_job(Events::ReactToEventJob)
+      it "ignores the events" do
+        expect { Events::Record.record_school_user_signs_in_event!(school:) }
+          .not_to have_enqueued_job(Events::ReactToEventJob)
+      end
     end
 
     context "when the lead provider already knows about the mentorship" do
       before do
         perform_enqueued_jobs do
-          Events::Record.record_teacher_starts_being_mentored_event!(author:, mentor:, mentee:, ect_at_school_period:, mentorship_period:, school:)
+          Events::Record.record_teacher_starts_being_mentored_event!(mentor:, mentee:, ect_at_school_period:, mentorship_period:, school:)
         end
       end
 
       it "updates the lead provider when the mentorship finishes" do
         expect {
-          MentorshipPeriods::Finish.new(mentorship_period:, finished_on: Date.current, author:).finish!
+          MentorshipPeriods::Finish.new(mentorship_period:, finished_on: Date.current).finish!
         }.to emit_events(
           [:api_mentorship_updated, { lead_provider: ambition_institute, mentorship_period: }]
         )
@@ -61,7 +64,7 @@ RSpec.describe API::MentorshipsReactor do
         change_email = -> do
           old_email = mentor_at_school_period.email
           mentor_at_school_period.update!(email: "mentor@example.com")
-          Events::Record.record_teacher_email_updated_event!(old_email:, new_email: "mentor@example.com", author:, school:, teacher: mentor, mentor_at_school_period:, happened_at: Time.current)
+          Events::Record.record_teacher_email_updated_event!(old_email:, new_email: "mentor@example.com", school:, teacher: mentor, mentor_at_school_period:, happened_at: Time.current)
         end
 
         expect(&change_email).to emit_events(
@@ -75,7 +78,7 @@ RSpec.describe API::MentorshipsReactor do
 
         expect {
           mentor.update!(corrected_name: "Chang Cummings")
-          Events::Record.teacher_name_updated_by_user_event!(old_name:, new_name: "Chang Cummings", author:, teacher: mentor)
+          Events::Record.teacher_name_updated_by_user_event!(old_name:, new_name: "Chang Cummings", teacher: mentor)
         }.to emit_events(
           [:api_mentorship_updated, { lead_provider: ambition_institute, mentorship_period: }]
         )
@@ -86,7 +89,7 @@ RSpec.describe API::MentorshipsReactor do
 
         expect {
           mentee.update!(trn: "9876543")
-          Events::Record.record_teacher_trn_replaced_event!(teacher: mentee, author:, old_trn:, new_trn: "9876543")
+          Events::Record.record_teacher_trn_replaced_event!(teacher: mentee, old_trn:, new_trn: "9876543")
         }.to emit_events(
           [:api_mentorship_updated, { lead_provider: ambition_institute, mentorship_period: }]
         )
@@ -133,7 +136,7 @@ RSpec.describe API::MentorshipsReactor do
           )
         end
         let(:change_lead_provider) do
-          ECTAtSchoolPeriods::ChangeLeadProvider.call(ect_at_school_period, new_lead_provider: teach_first, old_lead_provider: ambition_institute, author:)
+          ECTAtSchoolPeriods::ChangeLeadProvider.call(ect_at_school_period, new_lead_provider: teach_first, old_lead_provider: ambition_institute)
         end
 
         context "before training has started" do
@@ -155,7 +158,7 @@ RSpec.describe API::MentorshipsReactor do
             perform_enqueued_jobs { change_lead_provider }
 
             expect {
-              ECTAtSchoolPeriods::ChangeLeadProvider.call(ect_at_school_period, new_lead_provider: ambition_institute, old_lead_provider: teach_first, author:)
+              ECTAtSchoolPeriods::ChangeLeadProvider.call(ect_at_school_period, new_lead_provider: ambition_institute, old_lead_provider: teach_first)
             }.to emit_events(
               [:api_mentorship_deleted, { lead_provider: teach_first, mentorship_period: }],
               [:api_mentorship_created, { lead_provider: ambition_institute, mentorship_period: }]
@@ -167,7 +170,7 @@ RSpec.describe API::MentorshipsReactor do
 
             expect {
               Events::Record.record_teacher_working_pattern_updated_event!(
-                old_working_pattern: "full_time", new_working_pattern: "part_time", author:,
+                old_working_pattern: "full_time", new_working_pattern: "part_time",
                 ect_at_school_period:, school:, teacher: mentee, happened_at: Time.current
               )
             }.to emit_no_events
@@ -191,7 +194,7 @@ RSpec.describe API::MentorshipsReactor do
       it "emits nothing when the ECT's working pattern changes" do
         expect {
           Events::Record.record_teacher_working_pattern_updated_event!(
-            old_working_pattern: "full_time", new_working_pattern: "part_time", author:,
+            old_working_pattern: "full_time", new_working_pattern: "part_time",
             ect_at_school_period:, school:, teacher: mentee, happened_at: Time.current
           )
         }.to emit_no_events
@@ -202,7 +205,7 @@ RSpec.describe API::MentorshipsReactor do
   describe "reacting to the same event again" do
     it "records nothing the second time" do
       event = perform_enqueued_jobs do
-        Events::Record.record_teacher_starts_being_mentored_event!(author:, mentor:, mentee:, ect_at_school_period:, mentorship_period:, school:)
+        Events::Record.record_teacher_starts_being_mentored_event!(mentor:, mentee:, ect_at_school_period:, mentorship_period:, school:)
       end
 
       expect { described_class.react_to!(event) }.not_to change(Event.api_reaction_events, :count)

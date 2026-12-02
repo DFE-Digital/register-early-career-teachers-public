@@ -1,13 +1,12 @@
 module Admin
   module DeliveryPartners
     class AddLeadProviders
-      attr_reader :delivery_partner_id, :year, :lead_provider_ids, :author
+      attr_reader :delivery_partner_id, :year, :lead_provider_ids
 
-      def initialize(delivery_partner_id:, year:, lead_provider_ids:, author:)
+      def initialize(delivery_partner_id:, year:, lead_provider_ids:)
         @delivery_partner_id = delivery_partner_id
         @year = year
         @lead_provider_ids = lead_provider_ids
-        @author = author
       end
 
       def call
@@ -48,16 +47,14 @@ module Admin
                    ::DeliveryPartners::AddLeadProviderPairings.new(
                      delivery_partner: @delivery_partner,
                      contract_period: @contract_period,
-                     framework_agreement_ids: @framework_agreement_ids,
-                     author:
+                     framework_agreement_ids: @framework_agreement_ids
                    ).add!
                  else
                    # For future periods: replace all partnerships
                    ::DeliveryPartners::UpdateLeadProviderPairings.new(
                      delivery_partner: @delivery_partner,
                      contract_period: @contract_period,
-                     framework_agreement_ids: @framework_agreement_ids,
-                     author:
+                     framework_agreement_ids: @framework_agreement_ids
                    ).update!
                  end
 

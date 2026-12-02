@@ -6,7 +6,7 @@ module API
         include API::Induction::ErrorHandleable
 
         def create
-          induction = API::AppropriateBodies::Induction.new(appropriate_body:, client:)
+          induction = API::AppropriateBodies::Induction.new(appropriate_body:)
           release = induction.release!(**release_params)
 
           render json: API::Induction::V1::ReleaseSerializer.render(release), status: :ok

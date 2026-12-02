@@ -19,7 +19,6 @@ module Schools
             ect_at_school_period.update!(school_reported_appropriate_body: new_appropriate_body_period)
 
             ::Events::Record.record_teacher_appropriate_body_changed!(
-              author:,
               ect_at_school_period:,
               old_appropriate_body_period: current_appropriate_body_period,
               new_appropriate_body_period:

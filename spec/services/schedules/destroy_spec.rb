@@ -1,5 +1,5 @@
 RSpec.describe Schedules::Destroy do
-  subject(:service) { described_class.new(author:, schedule:) }
+  subject(:service) { described_class.new(schedule:) }
 
   let(:author) { Events::SystemAuthor.new }
   let(:contract_period) { FactoryBot.create(:contract_period, :next) }

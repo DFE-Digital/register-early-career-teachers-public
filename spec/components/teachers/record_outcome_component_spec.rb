@@ -9,9 +9,7 @@ RSpec.describe Teachers::RecordOutcomeComponent, type: :component do
     FactoryBot.create(:appropriate_body_user,
                       dfe_sign_in_organisation_id: appropriate_body_period.dfe_sign_in_organisation_id)
   end
-  let(:service) do
-    service_class.new(teacher:, appropriate_body_period:, author:)
-  end
+  let(:service) { service_class.new(teacher:, appropriate_body_period:) }
 
   before do
     FactoryBot.create(:induction_period, :unfinished,

@@ -3,7 +3,6 @@ namespace :extensions do
   task backfill: :environment do
     logger = Logger.new($stdout)
     logger.info "Backfilling InductionExtension events..."
-    author = Events::SystemAuthor.new
 
     # teacher_id      appropriate_body_id   induction_extension_id
     data = [
@@ -29,7 +28,6 @@ namespace :extensions do
       logger.info "#{appropriate_body_period.display_name} extended #{full_name}'s induction by #{induction_extension.number_of_terms}"
 
       Events::Record.record_induction_extension_created_event!(
-        author:,
         appropriate_body_period:,
         teacher:,
         induction_extension:,

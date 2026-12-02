@@ -1,7 +1,7 @@
 RSpec.describe Teachers::SetMentorFundingEligibility do
   let(:teacher) { FactoryBot.create(:teacher) }
   let(:author) { Events::SystemAuthor.new }
-  let(:service) { described_class.new(teacher:, author:) }
+  let(:service) { described_class.new(teacher:) }
 
   describe "#set!" do
     context "when teacher is eligible for mentor training" do
@@ -36,8 +36,9 @@ RSpec.describe Teachers::SetMentorFundingEligibility do
 
           service.set!
 
-          expect(Declarations::Actions::MarkDeclarationsEligible).to have_received(:new)
-            .with(declarations: [no_payment_declaration], author:)
+          expect(Declarations::Actions::MarkDeclarationsEligible)
+            .to have_received(:new)
+            .with(declarations: [no_payment_declaration])
         end
       end
     end

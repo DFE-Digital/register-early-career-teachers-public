@@ -5,7 +5,6 @@ describe Schools::ECTs::ChangeTrainingProgrammeWizard::CheckAnswersStep do
     Schools::ECTs::ChangeTrainingProgrammeWizard::Wizard.new(
       current_step: :check_answers,
       step_params: ActionController::Parameters.new(check_answers: params),
-      author:,
       store:,
       ect_at_school_period:
     )
@@ -124,7 +123,7 @@ describe Schools::ECTs::ChangeTrainingProgrammeWizard::CheckAnswersStep do
         allow(ect_at_school_period).to receive(:current_or_next_training_period).and_return(current_training_period)
         allow(ECTAtSchoolPeriods::SwitchTraining)
           .to receive(:to_provider_led)
-          .with(ect_at_school_period, author: anything, lead_provider:)
+          .with(ect_at_school_period, lead_provider:)
       end
 
       it "switches the training programme to provider led" do
@@ -132,7 +131,7 @@ describe Schools::ECTs::ChangeTrainingProgrammeWizard::CheckAnswersStep do
 
         expect(ECTAtSchoolPeriods::SwitchTraining)
           .to have_received(:to_provider_led)
-          .with(ect_at_school_period, author: anything, lead_provider:)
+          .with(ect_at_school_period, lead_provider:)
       end
 
       it "records a `teacher_training_programme_updated` event" do
@@ -163,7 +162,7 @@ describe Schools::ECTs::ChangeTrainingProgrammeWizard::CheckAnswersStep do
         allow(ect_at_school_period).to receive(:current_or_next_training_period).and_return(current_training_period)
         allow(ECTAtSchoolPeriods::SwitchTraining)
           .to receive(:to_school_led)
-          .with(ect_at_school_period, author: anything)
+          .with(ect_at_school_period)
       end
 
       it "switches the training programme to school led" do
@@ -171,7 +170,7 @@ describe Schools::ECTs::ChangeTrainingProgrammeWizard::CheckAnswersStep do
 
         expect(ECTAtSchoolPeriods::SwitchTraining)
           .to have_received(:to_school_led)
-          .with(ect_at_school_period, author: anything)
+          .with(ect_at_school_period)
       end
 
       it "records a `teacher_training_programme_updated` event" do
@@ -202,7 +201,7 @@ describe Schools::ECTs::ChangeTrainingProgrammeWizard::CheckAnswersStep do
 
         allow(ECTAtSchoolPeriods::SwitchTraining)
           .to receive(:to_school_led)
-          .with(ect_at_school_period, author: anything)
+          .with(ect_at_school_period)
       end
 
       it "records the old programme from the latest training period" do

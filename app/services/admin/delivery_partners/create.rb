@@ -1,11 +1,10 @@
 module Admin
   module DeliveryPartners
     class Create
-      attr_reader :name, :author
+      attr_reader :name
 
-      def initialize(name:, author:)
-        @name   = name
-        @author = author
+      def initialize(name:)
+        @name = name
       end
 
       def create!
@@ -15,8 +14,7 @@ module Admin
           delivery_partner.save!
 
           Events::Record.record_delivery_partner_created_event!(
-            delivery_partner:,
-            author:
+            delivery_partner:
           )
         end
 

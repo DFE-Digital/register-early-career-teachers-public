@@ -1,5 +1,5 @@
 describe Contracts::Destroy do
-  subject(:service) { described_class.new(author:, contract:) }
+  subject(:service) { described_class.new(contract:) }
 
   let(:framework_agreement) { FactoryBot.create(:framework_agreement) }
   let(:contract) do

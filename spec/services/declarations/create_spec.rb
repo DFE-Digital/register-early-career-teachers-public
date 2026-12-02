@@ -15,7 +15,6 @@ RSpec.describe Declarations::Create do
 
   let(:service) do
     described_class.new(
-      author:,
       lead_provider:,
       teacher:,
       training_period:,
@@ -110,7 +109,7 @@ RSpec.describe Declarations::Create do
 
           declaration = create_declaration
 
-          expect(Declarations::MentorCompletion).to have_received(:new).with(author:, declaration:).once
+          expect(Declarations::MentorCompletion).to have_received(:new).with(declaration:).once
         end
 
         context "when teacher is eligible for funding" do

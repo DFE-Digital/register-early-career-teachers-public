@@ -8,9 +8,9 @@ module AppropriateBodies
 
         pending_induction_submission_batch.pending_induction_submissions.without_errors.map do |pending_induction_submission|
           if pending_induction_submission.release?
-            RecordReleaseJob.perform_later(pending_induction_submission.id, author.email, author.name)
+            RecordReleaseJob.perform_later(pending_induction_submission.id, Current.author.email, Current.author.name)
           elsif pending_induction_submission.pass?
-            RecordPassJob.perform_later(pending_induction_submission.id, author.email, author.name)
+            RecordPassJob.perform_later(pending_induction_submission.id, Current.author.email, Current.author.name)
           end
         end
 

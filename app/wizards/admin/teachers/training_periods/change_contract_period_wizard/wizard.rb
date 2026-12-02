@@ -5,7 +5,7 @@ module Admin
         class Wizard < ApplicationWizard
           PartnershipOption = Data.define(:id, :name)
 
-          attr_accessor :store, :teacher_id, :training_period_id, :author
+          attr_accessor :store, :teacher_id, :training_period_id
 
           steps do
             [{

@@ -11,8 +11,7 @@ module AppropriateBodies
         register_ect = AppropriateBodies::ClaimAnECT::RegisterECT
           .new(
             appropriate_body_period: @appropriate_body,
-            pending_induction_submission: find_pending_induction_submission,
-            author: current_user
+            pending_induction_submission: find_pending_induction_submission
           )
 
         if register_ect.register(update_params)

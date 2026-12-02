@@ -2,7 +2,6 @@ module TrainingPeriods
   class Finish
     attr_reader :training_period,
                 :finished_on,
-                :author,
                 :ect_at_school_period,
                 :mentor_at_school_period,
                 :teacher,
@@ -10,10 +9,9 @@ module TrainingPeriods
 
     private_class_method :new
 
-    def initialize(training_period:, finished_on:, author:, ect_at_school_period:, mentor_at_school_period:, teacher:, school:, record_event:)
+    def initialize(training_period:, finished_on:, ect_at_school_period:, mentor_at_school_period:, teacher:, school:, record_event:)
       @training_period = training_period
       @finished_on = finished_on
-      @author = author
 
       @ect_at_school_period = ect_at_school_period
       @mentor_at_school_period = mentor_at_school_period
@@ -23,18 +21,18 @@ module TrainingPeriods
       @record_event = record_event
     end
 
-    def self.ect_training(training_period:, ect_at_school_period:, finished_on:, author:, record_event: true)
+    def self.ect_training(training_period:, ect_at_school_period:, finished_on:, record_event: true)
       school = ect_at_school_period.school
       teacher = ect_at_school_period.teacher
 
-      new(mentor_at_school_period: nil, training_period:, ect_at_school_period:, teacher:, school:, finished_on:, author:, record_event:)
+      new(mentor_at_school_period: nil, training_period:, ect_at_school_period:, teacher:, school:, finished_on:, record_event:)
     end
 
-    def self.mentor_training(training_period:, mentor_at_school_period:, finished_on:, author:)
+    def self.mentor_training(training_period:, mentor_at_school_period:, finished_on:)
       school = mentor_at_school_period.school
       teacher = mentor_at_school_period.teacher
 
-      new(ect_at_school_period: nil, training_period:, mentor_at_school_period:, teacher:, school:, finished_on:, author:, record_event: true)
+      new(ect_at_school_period: nil, training_period:, mentor_at_school_period:, teacher:, school:, finished_on:, record_event: true)
     end
 
     def finish!
@@ -51,7 +49,6 @@ module TrainingPeriods
       return unless record_event?
 
       Events::Record.record_teacher_finishes_training_period_event!(
-        author:,
         school:,
         happened_at: finished_on,
         ect_at_school_period:,

@@ -2,7 +2,7 @@ describe "TrainingPeriods::Finish" do
   let(:finished_on) { Date.yesterday.to_date }
 
   describe ".ect_training" do
-    subject { TrainingPeriods::Finish.ect_training(training_period:, finished_on:, author:, ect_at_school_period:) }
+    subject { TrainingPeriods::Finish.ect_training(training_period:, finished_on:, ect_at_school_period:) }
 
     let(:author) { FactoryBot.build(:school_user, school_urn: ect_at_school_period.school.urn) }
     let(:ect_at_school_period) { FactoryBot.create(:ect_at_school_period, :unfinished) }
@@ -30,7 +30,7 @@ describe "TrainingPeriods::Finish" do
   end
 
   describe ".mentor_training" do
-    subject { TrainingPeriods::Finish.mentor_training(training_period:, finished_on:, author:, mentor_at_school_period:) }
+    subject { TrainingPeriods::Finish.mentor_training(training_period:, finished_on:, mentor_at_school_period:) }
 
     let(:author) { FactoryBot.build(:school_user, school_urn: mentor_at_school_period.school.urn) }
     let(:mentor_at_school_period) { FactoryBot.create(:mentor_at_school_period, :unfinished) }
@@ -62,7 +62,7 @@ describe "TrainingPeriods::Finish" do
     let(:date_params) { { started_on:, finished_on: nil } }
 
     context "when ECT" do
-      subject { TrainingPeriods::Finish.ect_training(training_period:, finished_on:, author:, ect_at_school_period:) }
+      subject { TrainingPeriods::Finish.ect_training(training_period:, finished_on:, ect_at_school_period:) }
 
       let(:author) { FactoryBot.build(:school_user, school_urn: ect_at_school_period.school.urn) }
       let(:ect_at_school_period) { FactoryBot.create(:ect_at_school_period, **date_params) }
@@ -92,7 +92,7 @@ describe "TrainingPeriods::Finish" do
       end
 
       context "when record_event is false" do
-        subject { TrainingPeriods::Finish.ect_training(training_period:, finished_on:, author:, ect_at_school_period:, record_event: false) }
+        subject { TrainingPeriods::Finish.ect_training(training_period:, finished_on:, ect_at_school_period:, record_event: false) }
 
         it "does not record an event" do
           expect {
@@ -105,7 +105,7 @@ describe "TrainingPeriods::Finish" do
     end
 
     context "when mentor" do
-      subject { TrainingPeriods::Finish.mentor_training(training_period:, finished_on:, author:, mentor_at_school_period:) }
+      subject { TrainingPeriods::Finish.mentor_training(training_period:, finished_on:, mentor_at_school_period:) }
 
       let(:author) { FactoryBot.build(:school_user, school_urn: mentor_at_school_period.school.urn) }
       let(:mentor_at_school_period) { FactoryBot.create(:mentor_at_school_period, **date_params) }

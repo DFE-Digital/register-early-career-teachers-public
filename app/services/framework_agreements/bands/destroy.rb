@@ -2,10 +2,9 @@ module FrameworkAgreements::Bands
   class Destroy
     class DeletionError < StandardError; end
 
-    attr_reader :band, :author
+    attr_reader :band
 
-    def initialize(author:, band:)
-      @author = author
+    def initialize(band:)
       @band = band
     end
 
@@ -20,7 +19,6 @@ module FrameworkAgreements::Bands
         band.destroy!
 
         Events::Record.record_framework_agreement_band_deleted_event!(
-          author:,
           framework_agreement:,
           band_letter:
         )

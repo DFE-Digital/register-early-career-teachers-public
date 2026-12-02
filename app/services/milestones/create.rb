@@ -1,10 +1,8 @@
 module Milestones
   class Create
-    attr_reader :author,
-                :milestone
+    attr_reader :milestone
 
-    def initialize(author:, schedule:, params:)
-      @author = author
+    def initialize(schedule:, params:)
       @milestone = Milestone.new(schedule:, **params)
     end
 
@@ -20,7 +18,7 @@ module Milestones
   private
 
     def record_event!
-      Events::Record.record_milestone_added_event!(author:, milestone:)
+      Events::Record.record_milestone_added_event!(milestone:)
     end
   end
 end

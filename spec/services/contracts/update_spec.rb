@@ -1,5 +1,5 @@
 RSpec.describe Contracts::Update do
-  subject(:service) { described_class.new(author:, contract:, params:) }
+  subject(:service) { described_class.new(contract:, params:) }
 
   let(:user) { FactoryBot.create(:user, :admin) }
   let(:author) { Sessions::Users::DfEPersona.new(email: user.email) }

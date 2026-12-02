@@ -50,7 +50,6 @@ module Admin
 
     def record_reopen_event!(modifications)
       Events::Record.record_induction_period_reopened_event!(
-        author:,
         body: note,
         zendesk_ticket_id:,
         induction_period:,

@@ -133,10 +133,7 @@ RSpec.describe API::Declarations::Clawback, type: :model do
     before do
       allow(Declarations::Clawback)
         .to receive(:new)
-        .with(
-          author: instance_of(Events::LeadProviderAPIAuthor),
-          declaration:
-        )
+        .with(declaration:)
         .and_return(clawback_service)
 
       allow(clawback_service).to receive(:next_available_output_fee_statement).and_return(FactoryBot.create(:statement, :payable, contract_period:))

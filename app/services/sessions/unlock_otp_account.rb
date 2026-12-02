@@ -1,9 +1,8 @@
 module Sessions
   class UnlockOTPAccount
-    attr_reader :author, :user
+    attr_reader :user
 
-    def initialize(author:, user:)
-      @author = author
+    def initialize(user:)
       @user = user
     end
 
@@ -13,7 +12,7 @@ module Sessions
         modifications = user.changes
 
         user.save!
-        Events::Record.record_otp_account_unlocked_event!(author:, user:, modifications:) if modifications.any?
+        Events::Record.record_otp_account_unlocked_event!(user:, modifications:) if modifications.any?
       end
     end
   end

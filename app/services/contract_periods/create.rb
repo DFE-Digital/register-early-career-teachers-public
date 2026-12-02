@@ -1,9 +1,8 @@
 module ContractPeriods
   class Create
-    attr_reader :contract_period, :author
+    attr_reader :contract_period
 
-    def initialize(author:, params:)
-      @author = author
+    def initialize(params:)
       @contract_period = ContractPeriod.new(params.merge(enabled: true))
     end
 
@@ -26,7 +25,7 @@ module ContractPeriods
   private
 
     def record_event!
-      Events::Record.record_contract_period_added_event!(author:, contract_period:)
+      Events::Record.record_contract_period_added_event!(contract_period:)
     end
 
     def seed_from_previous!

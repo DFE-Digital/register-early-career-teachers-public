@@ -23,8 +23,7 @@ RSpec.describe Schools::AssignExistingMentorWizard::LeadProviderStep do
   let(:wizard) do
     instance_double(
       Schools::AssignExistingMentorWizard::Wizard,
-      context:,
-      author:
+      context:
     )
   end
 
@@ -62,7 +61,6 @@ RSpec.describe Schools::AssignExistingMentorWizard::LeadProviderStep do
       instance_double(
         Schools::AssignExistingMentorWizard::Wizard,
         context:,
-        author:,
         store:,
         valid_step?: true
       )

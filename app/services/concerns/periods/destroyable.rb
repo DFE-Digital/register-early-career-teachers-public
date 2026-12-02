@@ -5,7 +5,7 @@ module Periods
     class InvalidDate < StandardError; end
 
     included do
-      attr_reader :period, :author, :actioned_at
+      attr_reader :period, :actioned_at
     end
 
     class_methods do

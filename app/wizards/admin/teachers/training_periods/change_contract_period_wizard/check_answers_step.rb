@@ -35,8 +35,7 @@ module Admin
             service_class.new(
               training_period: wizard.training_period,
               contract_period: wizard.selected_contract_period,
-              school_partnership: wizard.selected_school_partnership,
-              author: wizard.author
+              school_partnership: wizard.selected_school_partnership
             )
           end
 

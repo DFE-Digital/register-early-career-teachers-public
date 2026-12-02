@@ -1,6 +1,6 @@
 RSpec.describe AppropriateBodies::ProcessBatch::Claim do
   subject(:service) do
-    described_class.new(pending_induction_submission_batch:, author:)
+    described_class.new(pending_induction_submission_batch:)
   end
 
   let(:author) do

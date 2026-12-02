@@ -8,7 +8,7 @@ RSpec.describe "appropriate_bodies/teachers/record_released_induction/new.html.e
   end
 
   let(:record_release) do
-    AppropriateBodies::RecordRelease.new(teacher:, appropriate_body_period:, author:)
+    AppropriateBodies::RecordRelease.new(teacher:, appropriate_body_period:)
   end
 
   before do

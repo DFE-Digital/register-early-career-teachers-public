@@ -1,11 +1,10 @@
 module Admin
   module ImportECT
     class RegisterECT
-      attr_reader :pending_induction_submission, :author
+      attr_reader :pending_induction_submission
 
-      def initialize(pending_induction_submission:, author:)
+      def initialize(pending_induction_submission:)
         @pending_induction_submission = pending_induction_submission
-        @author = author
       end
 
       def register
@@ -15,8 +14,7 @@ module Admin
           manage_teacher = ::Teachers::Manage.find_or_initialize_by(
             trn: pending_induction_submission.trn,
             trs_first_name: pending_induction_submission.trs_first_name,
-            trs_last_name: pending_induction_submission.trs_last_name,
-            event_metadata: Events::Metadata.with_author_but_no_appropriate_body(author:)
+            trs_last_name: pending_induction_submission.trs_last_name
           )
 
           @teacher = manage_teacher.teacher

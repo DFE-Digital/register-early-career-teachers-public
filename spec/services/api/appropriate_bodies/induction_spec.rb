@@ -1,9 +1,10 @@
 RSpec.describe API::AppropriateBodies::Induction do
-  subject(:induction) { described_class.new(appropriate_body:, client:) }
+  subject(:induction) { described_class.new(appropriate_body:) }
 
   include_context "test TRS API returns a teacher"
 
   let(:appropriate_body) { FactoryBot.create(:appropriate_body_period, name: "Golden Leaf Teaching School Hub") }
+  let(:author) { Events::AppropriateBodyAPIAuthor.new(appropriate_body_period: appropriate_body, oauth_client: client) }
   let(:client) { FactoryBot.create(:api_oauth_client) }
   let(:claimed_from) { 1.month.ago.to_date }
   let(:claim_params) { { trn: "1234567", date_of_birth: "2001-05-13", claimed_from:, training_programme: "school_led" } }
@@ -22,7 +23,7 @@ RSpec.describe API::AppropriateBodies::Induction do
       another_appropriate_body = FactoryBot.create(:appropriate_body_period, name: "Canvas Teaching School Hub")
 
       induction.claim!(**claim_params)
-      expect { described_class.new(appropriate_body: another_appropriate_body, client:).claim!(**claim_params) }
+      expect { described_class.new(appropriate_body: another_appropriate_body).claim!(**claim_params) }
         .to raise_error(described_class::AlreadyClaimed)
 
       expect(PendingInductionSubmission.ready_for_deletion.map(&:appropriate_body_period))
@@ -35,7 +36,7 @@ RSpec.describe API::AppropriateBodies::Induction do
 
       expect { induction.claim!(**claim_params) }
         .to raise_error(described_class::AlreadyClaimed, "The teacher already has an ongoing induction period with this appropriate body")
-      expect { described_class.new(appropriate_body: another_appropriate_body, client:).claim!(**claim_params) }
+      expect { described_class.new(appropriate_body: another_appropriate_body).claim!(**claim_params) }
         .to raise_error(described_class::AlreadyClaimed, "The teacher has an ongoing induction period with another appropriate body")
     end
 
@@ -144,7 +145,7 @@ RSpec.describe API::AppropriateBodies::Induction do
       passed_teacher = FactoryBot.create(:teacher)
       FactoryBot.create(:induction_period, :pass, teacher: passed_teacher, appropriate_body_period: appropriate_body)
 
-      expect { described_class.new(appropriate_body: another_appropriate_body, client:).pass!(trn: teacher.trn, passed_on:, number_of_terms: 3) }
+      expect { described_class.new(appropriate_body: another_appropriate_body).pass!(trn: teacher.trn, passed_on:, number_of_terms: 3) }
         .to raise_error(described_class::TeacherNotFound)
       expect { induction.pass!(trn: "0000000", passed_on:, number_of_terms: 3) }
         .to raise_error(described_class::TeacherNotFound)
@@ -180,7 +181,7 @@ RSpec.describe API::AppropriateBodies::Induction do
       released_teacher = FactoryBot.create(:teacher)
       FactoryBot.create(:induction_period, teacher: released_teacher, appropriate_body_period: appropriate_body)
 
-      expect { described_class.new(appropriate_body: another_appropriate_body, client:).release!(trn: teacher.trn, released_on:, number_of_terms: 3) }
+      expect { described_class.new(appropriate_body: another_appropriate_body).release!(trn: teacher.trn, released_on:, number_of_terms: 3) }
         .to raise_error(described_class::TeacherNotFound)
       expect { induction.release!(trn: "0000000", released_on:, number_of_terms: 3) }
         .to raise_error(described_class::TeacherNotFound)

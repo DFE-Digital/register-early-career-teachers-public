@@ -83,7 +83,6 @@ module Admin
 
     def create_induction_period_service
       Induction::Periods::CreateInductionPeriod.new(
-        author: current_user,
         teacher: @teacher,
         params: induction_period_params
       )
@@ -91,7 +90,6 @@ module Admin
 
     def update_induction_period_service
       Induction::Periods::UpdateInductionPeriod.new(
-        author: current_user,
         induction_period: @induction_period,
         params: induction_period_params
       )
@@ -99,7 +97,6 @@ module Admin
 
     def delete_induction_period_service
       Induction::Periods::DeleteInductionPeriod.new(
-        author: current_user,
         induction_period: @induction_period,
         **auditable_params
       )

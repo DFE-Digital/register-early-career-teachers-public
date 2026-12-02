@@ -1,5 +1,5 @@
 describe FrameworkAgreements::Bands::Destroy do
-  subject(:service) { described_class.new(author:, band:) }
+  subject(:service) { described_class.new(band:) }
 
   let(:contract_period) { FactoryBot.create(:contract_period, :next) }
   let(:framework_agreement) { FactoryBot.create(:framework_agreement, contract_period:) }

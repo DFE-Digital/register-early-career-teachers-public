@@ -18,8 +18,7 @@ module Schools
         def save!
           ECTAtSchoolPeriods::ChangeStartDate.change(
             ect_at_school_period,
-            started_on: new_start_date,
-            author:
+            started_on: new_start_date
           )
 
           true

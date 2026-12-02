@@ -18,16 +18,17 @@ module AppropriateBodies
           batch_id: pending_induction_submission_batch.id
         )
 
-        # OPTIMIZE: params effectively passed in twice
-        ClaimAnECT::RegisterECT.new(
-          appropriate_body_period:,
-          pending_induction_submission:,
-          author:
-        ).register(
-          started_on: pending_induction_submission.started_on,
-          induction_programme: pending_induction_submission.induction_programme,
-          training_programme: pending_induction_submission.training_programme
-        )
+        Current.set(author:) do
+          # OPTIMIZE: params effectively passed in twice
+          ClaimAnECT::RegisterECT.new(
+            appropriate_body_period:,
+            pending_induction_submission:
+          ).register(
+            started_on: pending_induction_submission.started_on,
+            induction_programme: pending_induction_submission.induction_programme,
+            training_programme: pending_induction_submission.training_programme
+          )
+        end
       end
 
     private

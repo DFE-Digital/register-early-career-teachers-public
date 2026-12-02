@@ -18,7 +18,7 @@ module Admin
 
         @form = change_partnership_form
 
-        if @form.save(author: current_user)
+        if @form.save
           flash[:alert] = "Partnership updated"
           redirect_to admin_teacher_training_path(@teacher)
         else

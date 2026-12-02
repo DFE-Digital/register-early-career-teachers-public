@@ -6,7 +6,6 @@ module ECTAtSchoolPeriods
       SwitchMentor.switch(
         ect_at_school_period,
         to: selected_mentor_at_school_period,
-        author:,
         lead_provider:
       )
     end
@@ -65,8 +64,7 @@ module ECTAtSchoolPeriods
             .to have_received(:new)
             .with(
               ect_at_school_period:,
-              mentor_at_school_period: selected_mentor_at_school_period,
-              author:
+              mentor_at_school_period: selected_mentor_at_school_period
             )
           expect(ect_at_school_period.mentorship_periods.count).to eq(2)
           expect(current_mentorship.reload.finished_on).to eq(Date.yesterday)
@@ -154,8 +152,7 @@ module ECTAtSchoolPeriods
             .to have_received(:new)
             .with(
               ect_at_school_period:,
-              mentor_at_school_period: selected_mentor_at_school_period,
-              author:
+              mentor_at_school_period: selected_mentor_at_school_period
             )
           expect(ect_at_school_period.mentorship_periods.count).to eq(2)
           expect(current_mentorship.reload.finished_on).to eq(Date.yesterday)

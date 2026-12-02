@@ -13,7 +13,6 @@ module Admin
       def update
         @reopen_induction = ReopenInductionPeriod.new(
           induction_period: @teacher.last_induction_period,
-          author: current_user,
           **auditable_params
         )
         @reopen_induction.reopen_induction_period!

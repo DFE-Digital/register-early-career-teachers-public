@@ -16,7 +16,7 @@ module Admin
     end
 
     def create
-      @client = API::OAuth::Clients.new(author: current_user).create!(params: client_params)
+      @client = API::OAuth::Clients.new.create!(params: client_params)
       no_store
     rescue ActiveRecord::RecordInvalid => e
       @client = e.record
@@ -27,7 +27,7 @@ module Admin
     end
 
     def update
-      API::OAuth::Clients.new(author: current_user).update!(client: @client, params: client_params)
+      API::OAuth::Clients.new.update!(client: @client, params: client_params)
       redirect_to admin_api_client_path(@client), alert: "Client details updated"
     rescue ActiveRecord::RecordInvalid
       render :edit, status: :unprocessable_content

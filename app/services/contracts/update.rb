@@ -1,9 +1,8 @@
 module Contracts
   class Update
-    attr_reader :author, :contract, :params
+    attr_reader :contract, :params
 
-    def initialize(author:, contract:, params:)
-      @author = author
+    def initialize(contract:, params:)
       @contract = contract
       @params = params
     end
@@ -13,7 +12,7 @@ module Contracts
         contract.assign_attributes(params)
         modifications = collect_modifications
         contract.save!
-        Events::Record.record_contract_updated_event!(author:, contract:, modifications:)
+        Events::Record.record_contract_updated_event!(contract:, modifications:)
         contract
       end
     end

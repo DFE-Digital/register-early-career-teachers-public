@@ -15,7 +15,7 @@ module Admin
     end
 
     def create
-      dfe_users = DfEUsers.new(author: current_user)
+      dfe_users = DfEUsers.new
 
       if dfe_users.create_user(user_params)
         flash[:notice] = "#{dfe_users.user.name} added"
@@ -31,7 +31,7 @@ module Admin
     end
 
     def update
-      dfe_users = DfEUsers.new(author: current_user)
+      dfe_users = DfEUsers.new
 
       if dfe_users.update_user(params[:id], user_params)
         flash[:notice] = "#{dfe_users.user.name} updated"
@@ -52,8 +52,7 @@ module Admin
 
       @remove_user = Admin::Users::RemoveUserForm.new(
         remove_user_params.merge(
-          user: @user,
-          author: current_user
+          user: @user
         )
       )
 
@@ -71,7 +70,7 @@ module Admin
     def unlock_otp_sign_in
       user = User.find(params.expect(:id))
 
-      Sessions::UnlockOTPAccount.new(author: current_user, user:).unlock
+      Sessions::UnlockOTPAccount.new(user:).unlock
 
       redirect_to admin_user_path(user), alert: "#{user.name} can now sign in with OTP"
     end

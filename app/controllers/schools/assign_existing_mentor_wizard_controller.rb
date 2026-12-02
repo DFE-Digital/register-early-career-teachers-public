@@ -49,7 +49,6 @@ private
     @wizard = WIZARD_CLASS.new(
       current_step:,
       step_params: params,
-      author: current_user,
       ect_id: store.ect_id,
       mentor_period_id: store.mentor_period_id,
       store:

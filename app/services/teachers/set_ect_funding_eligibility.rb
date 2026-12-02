@@ -1,9 +1,8 @@
 class Teachers::SetECTFundingEligibility
-  attr_reader :teacher, :author
+  attr_reader :teacher
 
-  def initialize(teacher:, author:)
+  def initialize(teacher:)
     @teacher = teacher
-    @author = author
   end
 
   def set!
@@ -28,10 +27,7 @@ private
     declarations = teacher.ect_declarations.payment_status_no_payment
     return unless declarations.any?
 
-    Declarations::Actions::MarkDeclarationsEligible.new(
-      declarations:,
-      author:
-    ).mark
+    Declarations::Actions::MarkDeclarationsEligible.new(declarations:).mark
   end
 
   def eligible_for_ect_training?
@@ -40,7 +36,6 @@ private
 
   def record_teacher_set_funding_eligibility_event!
     Events::Record.record_teacher_set_funding_eligibility_event!(
-      author:,
       teacher:,
       teacher_type: "ECT",
       happened_at: Time.zone.now,

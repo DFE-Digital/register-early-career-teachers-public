@@ -39,8 +39,7 @@ module Schools
           old_name: old_induction_tutor_name,
           new_name: store.induction_tutor_name,
           new_email: store.induction_tutor_email,
-          contract_period_year: closest_contract_period&.year,
-          author:
+          contract_period_year: closest_contract_period&.year
         )
       end
 

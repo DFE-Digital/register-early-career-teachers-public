@@ -1,6 +1,6 @@
 RSpec.shared_context "it closes an induction" do
   subject(:service) do
-    described_class.new(teacher:, appropriate_body_period:, author:)
+    described_class.new(teacher:, appropriate_body_period:)
   end
 
   include_context "test TRS API returns a teacher"
@@ -104,11 +104,11 @@ RSpec.shared_context "it closes an induction period and finishes any related per
       service_call
 
       expect(ECTAtSchoolPeriods::Destroy)
-      .to have_received(:call).with(
-        ect_at_school_period:,
-        author:,
-        actioned_at: Date.current
-      )
+        .to have_received(:call)
+        .with(
+          ect_at_school_period:,
+          actioned_at: Date.current
+        )
 
       expect(ECTAtSchoolPeriod).not_to exist(ect_at_school_period.id)
     end
@@ -121,7 +121,7 @@ RSpec.shared_context "it closes an induction period and finishes any related per
       mentorship_period.touch
       service_call
 
-      expect(ect_service).to have_received(:new).with(ect_at_school_period:, finished_on: Time.zone.today, author:, record_event: false).once
+      expect(ect_service).to have_received(:new).with(ect_at_school_period:, finished_on: Time.zone.today, record_event: false).once
       expect(ect_at_school_period.reload.finished_on).to eql(Time.zone.today)
       expect(mentorship_period.reload.finished_on).to eql(Time.zone.today)
     end

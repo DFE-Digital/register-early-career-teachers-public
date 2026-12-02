@@ -65,7 +65,7 @@ private
   end
 
   def given_the_ect_has_been_registered_by_another_school(on:)
-    admin = Sessions::Users::SchoolPersona.new(
+    Sessions::Users::SchoolPersona.new(
       email: "admin@example.com",
       name: "Admin",
       school_urn: @another_school.urn
@@ -82,7 +82,6 @@ private
       school_reported_appropriate_body: appropriate_body,
       training_programme: "school_led",
       working_pattern: "full_time",
-      author: admin,
       lead_provider: nil
     ).register!
   end

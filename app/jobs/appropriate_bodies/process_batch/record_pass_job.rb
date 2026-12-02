@@ -17,12 +17,14 @@ module AppropriateBodies
           batch_id: batch.id
         )
 
-        record_pass = RecordPass.new(teacher:, appropriate_body_period:, author:)
+        Current.set(author:) do
+          record_pass = RecordPass.new(teacher:, appropriate_body_period:)
 
-        record_pass.call(
-          finished_on: pending_induction_submission.finished_on,
-          number_of_terms: pending_induction_submission.number_of_terms
-        )
+          record_pass.call(
+            finished_on: pending_induction_submission.finished_on,
+            number_of_terms: pending_induction_submission.number_of_terms
+          )
+        end
 
         pending_induction_submission.update!(delete_at: 24.hours.from_now)
       end

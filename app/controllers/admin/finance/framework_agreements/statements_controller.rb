@@ -28,7 +28,7 @@ module Admin::Finance::FrameworkAgreements
     end
 
     def create
-      @statement = ::Statements::Create.new(author: current_user, params: statement_params).call
+      @statement = ::Statements::Create.new(params: statement_params).call
 
       redirect_to statement_path(@statement), notice: "Statement added"
     rescue ActiveRecord::RecordInvalid => e
@@ -42,7 +42,6 @@ module Admin::Finance::FrameworkAgreements
 
     def update
       ::Statements::Update.new(
-        author: current_user,
         statement: @statement,
         params: statement_params
       ).call
@@ -57,7 +56,7 @@ module Admin::Finance::FrameworkAgreements
     end
 
     def destroy
-      ::Statements::Destroy.new(author: current_user, statement: @statement).call
+      ::Statements::Destroy.new(statement: @statement).call
 
       redirect_to statements_path, notice: "Statement deleted"
     rescue ::Statements::Destroy::DeletionError => e

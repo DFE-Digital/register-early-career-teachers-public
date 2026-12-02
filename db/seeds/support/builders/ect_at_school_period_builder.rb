@@ -32,7 +32,6 @@ module TeacherHistories
 
         if ect_at_school_period.started_on == training_period.started_on
           Events::Record.record_teacher_registered_as_ect_event!(
-            author:,
             school: ect_at_school_period.school,
             teacher: ect_at_school_period.teacher,
             ect_at_school_period:,
@@ -43,7 +42,6 @@ module TeacherHistories
 
         if !ect_at_school_period.unfinished? && ect_at_school_period.finished_on == training_period.finished_on
           Events::Record.record_teacher_left_school_as_ect!(
-            author:,
             school: ect_at_school_period.school,
             teacher: ect_at_school_period.teacher,
             ect_at_school_period:,
@@ -81,7 +79,6 @@ module TeacherHistories
 
         if ect_at_school_period.started_on == training_period.started_on
           Events::Record.record_teacher_registered_as_ect_event!(
-            author:,
             school: ect_at_school_period.school,
             teacher: ect_at_school_period.teacher,
             ect_at_school_period:,
@@ -92,7 +89,6 @@ module TeacherHistories
 
         if ect_at_school_period.finished_on == training_period.finished_on
           Events::Record.record_teacher_left_school_as_ect!(
-            author:,
             school: ect_at_school_period.school,
             teacher: ect_at_school_period.teacher,
             ect_at_school_period:,
@@ -153,10 +149,6 @@ module TeacherHistories
       else
         fail "No school partnership or expression of interest found"
       end
-    end
-
-    def author
-      Events::SystemAuthor.new
     end
   end
 end

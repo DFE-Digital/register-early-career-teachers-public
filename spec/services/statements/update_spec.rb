@@ -1,5 +1,5 @@
 describe Statements::Update do
-  subject { described_class.new(author:, statement:, params:) }
+  subject { described_class.new(statement:, params:) }
 
   let(:user) { FactoryBot.create(:user, name: "Christopher Biggins", email: "christopher.biggins@education.gov.uk") }
   let(:author) { Sessions::Users::DfEPersona.new(email: user.email) }

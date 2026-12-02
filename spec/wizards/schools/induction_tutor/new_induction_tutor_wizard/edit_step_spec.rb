@@ -5,7 +5,6 @@ describe Schools::InductionTutor::NewInductionTutorWizard::EditStep do
     Schools::InductionTutor::NewInductionTutorWizard::Wizard.new(
       current_step: :edit,
       step_params: ActionController::Parameters.new(edit: params),
-      author:,
       store:,
       school_id: school.id
     )

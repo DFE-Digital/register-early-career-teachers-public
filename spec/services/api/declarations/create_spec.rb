@@ -758,9 +758,7 @@ RSpec.describe API::Declarations::Create, type: :model do
           let(:delivery_partner) { training_period.delivery_partner }
 
           before do
-            author = an_instance_of(Events::LeadProviderAPIAuthor)
-            allow(Declarations::Create).to receive(:new).with(author:,
-                                                              lead_provider:,
+            allow(Declarations::Create).to receive(:new).with(lead_provider:,
                                                               teacher:,
                                                               training_period:,
                                                               evidenced_at:,

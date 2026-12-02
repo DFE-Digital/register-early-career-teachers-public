@@ -5,14 +5,13 @@ module API
       include ::AppropriateBodies::ClaimAnECT
       include Errors
 
-      attr_reader :appropriate_body, :client
+      attr_reader :appropriate_body
 
       # TODO: remove when AppropriateBodyPeriod to AppropriateBody rename is completed
       alias_method :appropriate_body_period, :appropriate_body
 
-      def initialize(appropriate_body:, client:)
+      def initialize(appropriate_body:)
         @appropriate_body = appropriate_body
-        @client = client
       end
 
       def claim!(trn:, date_of_birth: nil, claimed_from: nil, training_programme: nil)
@@ -51,8 +50,6 @@ module API
 
     private
 
-      def author = Events::AppropriateBodyAPIAuthor.new(appropriate_body_period:, oauth_client: client)
-
       def import_from_trs!(pending_induction_submission:)
         find_ect = FindECT.new(appropriate_body_period:, pending_induction_submission:)
         find_ect.import_from_trs! or raise Invalid, claim_errors(pending_induction_submission:)
@@ -64,7 +61,7 @@ module API
       end
 
       def register!(pending_induction_submission:, started_on:, training_programme:)
-        register_ect = RegisterECT.new(appropriate_body_period:, pending_induction_submission:, author:)
+        register_ect = RegisterECT.new(appropriate_body_period:, pending_induction_submission:)
         register_ect.register({ started_on:, training_programme: }) or raise Invalid, claim_errors(pending_induction_submission:)
       end
 
@@ -73,12 +70,12 @@ module API
       end
 
       def record_pass!(teacher:, finished_on:, number_of_terms:)
-        record_pass = RecordPass.new(teacher:, appropriate_body_period:, author:)
+        record_pass = RecordPass.new(teacher:, appropriate_body_period:)
         record_pass.call(finished_on:, number_of_terms:)
       end
 
       def record_release!(teacher:, finished_on:, number_of_terms:)
-        record_release = RecordRelease.new(teacher:, appropriate_body_period:, author:)
+        record_release = RecordRelease.new(teacher:, appropriate_body_period:)
         record_release.call(finished_on:, number_of_terms:)
       end
 

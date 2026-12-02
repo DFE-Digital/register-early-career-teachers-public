@@ -1,5 +1,5 @@
 describe MentorshipPeriods::Finish do
-  subject { MentorshipPeriods::Finish.new(mentorship_period:, finished_on:, author:) }
+  subject { MentorshipPeriods::Finish.new(mentorship_period:, finished_on:) }
 
   let(:started_on) { 1.year.ago.to_date }
   let(:existing_dates) { { started_on:, finished_on: nil } }
@@ -75,7 +75,7 @@ describe MentorshipPeriods::Finish do
     end
 
     context "when record_event is false" do
-      subject { MentorshipPeriods::Finish.new(mentorship_period:, finished_on:, author:, record_event: false) }
+      subject { MentorshipPeriods::Finish.new(mentorship_period:, finished_on:, record_event: false) }
 
       it "does not record any events" do
         expect {

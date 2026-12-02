@@ -54,7 +54,7 @@ RSpec.describe API::Declarations::Void, type: :model do
       void_service = instance_double(Declarations::Void)
       allow(Declarations::Void)
         .to receive(:new)
-        .with(author: instance_of(Events::LeadProviderAPIAuthor), declaration:)
+        .with(declaration:)
         .and_return(void_service)
 
       expect(void_service).to receive(:void).once

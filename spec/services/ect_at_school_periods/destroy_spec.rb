@@ -1,5 +1,5 @@
 describe ECTAtSchoolPeriods::Destroy do
-  subject { ECTAtSchoolPeriods::Destroy.call(ect_at_school_period:, author:, actioned_at: Date.current) }
+  subject { ECTAtSchoolPeriods::Destroy.call(ect_at_school_period:, actioned_at: Date.current) }
 
   let(:started_on) { Date.tomorrow }
   let(:mentor_at_school_period) { FactoryBot.create(:mentor_at_school_period, school:, started_on: 1.week.ago) }
@@ -168,7 +168,7 @@ describe ECTAtSchoolPeriods::Destroy do
     end
 
     context "when actioned_at is in the past" do
-      subject { ECTAtSchoolPeriods::Destroy.call(ect_at_school_period:, author:, actioned_at: Date.yesterday) }
+      subject { ECTAtSchoolPeriods::Destroy.call(ect_at_school_period:, actioned_at: Date.yesterday) }
 
       context "when the ECT at school period started after actioned_at" do
         let(:started_on) { Date.current }
@@ -310,7 +310,7 @@ describe ECTAtSchoolPeriods::Destroy do
     end
 
     context "when actioned_at is nil" do
-      subject { ECTAtSchoolPeriods::Destroy.call(ect_at_school_period:, author:, actioned_at: nil) }
+      subject { ECTAtSchoolPeriods::Destroy.call(ect_at_school_period:, actioned_at: nil) }
 
       it "raises an error" do
         expect { subject }.to raise_error(Periods::Destroyable::InvalidDate, "Date must be present")
@@ -318,7 +318,7 @@ describe ECTAtSchoolPeriods::Destroy do
     end
 
     context "when actioned_at is in the future" do
-      subject { ECTAtSchoolPeriods::Destroy.call(ect_at_school_period:, author:, actioned_at: Date.tomorrow) }
+      subject { ECTAtSchoolPeriods::Destroy.call(ect_at_school_period:, actioned_at: Date.tomorrow) }
 
       it "raises an error" do
         expect { subject }.to raise_error(Periods::Destroyable::InvalidDate, "Date cannot be in the future")

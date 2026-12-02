@@ -3,8 +3,7 @@ module Schools
     class MentorIneligibleForTraining < StandardError; end
     include TrainingPeriodSources
 
-    attr_reader :author,
-                :trs_first_name,
+    attr_reader :trs_first_name,
                 :trs_last_name,
                 :corrected_name,
                 :school_urn,
@@ -24,12 +23,10 @@ module Schools
                    trn:,
                    school_urn:,
                    email:,
-                   author:,
                    mentoring_at_new_school_only: false,
                    started_on: nil,
                    lead_provider: nil,
                    mentee: nil)
-      @author = author
       @trs_first_name = trs_first_name
       @trs_last_name = trs_last_name
       @corrected_name = corrected_name
@@ -72,7 +69,6 @@ module Schools
                                                                 school_partnership:,
                                                                 expression_of_interest:,
                                                                 mentee:,
-                                                                author: @author,
                                                                 contract_period: resolved_contract_period).call
     end
 
@@ -118,8 +114,7 @@ module Schools
     def finish_periods_at_all_schools!
       MentorAtSchoolPeriods::Finish.new(
         teacher:,
-        finished_on: started_on.yesterday,
-        author:
+        finished_on: started_on.yesterday
       ).finish_periods_at_all_schools!
     end
 
@@ -138,10 +133,7 @@ module Schools
     end
 
     def set_eligibility_for_funding!
-      Teachers::SetMentorFundingEligibility.new(
-        teacher:,
-        author:
-      ).set!
+      Teachers::SetMentorFundingEligibility.new(teacher:).set!
     end
 
     def send_confirmation_email!
@@ -151,11 +143,11 @@ module Schools
     end
 
     def record_event!
-      Events::Record.record_teacher_registered_as_mentor_event!(author:, mentor_at_school_period:, teacher:, school:, training_period:, lead_provider:)
+      Events::Record.record_teacher_registered_as_mentor_event!(mentor_at_school_period:, teacher:, school:, training_period:, lead_provider:)
 
       if corrected_name.present?
         old_name = Teachers::Name.new(teacher).full_name_in_trs
-        Events::Record.teacher_name_updated_by_user_event!(old_name:, new_name: corrected_name, author:, teacher:)
+        Events::Record.teacher_name_updated_by_user_event!(old_name:, new_name: corrected_name, teacher:)
       end
     end
 

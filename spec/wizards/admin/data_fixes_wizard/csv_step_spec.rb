@@ -5,7 +5,6 @@ RSpec.describe Admin::DataFixesWizard::CSVStep do
     Admin::DataFixesWizard::Wizard.new(
       current_step: :csv,
       step_params: ActionController::Parameters.new(csv: params),
-      author:,
       store:
     )
   end

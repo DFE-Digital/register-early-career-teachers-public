@@ -5,7 +5,6 @@ RSpec.describe Admin::Teachers::UndoRegistrationWizard::Wizard do
   let(:current_step) { :start }
   let(:wizard) do
     described_class.new(
-      author:,
       store:,
       teacher_id: teacher.id,
       current_step:
@@ -218,7 +217,6 @@ RSpec.describe Admin::Teachers::UndoRegistrationWizard::Wizard do
 
     before do
       allow(::Teachers::UndoRegistration).to receive(:new).with(
-        author:,
         at_school_period:,
         reason: :registered_in_error
       ).and_return(undo_registration)

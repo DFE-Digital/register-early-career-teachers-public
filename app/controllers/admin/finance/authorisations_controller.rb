@@ -36,7 +36,7 @@ module Admin::Finance
     end
 
     def authorise_payment!
-      Statements::AuthorisePayment.new(statement: @statement.__getobj__, author: current_user).authorise!
+      Statements::AuthorisePayment.new(statement: @statement.__getobj__).authorise!
     end
   end
 end

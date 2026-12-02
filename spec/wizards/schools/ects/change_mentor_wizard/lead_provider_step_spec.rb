@@ -5,7 +5,6 @@ describe Schools::ECTs::ChangeMentorWizard::LeadProviderStep do
     Schools::ECTs::ChangeMentorWizard::Wizard.new(
       current_step: :lead_provider,
       step_params: ActionController::Parameters.new(lead_provider: params),
-      author:,
       store:,
       ect_at_school_period:
     )

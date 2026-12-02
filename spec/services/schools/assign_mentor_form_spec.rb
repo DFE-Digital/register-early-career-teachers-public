@@ -74,7 +74,7 @@ RSpec.describe Schools::AssignMentorForm, type: :model do
       it "adds a new mentorship for the ect and the mentor starting today" do
         expect(ECTAtSchoolPeriods::Mentorship.new(ect).current_mentor).to be_nil
 
-        expect(subject.save(author:)).to be_truthy
+        expect(subject.save).to be_truthy
 
         ect.reload
 

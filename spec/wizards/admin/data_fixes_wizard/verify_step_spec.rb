@@ -5,7 +5,6 @@ RSpec.describe Admin::DataFixesWizard::VerifyStep do
     Admin::DataFixesWizard::Wizard.new(
       current_step: :verify,
       step_params: ActionController::Parameters.new(verify: params),
-      author:,
       store:
     )
   end
@@ -39,7 +38,7 @@ RSpec.describe Admin::DataFixesWizard::VerifyStep do
     context "when author is missing" do
       let(:author) { nil }
 
-      it { is_expected.to have_error(:author, "can't be blank") }
+      it { is_expected.to have_error(:base, "Author must not be a system author") }
     end
 
     context "when note and zendesk_ticket_id are both missing" do

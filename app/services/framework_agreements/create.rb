@@ -5,8 +5,7 @@
 class FrameworkAgreements::Create
   attr_reader :framework_agreement
 
-  def initialize(author:, contract_period:, lead_provider_id:)
-    @author = author
+  def initialize(contract_period:, lead_provider_id:)
     @contract_period = contract_period
     @lead_provider_id = lead_provider_id
   end
@@ -15,7 +14,7 @@ class FrameworkAgreements::Create
     @framework_agreement = contract_period.framework_agreements.build(lead_provider_id:)
 
     if framework_agreement.save
-      Events::Record.record_framework_agreement_created_event!(author:, framework_agreement:)
+      Events::Record.record_framework_agreement_created_event!(framework_agreement:)
       FrameworkAgreements::SeedFromPrevious.new(framework_agreement:).call
     end
 
@@ -24,5 +23,5 @@ class FrameworkAgreements::Create
 
 private
 
-  attr_reader :author, :contract_period, :lead_provider_id
+  attr_reader :contract_period, :lead_provider_id
 end

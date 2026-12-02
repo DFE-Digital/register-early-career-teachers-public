@@ -5,7 +5,7 @@ module Admin
       include ActiveModel::Attributes
 
       attribute :confirmed, :boolean
-      attr_accessor :user, :author
+      attr_accessor :user
 
       validates :confirmed,
                 acceptance: {
@@ -16,7 +16,7 @@ module Admin
       def save
         return false unless valid?
 
-        Admin::DfEUsers.new(author:).remove_user(user.id)
+        Admin::DfEUsers.new.remove_user(user.id)
         true
       end
     end

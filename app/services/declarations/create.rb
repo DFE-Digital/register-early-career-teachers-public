@@ -1,7 +1,6 @@
 module Declarations
   class Create
-    attr_reader :author,
-                :lead_provider,
+    attr_reader :lead_provider,
                 :teacher,
                 :training_period,
                 :evidenced_at,
@@ -12,7 +11,6 @@ module Declarations
                 :delivery_partner
 
     def initialize(
-      author:,
       lead_provider:,
       teacher:,
       training_period:,
@@ -23,7 +21,6 @@ module Declarations
       mentorship_period:,
       delivery_partner:
     )
-      @author = author
       @lead_provider = lead_provider
       @teacher = teacher
       @training_period = training_period
@@ -110,12 +107,11 @@ module Declarations
     end
 
     def check_mentor_completion!(declaration)
-      Declarations::MentorCompletion.new(author:, declaration:).perform
+      Declarations::MentorCompletion.new(declaration:).perform
     end
 
     def record_declaration_created_event!(declaration)
       Events::Record.record_declaration_created_event!(
-        author:,
         teacher:,
         lead_provider:,
         declaration:

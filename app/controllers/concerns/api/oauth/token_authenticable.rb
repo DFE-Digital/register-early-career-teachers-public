@@ -15,7 +15,9 @@ module API::OAuth::TokenAuthenticable
 private
 
   def authenticate
-    authenticate_request || render_unauthorized
+    return render_unauthorized unless authenticate_request
+
+    Current.author = api_author
   end
 
   def authenticate_request
@@ -27,6 +29,17 @@ private
       end
 
       current_authorization || current_legacy_lead_provider_api_token
+    end
+  end
+
+  def api_author
+    if current_authorization
+      Events::AppropriateBodyAPIAuthor.new(
+        appropriate_body_period: current_authorization.appropriate_body_period,
+        oauth_client: current_authorization.client
+      )
+    else
+      Events::LeadProviderAPIAuthor.new(lead_provider: current_legacy_lead_provider_api_token.lead_provider)
     end
   end
 

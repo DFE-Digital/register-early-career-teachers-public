@@ -5,7 +5,6 @@ RSpec.describe Admin::DataFixesWizard::ConfirmationStep do
     Admin::DataFixesWizard::Wizard.new(
       current_step: :confirmation,
       step_params: ActionController::Parameters.new(confirmation: params),
-      author:,
       store:
     )
   end

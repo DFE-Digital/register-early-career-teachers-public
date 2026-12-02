@@ -10,7 +10,9 @@ module API
   private
 
     def authenticate
-      authenticate_token || render_unauthorized
+      return render_unauthorized unless authenticate_token
+
+      Current.author = Events::LeadProviderAPIAuthor.new(lead_provider: current_lead_provider)
     end
 
     def authenticate_token

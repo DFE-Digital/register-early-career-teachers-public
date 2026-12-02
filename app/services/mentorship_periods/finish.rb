@@ -1,11 +1,10 @@
 module MentorshipPeriods
   class Finish
-    attr_reader :mentorship_period, :finished_on, :author, :ect_at_school_period, :mentor_at_school_period
+    attr_reader :mentorship_period, :finished_on, :ect_at_school_period, :mentor_at_school_period
 
-    def initialize(mentorship_period:, finished_on:, author:, record_event: true)
+    def initialize(mentorship_period:, finished_on:, record_event: true)
       @mentorship_period = mentorship_period
       @finished_on = finished_on
-      @author = author
 
       @ect_at_school_period = mentorship_period.mentee
       @mentor_at_school_period = mentorship_period.mentor
@@ -26,7 +25,6 @@ module MentorshipPeriods
       return unless record_event?
 
       Events::Record.record_teacher_finishes_mentoring_event!(
-        author:,
         mentorship_period:,
         mentor_at_school_period:,
         school: mentor_at_school_period.school,
@@ -36,7 +34,6 @@ module MentorshipPeriods
       )
 
       Events::Record.record_teacher_finishes_being_mentored_event!(
-        author:,
         mentorship_period:,
         ect_at_school_period:,
         school: ect_at_school_period.school,

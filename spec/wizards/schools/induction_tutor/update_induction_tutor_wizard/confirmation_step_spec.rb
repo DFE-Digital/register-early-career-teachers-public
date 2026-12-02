@@ -5,7 +5,6 @@ describe Schools::InductionTutor::UpdateInductionTutorWizard::ConfirmationStep d
     Schools::InductionTutor::UpdateInductionTutorWizard::Wizard.new(
       current_step: :confirmation,
       step_params: ActionController::Parameters.new(confirmation: params),
-      author:,
       store:,
       school_id: school.id
     )

@@ -1,9 +1,8 @@
 module Statements
   class Update
-    attr_reader :statement, :author, :params
+    attr_reader :statement, :params
 
-    def initialize(author:, statement:, params:)
-      @author = author
+    def initialize(statement:, params:)
       @statement = statement
       @params = params
     end
@@ -15,7 +14,7 @@ module Statements
 
       ActiveRecord::Base.transaction do
         statement.save!
-        Events::Record.record_statement_updated_event!(author:, statement:, modifications:)
+        Events::Record.record_statement_updated_event!(statement:, modifications:)
       end
 
       statement

@@ -55,7 +55,6 @@ module Schools
         @wizard = wizard_class.new(
           current_step:,
           step_params: params,
-          author: current_user,
           school_id: @school.id,
           store:
         )

@@ -5,7 +5,6 @@ describe Schools::ECTs::ChangeAppropriateBodyWizard::ConfirmationStep do
     Schools::ECTs::ChangeAppropriateBodyWizard::Wizard.new(
       current_step: :confirmation,
       step_params: ActionController::Parameters.new(confirmation: params),
-      author:,
       store:,
       ect_at_school_period:
     )

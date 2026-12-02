@@ -32,7 +32,6 @@ module Admin::Finance::FrameworkAgreements
 
     def create
       @contract = ::Contracts::Create.new(
-        author: current_user,
         framework_agreement: @framework_agreement,
         params: contract_params
       ).call
@@ -49,7 +48,6 @@ module Admin::Finance::FrameworkAgreements
 
     def update
       ::Contracts::Update.new(
-        author: current_user,
         contract: @contract,
         params: contract_params
       ).call
@@ -64,7 +62,7 @@ module Admin::Finance::FrameworkAgreements
     end
 
     def destroy
-      ::Contracts::Destroy.new(author: current_user, contract: @contract).call
+      ::Contracts::Destroy.new(contract: @contract).call
       redirect_to contracts_path, notice: "Contract deleted"
     rescue ::Contracts::Destroy::DeletionError => e
       redirect_to contract_path(@contract), flash: { error: e.message }

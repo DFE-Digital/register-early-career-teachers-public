@@ -70,8 +70,7 @@ module GIAS::Reconciliation
           mentor_at_school_period:,
           old_school_name_and_urn:,
           new_school: successor_school,
-          happened_at: predecessor_gias_school.closed_on,
-          author:
+          happened_at: predecessor_gias_school.closed_on
         )
       end
 
@@ -79,8 +78,6 @@ module GIAS::Reconciliation
       def old_school_name_and_urn = ::Schools::Name.new(predecessor_school).name_and_urn
 
       delegate :mentorship_periods, :training_periods, :events, :teacher, to: :mentor_at_school_period
-
-      def author = Events::SystemAuthor.new
     end
   end
 end

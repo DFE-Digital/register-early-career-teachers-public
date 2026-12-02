@@ -1,6 +1,6 @@
 RSpec.describe Teachers::TRN::Replace do
   describe "#replace!" do
-    subject(:replace) { described_class.new(teacher:, author:).replace! }
+    subject(:replace) { described_class.new(teacher:).replace! }
 
     let(:old_trn) { "654321" }
     let(:replacement_trn) { "123456" }

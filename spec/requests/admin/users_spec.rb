@@ -208,7 +208,7 @@ RSpec.describe "Admin::Users" do
         patch unlock_otp_sign_in_admin_user_path(user_record)
 
         aggregate_failures do
-          expect(Sessions::UnlockOTPAccount).to have_received(:new).with(author: an_instance_of(Sessions::Users::DfEPersona), user: user_record)
+          expect(Sessions::UnlockOTPAccount).to have_received(:new).with(user: user_record)
           expect(service).to have_received(:unlock)
           expect(response).to redirect_to(admin_user_path(user_record))
           expect(flash[:alert]).to eq("#{user_record.name} can now sign in with OTP")

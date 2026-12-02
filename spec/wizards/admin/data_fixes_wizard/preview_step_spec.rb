@@ -5,7 +5,6 @@ RSpec.describe Admin::DataFixesWizard::PreviewStep do
     Admin::DataFixesWizard::Wizard.new(
       current_step: :preview,
       step_params: ActionController::Parameters.new(preview: params),
-      author:,
       store:
     )
   end

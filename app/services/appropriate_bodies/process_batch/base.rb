@@ -4,12 +4,10 @@ module AppropriateBodies
       attr_reader :row,
                   :pending_induction_submission_batch,
                   :pending_induction_submission,
-                  :appropriate_body_period,
-                  :author
+                  :appropriate_body_period
 
-      def initialize(pending_induction_submission_batch:, author:)
+      def initialize(pending_induction_submission_batch:)
         @pending_induction_submission_batch = pending_induction_submission_batch
-        @author = author
         @appropriate_body_period = pending_induction_submission_batch.appropriate_body_period
       end
 

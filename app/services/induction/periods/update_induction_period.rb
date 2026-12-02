@@ -2,13 +2,11 @@ module Induction::Periods
   class UpdateInductionPeriod
     class RecordedOutcomeError < StandardError; end
 
-    attr_reader :author, :induction_period, :params
+    attr_reader :induction_period, :params
 
-    # @param author [Sessions::User]
     # @param induction_period [InductionPeriod]
     # @param params [ActionController::Parameters]
-    def initialize(author:, induction_period:, params:)
-      @author = author
+    def initialize(induction_period:, params:)
       @induction_period = induction_period
       @params = params
     end
@@ -45,7 +43,6 @@ module Induction::Periods
     # @param modifications [Hash{String => Array}]
     def record_induction_period_update_event(modifications)
       Events::Record.record_induction_period_updated_event!(
-        author:,
         modifications:,
         induction_period:,
         teacher:,
@@ -82,7 +79,6 @@ module Induction::Periods
 
     def record_teacher_trs_induction_start_date_updated_event!
       Events::Record.record_teacher_trs_induction_start_date_updated_event!(
-        author:,
         teacher:,
         appropriate_body_period:,
         induction_period:
@@ -91,7 +87,6 @@ module Induction::Periods
 
     def record_teacher_trs_induction_end_date_updated_event!
       Events::Record.record_teacher_trs_induction_end_date_updated_event!(
-        author:,
         teacher:,
         appropriate_body_period:,
         induction_period:

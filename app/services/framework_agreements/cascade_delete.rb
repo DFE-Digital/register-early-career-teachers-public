@@ -8,13 +8,12 @@ module FrameworkAgreements
 
     class CascadeDeleteError < StandardError; end
 
-    attr_reader :framework_agreement, :author
+    attr_reader :framework_agreement
 
     delegate :lead_provider, :contract_period, to: :framework_agreement
 
-    def initialize(framework_agreement:, author:)
+    def initialize(framework_agreement:)
       @framework_agreement = framework_agreement
-      @author = author
     end
 
     def call
@@ -28,7 +27,7 @@ module FrameworkAgreements
         framework_agreement.destroy!
       end
 
-      Events::Record.record_framework_agreement_deleted_event!(author:, lead_provider:, contract_period:)
+      Events::Record.record_framework_agreement_deleted_event!(lead_provider:, contract_period:)
     end
 
   private

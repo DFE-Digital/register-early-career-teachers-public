@@ -5,7 +5,6 @@ module API::Declarations
 
     include API::FindDeclaration
     include API::FindLeadProvider
-    include API::LeadProviderAuthor
 
     attribute :declaration_api_id
     attribute :lead_provider_id
@@ -22,7 +21,6 @@ module API::Declarations
 
     def clawback_service
       @clawback_service ||= Declarations::Clawback.new(
-        author:,
         declaration:
       )
     end

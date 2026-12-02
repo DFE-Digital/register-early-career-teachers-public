@@ -1,5 +1,5 @@
 RSpec.describe Admin::Finance::VoidDeclarationForm, type: :model do
-  subject(:form) { described_class.new(declaration:, author:, confirmed:) }
+  subject(:form) { described_class.new(declaration:, confirmed:) }
 
   let(:confirmed) { "1" }
   let(:declaration) { FactoryBot.create(:declaration, :no_payment) }
@@ -46,7 +46,7 @@ RSpec.describe Admin::Finance::VoidDeclarationForm, type: :model do
       it { is_expected.to be_truthy }
 
       it "calls the void service" do
-        expect(Declarations::Void).to receive(:new).with(author:, declaration:).and_call_original
+        expect(Declarations::Void).to receive(:new).with(declaration:).and_call_original
         form.void!
       end
 
@@ -69,7 +69,7 @@ RSpec.describe Admin::Finance::VoidDeclarationForm, type: :model do
       include_examples "does not call the void service"
 
       it "calls the clawback service" do
-        expect(Declarations::Clawback).to receive(:new).with(author:, declaration:).and_call_original
+        expect(Declarations::Clawback).to receive(:new).with(declaration:).and_call_original
         form.void!
       end
     end

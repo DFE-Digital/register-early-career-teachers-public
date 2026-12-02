@@ -22,8 +22,7 @@ module Schools
 
         AssignMentor.new(
           ect_at_school_period: wizard.context.ect_at_school_period,
-          mentor_at_school_period: wizard.context.mentor_at_school_period,
-          author: wizard.author
+          mentor_at_school_period: wizard.context.mentor_at_school_period
         ).assign!
 
         create_mentor_training_period!
@@ -36,8 +35,7 @@ module Schools
             started_on:,
             school_partnership: earliest_matching_school_partnership,
             expression_of_interest:,
-            mentee: wizard.context.ect_at_school_period,
-            author: wizard.author
+            mentee: wizard.context.ect_at_school_period
           ).call
 
           record_training_period_event!(training_period)
@@ -46,7 +44,6 @@ module Schools
 
       def record_training_period_event!(training_period)
         Events::Record.record_teacher_starts_training_period_event!(
-          author: wizard.author,
           teacher: mentor_at_school_period.teacher,
           school: mentor_at_school_period.school,
           training_period:,

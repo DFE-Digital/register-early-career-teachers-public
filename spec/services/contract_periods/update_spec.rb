@@ -1,5 +1,5 @@
 RSpec.describe ContractPeriods::Update do
-  subject(:service) { described_class.new(author:, contract_period:, params:) }
+  subject(:service) { described_class.new(contract_period:, params:) }
 
   let(:author) { Events::SystemAuthor.new }
 

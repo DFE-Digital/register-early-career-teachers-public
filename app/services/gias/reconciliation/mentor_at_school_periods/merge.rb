@@ -85,8 +85,7 @@ module GIAS::Reconciliation
           teacher: successor_period.teacher,
           successor_period:,
           periods:,
-          happened_at: predecessor_school.gias_school.closed_on,
-          author:
+          happened_at: predecessor_school.gias_school.closed_on
         )
       end
     end

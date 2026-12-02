@@ -9,7 +9,7 @@ module Admin
       end
 
       def create
-        API::OAuth::Clients.new(author: current_user).rotate_secret!(client: @client)
+        API::OAuth::Clients.new.rotate_secret!(client: @client)
         no_store
       end
 

@@ -4,7 +4,7 @@ module AppropriateBodies
               presence: {
                 message: "Enter the date you sent them written confirmation of their failed induction"
               },
-              if: -> { author.appropriate_body_user? }
+              if: -> { Current.author.appropriate_body_user? }
 
     # Only Appropriate Body users are required to provide a confirmation date
     def self.induction_params
@@ -32,7 +32,7 @@ module AppropriateBodies
   private
 
     def close_induction_period
-      if author.appropriate_body_user?
+      if Current.author.appropriate_body_user?
         ongoing_induction_period.update!(number_of_terms:, finished_on:, outcome:, fail_confirmation_sent_on:)
       else
         super
@@ -41,7 +41,6 @@ module AppropriateBodies
 
     def update_event_history
       Events::Record.record_teacher_fails_induction_event!(
-        author:,
         teacher:,
         appropriate_body_period:,
         induction_period: ongoing_induction_period,

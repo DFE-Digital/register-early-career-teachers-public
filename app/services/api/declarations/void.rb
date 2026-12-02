@@ -5,7 +5,6 @@ module API::Declarations
 
     include API::FindDeclaration
     include API::FindLeadProvider
-    include API::LeadProviderAuthor
 
     attribute :declaration_api_id
     attribute :lead_provider_id
@@ -15,7 +14,7 @@ module API::Declarations
     def void
       return false unless valid?
 
-      Declarations::Void.new(author:, declaration:).void
+      Declarations::Void.new(declaration:).void
     end
 
   private

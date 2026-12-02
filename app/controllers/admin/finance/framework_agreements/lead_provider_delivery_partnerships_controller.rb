@@ -27,7 +27,6 @@ module Admin::Finance::FrameworkAgreements
 
     def create
       ::LeadProviderDeliveryPartnerships::Create.new(
-        author: current_user,
         framework_agreement: @framework_agreement,
         params: lead_provider_delivery_partnership_params
       ).call
@@ -45,7 +44,6 @@ module Admin::Finance::FrameworkAgreements
 
     def destroy
       ::LeadProviderDeliveryPartnerships::Destroy.new(
-        author: current_user,
         lead_provider_delivery_partnership: @lead_provider_delivery_partnership
       ).call
 

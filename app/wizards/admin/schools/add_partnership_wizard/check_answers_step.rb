@@ -6,7 +6,6 @@ module Admin
 
         def save!
           SchoolPartnerships::Create.new(
-            author: wizard.author,
             school: wizard.school,
             lead_provider_delivery_partnership: wizard.lead_provider_delivery_partnership
           ).create

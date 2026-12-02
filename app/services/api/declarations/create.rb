@@ -5,7 +5,6 @@ module API::Declarations
 
     include API::FindDeclaration
     include API::FindLeadProvider
-    include API::LeadProviderAuthor
 
     TEACHER_TYPES = %i[ect mentor].freeze
 
@@ -35,7 +34,6 @@ module API::Declarations
       return false unless valid?
 
       Declarations::Create.new(
-        author:,
         lead_provider:,
         teacher:,
         training_period:,

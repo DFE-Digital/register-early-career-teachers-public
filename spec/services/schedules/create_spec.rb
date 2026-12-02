@@ -1,5 +1,5 @@
 RSpec.describe Schedules::Create do
-  subject(:service) { described_class.new(author:, contract_period_year:, identifier:) }
+  subject(:service) { described_class.new(contract_period_year:, identifier:) }
 
   let(:contract_period) { FactoryBot.create(:contract_period, :next) }
   let(:contract_period_year) { contract_period.year }
@@ -7,8 +7,7 @@ RSpec.describe Schedules::Create do
   let(:author) { Events::SystemAuthor.new }
 
   describe "#initialize" do
-    it "accepts and assigns the author, contract period year, and identifier" do
-      expect(service.author).to eq(author)
+    it "accepts and assigns the contract period year, and identifier" do
       expect(service.schedule).to be_a(Schedule)
       expect(service.schedule.contract_period_year).to eq(contract_period_year)
       expect(service.schedule.identifier).to eq(identifier)

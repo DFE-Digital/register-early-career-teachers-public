@@ -41,8 +41,7 @@ module AppropriateBodies
       def record_release
         RecordRelease.new(
           teacher: @teacher,
-          appropriate_body_period: @appropriate_body,
-          author: current_user
+          appropriate_body_period: @appropriate_body
         )
       end
 

@@ -144,7 +144,6 @@ module GIAS
       school_name = school&.name || gias_school.name
 
       Events::Record.record_school_eligibility_changed_event!(
-        author: Events::SystemAuthor.new,
         school:,
         school_name:,
         eligibility:,

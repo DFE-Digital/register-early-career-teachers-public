@@ -3,8 +3,8 @@ module SchoolPartnerships
     include ContractPeriodYearConcern
 
     # Returns the new SchoolPartnership or nil
-    def call(previous_school_partnership_id:, school:, author:, current_contract_period_year:)
-      return nil unless valid_params?(previous_school_partnership_id, school, author, current_contract_period_year)
+    def call(previous_school_partnership_id:, school:, current_contract_period_year:)
+      return nil unless valid_params?(previous_school_partnership_id, school, current_contract_period_year)
 
       current_year = to_year(current_contract_period_year)
 
@@ -33,7 +33,6 @@ module SchoolPartnerships
       return nil unless current_lead_provider_delivery_partnership
 
       create_partnership_and_record_event!(
-        author:,
         school:,
         lead_provider_delivery_partnership: current_lead_provider_delivery_partnership,
         previous_school_partnership_id:
@@ -42,10 +41,9 @@ module SchoolPartnerships
 
   private
 
-    def valid_params?(previous_school_partnership_id, school, author, current_contract_period_year)
+    def valid_params?(previous_school_partnership_id, school, current_contract_period_year)
       previous_school_partnership_id.present? &&
         school.present? &&
-        author.present? &&
         current_contract_period_year.present?
     end
 
@@ -69,11 +67,10 @@ module SchoolPartnerships
       )
     end
 
-    def create_partnership_and_record_event!(author:, school:, lead_provider_delivery_partnership:, previous_school_partnership_id:)
+    def create_partnership_and_record_event!(school:, lead_provider_delivery_partnership:, previous_school_partnership_id:)
       ActiveRecord::Base.transaction do
         new_school_partnership = SchoolPartnerships::Create
           .new(
-            author:,
             school:,
             lead_provider_delivery_partnership:
           )
@@ -81,7 +78,6 @@ module SchoolPartnerships
 
         if new_school_partnership&.persisted?
           Events::Record.record_school_partnership_reused_event!(
-            author:,
             school_partnership: new_school_partnership,
             previous_school_partnership_id:,
             happened_at: Time.current

@@ -3,8 +3,7 @@ module Schools
     class Wizard < ApplicationWizard
       attr_accessor :store, :school_id,
                     :induction_tutor_email, :induction_tutor_name,
-                    :are_these_details_correct,
-                    :author
+                    :are_these_details_correct
 
       def allowed_steps = %i[edit check_answers confirmation]
 

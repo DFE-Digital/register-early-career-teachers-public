@@ -79,16 +79,12 @@ RSpec.describe "Appropriate body claiming an ECT: registering the ECT" do
             params: { pending_induction_submission: registration_params }
           )
 
-          expect(AppropriateBodies::ClaimAnECT::RegisterECT).to have_received(:new).with(
-            appropriate_body_period:,
-            pending_induction_submission:,
-            author: instance_of(Sessions::Users::AppropriateBodyUser)
-          ) do |arguments|
-            arguments.fetch(:author).tap do |author|
-              expect(author.name).to eql(user.name)
-              expect(author.email).to eql(user.email)
-            end
-          end
+          expect(AppropriateBodies::ClaimAnECT::RegisterECT)
+            .to have_received(:new)
+            .with(
+              appropriate_body_period:,
+              pending_induction_submission:
+            )
 
           expect(response).to redirect_to(%r{/claim-an-ect/register-ect/\d+\z})
         end
@@ -124,16 +120,12 @@ RSpec.describe "Appropriate body claiming an ECT: registering the ECT" do
               params: { pending_induction_submission: registration_params }
             )
 
-            expect(AppropriateBodies::ClaimAnECT::RegisterECT).to have_received(:new).with(
-              appropriate_body_period:,
-              pending_induction_submission:,
-              author: instance_of(Sessions::Users::AppropriateBodyUser)
-            ) do |arguments|
-              arguments.fetch(:author).tap do |author|
-                expect(author.name).to eql(user.name)
-                expect(author.email).to eql(user.email)
-              end
-            end
+            expect(AppropriateBodies::ClaimAnECT::RegisterECT)
+              .to have_received(:new)
+              .with(
+                appropriate_body_period:,
+                pending_induction_submission:
+              )
 
             expect(response).to redirect_to(%r{/claim-an-ect/register-ect/\d+\z})
           end

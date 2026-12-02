@@ -3,11 +3,10 @@ module Declarations
     class MarkDeclarationsEligible
       class MissingPaymentStatementError < StandardError; end
 
-      attr_reader :declarations, :author
+      attr_reader :declarations
 
-      def initialize(declarations:, author:)
+      def initialize(declarations:)
         @declarations = declarations
-        @author = author
       end
 
       def mark
@@ -36,7 +35,6 @@ module Declarations
 
       def record_eligible_event!(declaration:)
         Events::Record.record_teacher_declaration_eligible!(
-          author:,
           teacher: declaration.training_period.teacher,
           training_period: declaration.training_period,
           declaration:

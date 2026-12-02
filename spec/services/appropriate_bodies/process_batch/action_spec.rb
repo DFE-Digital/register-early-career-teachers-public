@@ -1,6 +1,6 @@
 RSpec.describe AppropriateBodies::ProcessBatch::Action do
   subject(:service) do
-    described_class.new(pending_induction_submission_batch:, author:)
+    described_class.new(pending_induction_submission_batch:)
   end
 
   include_context "test TRS API returns a teacher"

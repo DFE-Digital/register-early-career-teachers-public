@@ -1,5 +1,5 @@
 RSpec.describe API::OAuth::Clients do
-  subject(:clients) { described_class.new(author:) }
+  subject(:clients) { described_class.new }
 
   let(:user) { FactoryBot.create(:user) }
   let(:author) { Sessions::Users::DfEPersona.new(email: user.email) }

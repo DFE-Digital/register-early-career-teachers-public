@@ -32,7 +32,6 @@ module TeacherHistories
 
         if mentor_at_school_period.started_on == training_period.started_on
           Events::Record.record_teacher_registered_as_mentor_event!(
-            author:,
             school: mentor_at_school_period.school,
             teacher: mentor_at_school_period.teacher,
             mentor_at_school_period:,
@@ -43,8 +42,7 @@ module TeacherHistories
         end
 
         Teachers::SetMentorFundingEligibility.new(
-          teacher: mentor_at_school_period.teacher,
-          author:
+          teacher: mentor_at_school_period.teacher
         ).set!
       else
         print_seed_info("Error messages: #{training_period.errors.messages}", error: true, indent: indent(2))
@@ -65,10 +63,6 @@ module TeacherHistories
       elsif (expression_of_interest = LeadProviders::Active.new(lead_provider).framework_agreements(contract_period).first)
         { expression_of_interest: }
       end
-    end
-
-    def author
-      Events::SystemAuthor.new
     end
   end
 end

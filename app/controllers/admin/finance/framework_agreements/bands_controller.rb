@@ -19,7 +19,7 @@ module Admin::Finance::FrameworkAgreements
     end
 
     def create
-      @band = FrameworkAgreements::Bands::Create.new(author: current_user, framework_agreement: @framework_agreement, capacity: band_params[:capacity]).create!
+      @band = FrameworkAgreements::Bands::Create.new(framework_agreement: @framework_agreement, capacity: band_params[:capacity]).create!
 
       redirect_to bands_path, notice: "#{band_label(band: @band)} added"
     rescue ActiveRecord::RecordInvalid => e
@@ -34,7 +34,6 @@ module Admin::Finance::FrameworkAgreements
 
     def update
       FrameworkAgreements::Bands::Update.new(
-        author: current_user,
         band: @band,
         capacity: band_params[:capacity]
       ).update!
@@ -47,7 +46,7 @@ module Admin::Finance::FrameworkAgreements
 
     def destroy
       label = band_label(band: @band)
-      FrameworkAgreements::Bands::Destroy.new(author: current_user, band: @band).destroy!
+      FrameworkAgreements::Bands::Destroy.new(band: @band).destroy!
 
       redirect_to bands_path, notice: "#{label} deleted"
     rescue FrameworkAgreements::Bands::Destroy::DeletionError => e

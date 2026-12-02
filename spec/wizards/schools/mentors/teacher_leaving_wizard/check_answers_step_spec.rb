@@ -5,8 +5,7 @@ RSpec.describe Schools::Mentors::TeacherLeavingWizard::CheckAnswersStep do
     instance_double(
       Schools::Mentors::TeacherLeavingWizard::Wizard,
       store:,
-      mentor_at_school_period:,
-      author:
+      mentor_at_school_period:
     )
   end
 

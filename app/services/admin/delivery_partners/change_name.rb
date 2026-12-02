@@ -1,12 +1,11 @@
 module Admin
   module DeliveryPartners
     class ChangeName
-      attr_reader :delivery_partner, :author, :proposed_name
+      attr_reader :delivery_partner, :proposed_name
 
-      def initialize(delivery_partner:, proposed_name:, author:)
+      def initialize(delivery_partner:, proposed_name:)
         @delivery_partner = delivery_partner
         @proposed_name    = proposed_name
-        @author           = author
       end
 
       def rename!
@@ -20,7 +19,7 @@ module Admin
           delivery_partner.save!(context: :rename)
 
           Events::Record.record_delivery_partner_name_changed_event!(
-            delivery_partner:, author:, from:, to: delivery_partner.name
+            delivery_partner:, from:, to: delivery_partner.name
           )
         end
 

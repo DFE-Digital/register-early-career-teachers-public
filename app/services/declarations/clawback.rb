@@ -2,12 +2,11 @@ module Declarations
   class Clawback
     include ActiveModel::Model
 
-    attr_reader :author, :declaration
+    attr_reader :declaration
 
     validates :next_available_output_fee_statement, presence: true
 
-    def initialize(author:, declaration:)
-      @author = author
+    def initialize(declaration:)
       @declaration = declaration
     end
 
@@ -43,7 +42,7 @@ module Declarations
     delegate :contract_period, :lead_provider, to: :training_period
 
     def complete_mentor!
-      MentorCompletion.new(author:, declaration:).perform
+      MentorCompletion.new(declaration:).perform
     end
 
     def attach_clawback_statement
@@ -52,7 +51,6 @@ module Declarations
 
     def record_clawback_event!
       Events::Record.record_teacher_declaration_awaiting_clawback!(
-        author:,
         teacher: declaration.training_period.teacher,
         training_period: declaration.training_period,
         declaration:

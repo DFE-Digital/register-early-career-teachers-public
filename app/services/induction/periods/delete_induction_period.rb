@@ -56,7 +56,6 @@ module Induction::Periods
 
     def record_teacher_trs_induction_start_date_updated_event(appropriate_body_period, induction_period)
       Events::Record.record_teacher_trs_induction_start_date_updated_event!(
-        author:,
         teacher:,
         appropriate_body_period:,
         induction_period:
@@ -65,7 +64,6 @@ module Induction::Periods
 
     def record_delete_event(modifications, appropriate_body_period)
       Events::Record.record_induction_period_deleted_event!(
-        author:,
         body: note,
         zendesk_ticket_id:,
         modifications:,
@@ -77,7 +75,6 @@ module Induction::Periods
 
     def record_trs_status_reset_event(appropriate_body_period)
       Events::Record.record_teacher_induction_status_reset_event!(
-        author:,
         teacher:,
         appropriate_body_period:,
         happened_at: Time.zone.now

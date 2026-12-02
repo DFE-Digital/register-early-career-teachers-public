@@ -1,5 +1,5 @@
 RSpec.describe Milestones::Create do
-  subject(:service) { described_class.new(author:, schedule:, params:) }
+  subject(:service) { described_class.new(schedule:, params:) }
 
   let(:contract_period) { FactoryBot.create(:contract_period, :next) }
   let(:schedule) { FactoryBot.create(:schedule, contract_period:) }

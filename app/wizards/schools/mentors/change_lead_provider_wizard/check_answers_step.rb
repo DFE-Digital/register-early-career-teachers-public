@@ -16,8 +16,7 @@ module Schools
         def save!
           MentorAtSchoolPeriods::ChangeLeadProvider.call(mentor_at_school_period,
                                                          new_lead_provider:,
-                                                         old_lead_provider:,
-                                                         author: wizard.author)
+                                                         old_lead_provider:)
 
           true
         rescue MentorAtSchoolPeriods::ChangeLeadProvider::LeadProviderNotChangedError

@@ -3,8 +3,7 @@ RSpec.describe Admin::Teachers::TrainingPeriods::ChangeContractPeriod::CurrentAc
     described_class.new(
       training_period:,
       contract_period: target_contract_period,
-      school_partnership: target_school_partnership,
-      author:
+      school_partnership: target_school_partnership
     ).change_contract_period!
   end
 

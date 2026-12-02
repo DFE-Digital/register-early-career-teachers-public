@@ -15,8 +15,7 @@ module Schools
           ECTAtSchoolPeriods::ChangeLeadProvider.call(
             ect_at_school_period,
             new_lead_provider:,
-            old_lead_provider:,
-            author:
+            old_lead_provider:
           )
 
           true

@@ -1,6 +1,6 @@
 describe Induction::Periods::DeleteInductionPeriod do
   subject(:service) do
-    described_class.new(author:, induction_period:, note:, zendesk_ticket_id:)
+    described_class.new(induction_period:, note:, zendesk_ticket_id:)
   end
 
   let(:author) { Sessions::Users::DfEPersona.new(email: user.email) }

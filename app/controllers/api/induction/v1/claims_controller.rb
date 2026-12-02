@@ -6,7 +6,7 @@ module API
         include API::Induction::ErrorHandleable
 
         def create
-          induction = API::AppropriateBodies::Induction.new(appropriate_body:, client:)
+          induction = API::AppropriateBodies::Induction.new(appropriate_body:)
           claim = induction.claim!(**claim_params)
 
           render json: API::Induction::V1::ClaimSerializer.render(claim), status: :created

@@ -9,7 +9,7 @@ module ECTAtSchoolPeriods
     def self.to_school_led(...) = new(...).to_school_led
     def self.to_provider_led(...) = new(...).to_provider_led
 
-    def initialize(ect_at_school_period, author:, lead_provider: nil)
+    def initialize(ect_at_school_period, lead_provider: nil)
       raise ArgumentError, "an `ECTAtSchoolPeriod` must be provided" unless
         ect_at_school_period.is_a?(ECTAtSchoolPeriod)
 
@@ -21,7 +21,6 @@ module ECTAtSchoolPeriods
 
       @school = @ect_at_school_period.school
       @lead_provider = lead_provider.presence || @training_period&.lead_provider
-      @author = author
     end
 
     def to_school_led
@@ -109,8 +108,7 @@ module ECTAtSchoolPeriods
       TrainingPeriods::Finish.ect_training(
         training_period: @training_period,
         ect_at_school_period: @ect_at_school_period,
-        finished_on: Date.yesterday,
-        author: @author
+        finished_on: Date.yesterday
       ).finish!
     end
 
@@ -129,7 +127,6 @@ module ECTAtSchoolPeriods
         finished_on: @ect_at_school_period.finished_on,
         school_partnership: earliest_matching_school_partnership,
         expression_of_interest:,
-        author: @author,
         schedule:
       ).call
     end
@@ -149,8 +146,7 @@ module ECTAtSchoolPeriods
         finished_on: @mentor_at_school_period.finished_on,
         school_partnership:,
         expression_of_interest:,
-        contract_period: contract_period_at_transition,
-        author: @author
+        contract_period: contract_period_at_transition
       ).call
     end
 
@@ -168,7 +164,6 @@ module ECTAtSchoolPeriods
       return unless @new_training_period_for_mentor
 
       Events::Record.record_teacher_starts_training_period_event!(
-        author: @author,
         teacher: @mentor_at_school_period.teacher,
         school: @ect_at_school_period.school,
         training_period: @new_training_period_for_mentor,

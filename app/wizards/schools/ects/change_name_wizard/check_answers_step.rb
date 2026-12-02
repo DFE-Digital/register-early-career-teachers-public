@@ -25,7 +25,6 @@ module Schools
           ::Events::Record.teacher_name_updated_by_user_event!(
             old_name:,
             new_name:,
-            author:,
             teacher: ect_at_school_period.teacher
           )
         end

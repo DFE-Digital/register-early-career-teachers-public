@@ -39,7 +39,7 @@ RSpec.describe SchoolPartnerships::CreateFromPrevious do
         result = service.call(
           previous_school_partnership_id: 999_999,
           school:,
-          author:,
+
           current_contract_period_year: current_year
         )
 
@@ -53,7 +53,7 @@ RSpec.describe SchoolPartnerships::CreateFromPrevious do
         result = service.call(
           previous_school_partnership_id: previous_partnership.id,
           school:,
-          author:,
+
           current_contract_period_year: current_year
         )
 
@@ -71,7 +71,7 @@ RSpec.describe SchoolPartnerships::CreateFromPrevious do
         result = service.call(
           previous_school_partnership_id: previous_partnership.id,
           school:,
-          author:,
+
           current_contract_period_year: current_year
         )
 
@@ -100,7 +100,7 @@ RSpec.describe SchoolPartnerships::CreateFromPrevious do
           result = service.call(
             previous_school_partnership_id: previous_partnership.id,
             school:,
-            author:,
+
             current_contract_period_year: current_year
           )
         }.to change(SchoolPartnership, :count).by(1)

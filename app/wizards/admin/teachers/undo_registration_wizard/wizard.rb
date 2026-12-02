@@ -2,7 +2,7 @@ module Admin
   module Teachers
     module UndoRegistrationWizard
       class Wizard < ApplicationWizard
-        attr_accessor :store, :teacher_id, :author
+        attr_accessor :store, :teacher_id
 
         steps do
           [{
@@ -137,7 +137,6 @@ module Admin
 
         def undo_registration
           @undo_registration ||= ::Teachers::UndoRegistration.new(
-            author:,
             at_school_period:,
             reason: :registered_in_error
           )

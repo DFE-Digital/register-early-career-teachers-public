@@ -70,8 +70,7 @@ module Schools
             school:,
             name: school.induction_tutor_name,
             email: school.induction_tutor_email,
-            contract_period_year: closest_contract_period.year,
-            author:
+            contract_period_year: closest_contract_period.year
           )
         end
 

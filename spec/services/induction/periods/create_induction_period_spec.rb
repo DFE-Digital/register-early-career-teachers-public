@@ -1,5 +1,5 @@
 describe Induction::Periods::CreateInductionPeriod do
-  subject { described_class.new(author:, teacher:, params:) }
+  subject { described_class.new(teacher:, params:) }
 
   let(:teacher) { FactoryBot.create(:teacher) }
   let(:appropriate_body_period) { FactoryBot.create(:appropriate_body_period) }
@@ -18,8 +18,7 @@ describe Induction::Periods::CreateInductionPeriod do
   end
 
   describe "#initialize" do
-    it "accepts and assigns the author, teacher and params" do
-      expect(subject.author).to eql(author)
+    it "accepts and assigns the teacher and params" do
       expect(subject.teacher).to eql(teacher)
       expect(subject.induction_period).to be_a(InductionPeriod)
     end
@@ -105,7 +104,7 @@ describe Induction::Periods::CreateInductionPeriod do
 
       it "calls `Teachers::SetECTFundingEligibility` service with correct params" do
         expect(Teachers::SetECTFundingEligibility).to receive(:new)
-          .with(teacher:, author:)
+          .with(teacher:)
           .and_call_original
 
         subject.create_induction_period!

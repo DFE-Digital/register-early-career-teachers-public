@@ -6,8 +6,6 @@ namespace :data_corrections do
 
     puts("Dry run mode: #{dry_run}")
 
-    author = Events::SystemAuthor.new
-
     failed_teachers = []
 
     affected_teachers = Teacher
@@ -88,7 +86,7 @@ namespace :data_corrections do
 
             puts "Marking #{declarations.count} ECT declarations as eligible"
 
-            Declarations::Actions::MarkDeclarationsEligible.new(declarations:, author:).mark unless dry_run
+            Declarations::Actions::MarkDeclarationsEligible.new(declarations:).mark unless dry_run
           end
 
           if teacher.mentor_first_became_eligible_for_training_at.present?
@@ -96,7 +94,7 @@ namespace :data_corrections do
 
             puts "Marking #{declarations.count} mentor declarations as eligible"
 
-            Declarations::Actions::MarkDeclarationsEligible.new(declarations:, author:).mark unless dry_run
+            Declarations::Actions::MarkDeclarationsEligible.new(declarations:).mark unless dry_run
           end
 
           next if dry_run
@@ -104,7 +102,6 @@ namespace :data_corrections do
           if record_ect_event
             puts "Recording ECT funding eligibility event"
             Events::Record.record_teacher_set_funding_eligibility_event!(
-              author:,
               teacher:,
               teacher_type: "ECT",
               happened_at: Time.zone.now,
@@ -115,7 +112,6 @@ namespace :data_corrections do
           if record_mentor_event
             puts "Recording mentor funding eligibility event"
             Events::Record.record_teacher_set_funding_eligibility_event!(
-              author:,
               teacher:,
               teacher_type: "Mentor",
               happened_at: Time.zone.now,

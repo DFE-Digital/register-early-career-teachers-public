@@ -5,7 +5,6 @@ describe Schools::ECTs::ChangeMentorWizard::CheckAnswersStep do
     Schools::ECTs::ChangeMentorWizard::Wizard.new(
       current_step: :check_answers,
       step_params: ActionController::Parameters.new(check_answers: params),
-      author:,
       store:,
       ect_at_school_period:
     )

@@ -9,10 +9,9 @@
 class Teachers::Manage
   class AlreadyFlagged < StandardError; end
 
-  attr_reader :author, :teacher, :appropriate_body_period
+  attr_reader :teacher, :appropriate_body_period
 
-  def initialize(author:, teacher:, appropriate_body_period:)
-    @author = author
+  def initialize(teacher:, appropriate_body_period:)
     @teacher = teacher
     @appropriate_body_period = appropriate_body_period
   end
@@ -20,20 +19,20 @@ class Teachers::Manage
   private_class_method :new
 
   def self.system_update(teacher:)
-    new(teacher:, author: Events::SystemAuthor.new, appropriate_body_period: nil)
+    new(teacher:, appropriate_body_period: nil)
   end
 
-  def self.find_or_initialize_by(trn:, trs_first_name:, trs_last_name:, event_metadata:)
+  def self.find_or_initialize_by(trn:, trs_first_name:, trs_last_name:, appropriate_body_period: nil)
     teacher = Teacher.find_or_initialize_by(trn:) do |t|
       t.trs_first_name = trs_first_name
       t.trs_last_name = trs_last_name
     end
 
     if teacher.new_record? && teacher.save
-      Events::Record.teacher_imported_from_trs_event!(teacher:, **event_metadata)
+      Events::Record.teacher_imported_from_trs_event!(teacher:, appropriate_body_period:)
     end
 
-    new(teacher:, **event_metadata)
+    new(teacher:, appropriate_body_period:)
   end
 
   def update_name!(trs_first_name:, trs_last_name:)
@@ -136,30 +135,30 @@ private
   def record_name_change_event(old_name, new_name)
     return if old_name == new_name
 
-    Events::Record.teacher_name_changed_in_trs_event!(author:, teacher:, appropriate_body_period:, old_name:, new_name:)
+    Events::Record.teacher_name_changed_in_trs_event!(teacher:, appropriate_body_period:, old_name:, new_name:)
   end
 
   def record_induction_status_change_event(old_induction_status, new_induction_status)
     return if old_induction_status == new_induction_status
 
-    Events::Record.teacher_induction_status_changed_in_trs_event!(author:, teacher:, appropriate_body_period:, old_induction_status:, new_induction_status:)
+    Events::Record.teacher_induction_status_changed_in_trs_event!(teacher:, appropriate_body_period:, old_induction_status:, new_induction_status:)
   end
 
   def record_teacher_trs_attribute_update(modifications:)
     return if modifications.empty?
 
-    Events::Record.teacher_trs_attributes_updated_event!(author:, teacher:, modifications:)
+    Events::Record.teacher_trs_attributes_updated_event!(teacher:, modifications:)
   end
 
   def record_teacher_deactivated_event
-    Events::Record.record_teacher_trs_deactivated_event!(author:, teacher:)
+    Events::Record.record_teacher_trs_deactivated_event!(teacher:)
   end
 
   def record_teacher_not_found_event
-    Events::Record.record_teacher_trs_not_found_event!(author:, teacher:)
+    Events::Record.record_teacher_trs_not_found_event!(teacher:)
   end
 
   def record_teacher_merged_event(body)
-    Events::Record.record_teacher_trs_merged_event!(author:, teacher:, body:)
+    Events::Record.record_teacher_trs_merged_event!(teacher:, body:)
   end
 end

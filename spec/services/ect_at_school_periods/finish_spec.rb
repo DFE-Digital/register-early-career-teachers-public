@@ -1,5 +1,5 @@
 describe ECTAtSchoolPeriods::Finish do
-  subject { ECTAtSchoolPeriods::Finish.new(ect_at_school_period:, finished_on:, author:, reported_by_school_id:) }
+  subject { ECTAtSchoolPeriods::Finish.new(ect_at_school_period:, finished_on:, reported_by_school_id:) }
 
   let(:started_on) { 1.year.ago.to_date }
   let(:original_dates) { { started_on:, finished_on: nil } }
@@ -70,7 +70,7 @@ describe ECTAtSchoolPeriods::Finish do
     end
 
     context "when record_event is false" do
-      subject { ECTAtSchoolPeriods::Finish.new(ect_at_school_period:, finished_on:, author:, reported_by_school_id:, record_event: false) }
+      subject { ECTAtSchoolPeriods::Finish.new(ect_at_school_period:, finished_on:, reported_by_school_id:, record_event: false) }
 
       it "does not record an event" do
         subject.finish!
