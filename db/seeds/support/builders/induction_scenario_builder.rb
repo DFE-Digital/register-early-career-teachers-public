@@ -265,17 +265,17 @@ module Induction
 
       entries.each do |entry|
         scenario = entry.fetch(:scenario)
-        # the is one scenario_args entry for each seeded teacher
+        # there is one scenario_args entry for each teacher seeded in this scenario
         scenario_args = entry.fetch(:scenario_args)
 
         details = new.capture_scenario_details(scenario, **(scenario_args.first))
 
-        description = details.teachers.first.children.find { |child| child.type == :description }&.attributes&.fetch(:text)
-        induction_periods = details.teachers.first.children.select { |child| child.type == :induction_period }
+        description = details.teachers.first&.children&.find { |child| child.type == :description }&.attributes&.fetch(:text) || "none"
+        induction_periods = details.teachers.first&.children&.select { |child| child.type == :induction_period } || []
 
         ongoing_period = induction_periods.reject { |period| period.attributes[:dates].length > 10 }.first
 
-        induction_ab = ongoing_period&.attributes&.fetch(:appropriate_body)&.teaching_school_hub&.name || "none"
+        induction_ab = ongoing_period&.attributes&.fetch(:appropriate_body)&.display_name || "none"
 
         trns = scenario_args.pluck(:trn)
 

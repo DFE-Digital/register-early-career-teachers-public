@@ -336,6 +336,55 @@ describe Induction::ScenarioBuilder do
         end
       end
 
+      context "when document options are specified" do
+        let(:generated_file) { Rails.root.join("tmp/test.md") }
+
+        let(:documentor) { Induction::ScenarioDocumentor.write(path: generated_file, client_name: "Acme Inc.", entries:) }
+        let(:entries) do
+          [
+            {
+              scenario: builder.scenarios[:ongoing_provider_led_ect_to_pass],
+              scenario_args: [
+                { trn: "9004000", name: "Mary Teacher", index: 0 },
+                { trn: "9004001", name: "Fred Teacher", index: 1 },
+                { trn: "9004002", name: "Jill Teacher", index: 2 }
+              ]
+            }
+          ]
+        end
+
+        around do |example|
+          generated_file.delete if generated_file.exist?
+
+          builder.scenario :ongoing_provider_led_ect_to_pass, id: 4 do |trn:, name:, **|
+            teacher(trn, name) do
+              description("ECT with ongoing provider-led training, ready to pass")
+              induction_period(FactoryBot.create(:appropriate_body_period, name: "Fake AB"), "2024-09-01")
+            end
+          end
+
+          documentor
+
+          example.run
+          generated_file.delete if generated_file.exist?
+        end
+
+        it "generates a documentation file" do
+          expect(generated_file.exist?).to be true
+        end
+
+        it "has a title with the client name" do
+          expect(generated_file.read).to include "# Acme Inc. induction scenarios"
+        end
+
+        it "has a table with the TRNs and scenario details" do
+          content = generated_file.read
+
+          expect(content).to include "| TRN | Description | Appropriate body |\n"
+          expect(content).to include "| 9004000 - 9004002 | ECT with ongoing provider-led training, ready to pass | Fake AB |\n"
+        end
+      end
+
       [0, 1001, 1.5].each do |count|
         it "rejects an invalid seed count of #{count.inspect}" do
           expect {
