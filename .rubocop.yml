@@ -22,6 +22,20 @@ AllCops:
 
 require:
   - ./.rubocop/cop/rspec_cops
+  - ./.rubocop/cop/custom_cops
+
+Custom/CurrentAuthor:
+  Enabled: true
+  Include:
+    - "app/**/*.rb"
+    - "lib/**/*.rb"
+    - "lib/**/*.rake"
+    - "db/seeds/**/*.rb"
+  Exclude:
+    - "app/models/current.rb" # defines the attribute itself
+  AllowedReceivers:
+    - Current
+
 
 RSpec/RequireRailsHelper:
   Enabled: true
