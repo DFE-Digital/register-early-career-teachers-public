@@ -117,8 +117,8 @@ FactoryBot.define do
 
     trait :with_realistic_email_address do
       after(:build) do |ect_at_school_period|
-        first_name = ect_at_school_period.teacher.trs_first_name.downcase
-        last_name = ect_at_school_period.teacher.trs_last_name.downcase
+        first_name = ect_at_school_period.teacher.trs_first_name.downcase.parameterize
+        last_name = ect_at_school_period.teacher.trs_last_name.downcase.parameterize
         school_domain = ect_at_school_period.school.name.parameterize
 
         ect_at_school_period.email = %(#{first_name}.#{last_name}@#{school_domain}.org.uk)

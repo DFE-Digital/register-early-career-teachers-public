@@ -14,6 +14,8 @@ end
 
 def teacher(...) = TeacherHistories::TeacherBuilder.teacher(...)
 
+@teacher_names = File.readlines(Rails.root.join("lib/trs/fake_api_names.csv"), chomp: true).shuffle.each
+
 SCENARIOS = [
   {
     name: "Overlap",
@@ -198,7 +200,7 @@ def populate_school(gias_school, lead_provider, counter = 0)
   3.times do |i|
     start_date = start_dates[i]
     contract_period = contract_periods[i]
-    mentees << teacher(8_000_000 + counter, "Teacher #{counter}") do
+    mentees << teacher(8_000_000 + counter, @teacher_names.next) do
       counter += 1
       ect_at_school_period(school, start_date) do
         training_period(lead_provider, contract_period, start_date) do
@@ -209,7 +211,7 @@ def populate_school(gias_school, lead_provider, counter = 0)
       end
     end
 
-    mentors << teacher(8_000_000 + counter, "Teacher #{counter}") do
+    mentors << teacher(8_000_000 + counter, @teacher_names.next) do
       counter += 1
       mentor_at_school_period(school, start_date) do
         training_period(lead_provider, contract_period, start_date) do
