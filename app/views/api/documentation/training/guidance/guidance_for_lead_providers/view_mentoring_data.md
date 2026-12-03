@@ -20,14 +20,14 @@ This data helps providers understand mentor relationships and determine what sup
 
 ## Retrieve multiple mentoring periods
 
-Providers can use the `GET /mentorships` endpoint to retrieve mentorship periods.
+Providers can use the `GET /mentorships` endpoint to retrieve mentoring periods.
 
 The endpoint supports the following filters.
 
 | Filter | Definition |
 | -------- | -------- |
-| `role` | Filter mentorship periods by participant role |
-| `updated_since` | Return only mentorship periods updated since the specified date |
+| `role` | Filter mentoring periods by participant role |
+| `updated_since` | Return only mentoring periods updated since the specified date |
 
 ## Retrieve a participant's mentoring periods
 
@@ -39,7 +39,10 @@ The `role` and `updated_since` filters can also be applied when using this endpo
 
 For an ECT training record, the endpoint returns mentoring periods that are relevant to both the ECT and the provider making the request.
 
-If a provider was never training the ECT while the ECT was at a school, that mentoring period is not returned.
+A mentoring period is not returned if the provider:
+
+- never trained the ECT at that school
+- stopped training the ECT before the mentoring period started
 
 An ECT can only have one active mentoring period at a time. However, an ECT may have multiple mentoring periods throughout their training journey. Each mentoring period is returned separately and has its own status.
 
@@ -53,13 +56,15 @@ The mentorship endpoints return the following fields.
 
 | Field | Definition |
 | -------- | -------- |
-| `uuid` | Unique identifier for the mentoring period |
+| `id` | Unique identifier for the mentoring period |
 | `started_on` | Date the mentoring period started |
 | `finished_on` | Date the mentoring period ended. This will be `null` for a current mentoring period |
 | `updated_at` | Date and time the mentoring period was last updated |
 | `school_urn` | URN of the school where the ECT is being mentored |
-| `ect_participant_id` | Identifier for the ECT participant. This matches the `id` returned by the participant endpoint |
-| `mentor_participant_id` | Identifier for the mentor participant. This matches the `mentor_id` returned by the participant endpoint |
+| `mentor_trn` | Teacher reference number (TRN) for the mentor |
+| `mentee_trn` | Teacher reference number (TRN) for the ECT |
+| `mentee_id` | Identifier for the ECT participant. This matches the `id` returned by the participant endpoint |
+| `mentor_id` | Identifier for the mentor participant. This matches the `mentor_id` returned by the participant endpoint |
 | `mentor_email` | Email address recorded for the mentor during the mentoring period |
 | `mentor_full_name` | Name recorded for the mentor during the mentoring period |
 | `mentorship_status` | Indicates whether a mentor requires access to a provider's platform to support an ECT |
@@ -73,11 +78,12 @@ The `mentorship_status` and `mentorship_status_reason` fields help providers und
 
 A mentoring period with a `mentorship_status` of `no_access_required` means the mentor does not require access to a provider's platform to support the ECT.
 
-This status is used when the `mentorship_status_reason` is `mentorship_expired`.
+This status is used when the `mentorship_status_reason` is `mentorship_expired` or `ect_finished_training_with_provider`.
 
 | Status | Status reason | Definition |
 | -------- | -------- | -------- |
 | `no_access_required` | `mentorship_expired` | The mentor no longer requires access to the provider's platform to support the ECT because the mentoring period has ended |
+| `no_access_required` | `ect_finished_training_with_provider` | The mentor no longer requires access to the provider's platform to support the ECT because the ECT has finished training with the provider |
 
 A mentor may still require access to a provider's platform if they have another current mentoring period supporting a different ECT. Providers should consider all mentoring periods returned for a mentor before deciding what access the mentor requires.
 
@@ -106,6 +112,6 @@ A mentor may have multiple mentoring periods with different statuses. Providers 
 | `mentor_not_currently_training` | The mentor has not completed training and is not currently training with a provider, but may resume training in the future |
 | `no_known_training` | The mentor is not known to have trained with any provider while at the school and is not considered to have completed training |
 
-A lead provider may want a mentor with a status reason of `mentor_training_elsewhere` to train with them instead. To do this, they need to ask the school’s induction tutor to sign in to Register early career teachers and change the mentor’s lead provider. Once this change has been made, the mentor’s training details will be updated and made available to the lead provider through the API.
+A provider may want a mentor with a status reason of `mentor_training_elsewhere` to train with them instead. To do this, they need to ask the school’s induction tutor to sign in to Register early career teachers and change the mentor’s lead provider. Once this change has been made, the mentor’s training details will be updated and made available to the provider through the API.
 
-If a mentor has a status reason of `mentor_not_currently_training`, the lead provider can resume the mentor's training using the `PUT /resume` endpoint. Before doing this, the provider should check that the mentor is visible in the `GET /participants` response and has a status of deferred or withdrawn.
+If a mentor has a status reason of `mentor_not_currently_training`, the provider can resume the mentor's training using the `PUT /resume` endpoint. Before doing this, the provider should check that the mentor is visible in the `GET /participants` response and has a status of deferred or withdrawn.
