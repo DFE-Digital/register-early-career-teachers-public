@@ -166,31 +166,31 @@ RSpec.describe FrameworkAgreement::Band, type: :model do
       context "when there is a contract in place" do
         let!(:contract) { FactoryBot.create(:contract, framework_agreement:) }
 
-        it "prevents adding a band" do
+        it "permits adding a band" do
           expect {
             framework_agreement.bands.create(capacity: 400)
-          }.not_to change(FrameworkAgreement::Band, :count)
+          }.to change(FrameworkAgreement::Band, :count).by(1)
         end
       end
     end
 
     context "when the contract period has started" do
-      it "prevents adding a band" do
+      it "permits adding a band" do
         travel_to(contract_period.started_on + 1.day) do
           expect {
             framework_agreement.bands.create(capacity: 400)
-          }.not_to change(FrameworkAgreement::Band, :count)
+          }.to change(FrameworkAgreement::Band, :count).by(1)
         end
       end
 
       context "when there is a contract in place" do
         let!(:contract) { FactoryBot.create(:contract, framework_agreement:) }
 
-        it "prevents adding a band" do
+        it "permits adding a band" do
           travel_to(contract_period.started_on + 1.day) do
             expect {
               framework_agreement.bands.create(capacity: 400)
-            }.not_to change(FrameworkAgreement::Band, :count)
+            }.to change(FrameworkAgreement::Band, :count).by(1)
           end
         end
       end
@@ -214,6 +214,10 @@ RSpec.describe FrameworkAgreement::Band, type: :model do
           expect {
             existing_band.destroy
           }.not_to change(FrameworkAgreement::Band, :count)
+
+          expect(existing_band.errors[:base]).to include(
+            "Bands cannot be deleted once a contract is in place or the contract period has begun"
+          )
         end
       end
     end
@@ -224,17 +228,25 @@ RSpec.describe FrameworkAgreement::Band, type: :model do
           expect {
             existing_band.destroy
           }.not_to change(FrameworkAgreement::Band, :count)
+
+          expect(existing_band.errors[:base]).to include(
+            "Bands cannot be deleted once a contract is in place or the contract period has begun"
+          )
         end
       end
 
       context "when there is a contract in place" do
         let!(:contract) { FactoryBot.create(:contract, framework_agreement:) }
 
-        it "prevents adding a band" do
+        it "prevents removing a band" do
           travel_to(contract_period.started_on + 1.day) do
             expect {
               existing_band.destroy
             }.not_to change(FrameworkAgreement::Band, :count)
+
+            expect(existing_band.errors[:base]).to include(
+              "Bands cannot be deleted once a contract is in place or the contract period has begun"
+            )
           end
         end
       end
