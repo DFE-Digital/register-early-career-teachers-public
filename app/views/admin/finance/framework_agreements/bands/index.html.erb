@@ -50,6 +50,4 @@
   <% end %>
 <% end %>
 
-<% if @framework_agreement.bands_can_be_added_and_removed? %>
-  <%= govuk_button_link_to "Add band", new_admin_contract_period_framework_agreement_band_path(@framework_agreement.contract_period, @framework_agreement) %>
-<% end %>
+<%= govuk_button_link_to "Add band", new_admin_contract_period_framework_agreement_band_path(@framework_agreement.contract_period, @framework_agreement) %>
