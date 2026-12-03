@@ -25,14 +25,9 @@ class ECTAtSchoolPeriod < ApplicationRecord
 
     validate :appropriate_body_active,
              if: -> { school_reported_appropriate_body.present? }
-
-    validate :appropriate_body_for_independent_school,
-             if: -> { school_reported_appropriate_body.present? && school&.independent? }
-
-    validate :appropriate_body_for_state_funded_school,
-             if: -> { school_reported_appropriate_body.present? && school&.state_funded? }
   end
 
+  validate :appropriate_body_for_school_type, if: :validate_reported_appropriate_body_type?
   validate :teacher_distinct_period
 
   # Scopes
@@ -167,6 +162,23 @@ private
     return if school_reported_appropriate_body.active?
 
     errors.add(:school_reported_appropriate_body_id, "Must be active")
+  end
+
+  def validate_reported_appropriate_body_type?
+    return true if Array(validation_context).include?(:register_ect)
+
+    persisted? && will_save_change_to_school_reported_appropriate_body_id? &&
+      (unfinished? || leaving_today_or_in_future?)
+  end
+
+  def appropriate_body_for_school_type
+    return if school_reported_appropriate_body.blank?
+
+    if school&.independent?
+      appropriate_body_for_independent_school
+    elsif school&.state_funded?
+      appropriate_body_for_state_funded_school
+    end
   end
 
   def appropriate_body_for_independent_school
