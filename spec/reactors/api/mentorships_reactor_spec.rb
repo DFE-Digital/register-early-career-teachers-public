@@ -23,7 +23,7 @@ RSpec.describe API::MentorshipsReactor do
       expect {
         Events::Record.record_teacher_starts_being_mentored_event!(author:, mentor:, mentee:, ect_at_school_period:, mentorship_period:, school:)
       }.to emit_events(
-        [:api_mentorship_created, { lead_provider: ambition_institute, mentorship_period: }]
+        [:api_mentorship_created, { lead_provider: ambition_institute, mentorship_period:, framework_agreement: training_period.framework_agreement }]
       )
     end
 
@@ -53,7 +53,7 @@ RSpec.describe API::MentorshipsReactor do
         expect {
           MentorshipPeriods::Finish.new(mentorship_period:, finished_on: Date.current, author:).finish!
         }.to emit_events(
-          [:api_mentorship_updated, { lead_provider: ambition_institute, mentorship_period: }]
+          [:api_mentorship_updated, { lead_provider: ambition_institute, mentorship_period:, framework_agreement: training_period.framework_agreement }]
         )
       end
 
@@ -144,8 +144,8 @@ RSpec.describe API::MentorshipsReactor do
 
           it "moves the mentorship to the new lead provider without sending the old one any details" do
             expect { change_lead_provider }.to emit_events(
-              [:api_mentorship_deleted, { lead_provider: ambition_institute, mentorship_period: }],
-              [:api_mentorship_created, { lead_provider: teach_first, mentorship_period: }]
+              [:api_mentorship_deleted, { lead_provider: ambition_institute, mentorship_period:, framework_agreement: ambition_institute_framework_agreement }],
+              [:api_mentorship_created, { lead_provider: teach_first, mentorship_period:, framework_agreement: teach_first_framework_agreement }]
             )
 
             expect(mentorship_period.api_reaction_events.find_by(event_type: "api_mentorship_deleted").metadata["payload"]).to be_nil

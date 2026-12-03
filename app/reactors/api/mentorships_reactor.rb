@@ -1,5 +1,5 @@
 module API
-  class MentorshipsReactor < LeadProviderReactor
+  class MentorshipsReactor < FrameworkAgreementReactor
     BATCH_SIZE = 1000
 
     class << self
@@ -43,16 +43,16 @@ module API
       }.as_json
     end
 
-    def record_created_reaction_event!(resource:, lead_provider:, in_reaction_to:, payload:)
-      Events::Record.record_api_mentorship_created_event!(lead_provider:, mentorship_period: resource, in_reaction_to:, payload:)
+    def record_created_reaction_event!(resource:, framework_agreement:, in_reaction_to:, payload:)
+      Events::Record.record_api_mentorship_created_event!(framework_agreement:, mentorship_period: resource, in_reaction_to:, payload:)
     end
 
-    def record_updated_reaction_event!(resource:, lead_provider:, in_reaction_to:, payload:)
-      Events::Record.record_api_mentorship_updated_event!(lead_provider:, mentorship_period: resource, in_reaction_to:, payload:)
+    def record_updated_reaction_event!(resource:, framework_agreement:, in_reaction_to:, payload:)
+      Events::Record.record_api_mentorship_updated_event!(framework_agreement:, mentorship_period: resource, in_reaction_to:, payload:)
     end
 
-    def record_deleted_reaction_event!(resource:, lead_provider:, in_reaction_to:)
-      Events::Record.record_api_mentorship_deleted_event!(lead_provider:, mentorship_period: resource, in_reaction_to:)
+    def record_deleted_reaction_event!(resource:, framework_agreement:, in_reaction_to:)
+      Events::Record.record_api_mentorship_deleted_event!(framework_agreement:, mentorship_period: resource, in_reaction_to:)
     end
   end
 end

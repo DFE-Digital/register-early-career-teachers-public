@@ -48,10 +48,11 @@ RSpec.describe EmitMissingMentorshipReactionEventsJob do
 
   it "emits a deleted event when the lead provider loses the mentorship without a recorded event" do
     described_class.perform_now
+    framework_agreement = training_period.framework_agreement
     training_period.destroy!
 
     expect { described_class.perform_now }.to emit_events(
-      [:api_mentorship_deleted, { lead_provider:, mentorship_period: }]
+      [:api_mentorship_deleted, { lead_provider:, mentorship_period:, framework_agreement: }]
     )
   end
 
