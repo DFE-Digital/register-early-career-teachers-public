@@ -169,7 +169,7 @@ module Induction
     end
 
     def authorize_appropriate_bodies_for(client)
-      return unless Rails.application.config.enable_oauth_api_client_authorization_seeds
+      return unless Rails.application.config.enable_dfe_oauth_client
 
       redirect_uri = client.redirect_uris.first
       code_challenge = SecureRandom.base58(32)

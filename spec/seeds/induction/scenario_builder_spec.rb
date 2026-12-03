@@ -128,7 +128,7 @@ describe Induction::ScenarioBuilder do
         }.not_to change(API::OAuth::Authorization, :count)
       end
 
-      context "when ENABLE_OAUTH_API_CLIENT_AUTHORIZATION_SEEDS is true", with_feature_flags: { enable_oauth_api_client_authorization_seeds: true } do
+      context "when ENABLE_DFE_OAUTH_CLIENT is true", with_feature_flags: { enable_dfe_oauth_client: true } do
         it "creates authorizations for all unfinished appropriate bodies" do
           expect {
             builder.client("DfE", trn_prefix: "99") do
@@ -155,8 +155,8 @@ describe Induction::ScenarioBuilder do
         }.not_to change(API::OAuth::Authorization, :count)
       end
 
-      context "when ENABLE_OAUTH_API_CLIENT_AUTHORIZATION_SEEDS is true", with_feature_flags: { enable_oauth_api_client_authorization_seeds: true } do
-        it "creates authorizations for all unfinished appropriate bodies" do
+      context "when ENABLE_DFE_OAUTH_CLIENT is true", with_feature_flags: { enable_dfe_oauth_client: true } do
+        it "does not add authorizations" do
           expect {
             builder.client("DfE", trn_prefix: "99") do
               oauth_client(with_authorizations: false)

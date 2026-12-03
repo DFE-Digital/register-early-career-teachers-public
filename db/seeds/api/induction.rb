@@ -210,8 +210,10 @@ Induction::ScenarioBuilder.define do
     seed_all
   end
 
-  client "DfE", trn_prefix: "99" do
-    oauth_client with_authorizations: true
-    seed_all
+  if Rails.application.config.enable_dfe_oauth_client
+    client "DfE", trn_prefix: "99" do
+      oauth_client with_authorizations: true
+      seed_all
+    end
   end
 end
