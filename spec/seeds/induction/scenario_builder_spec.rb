@@ -118,7 +118,7 @@ describe Induction::ScenarioBuilder do
 
     context "when with_authorizations is true" do
       let!(:appropriate_bodies) { FactoryBot.create_list(:appropriate_body_period, 2) }
-      let(:finished_appropriate_body) { FactoryBot.create(:appropriate_body_period, finished_on: 6.months.ago) }
+      let!(:finished_appropriate_body) { FactoryBot.create(:appropriate_body_period, finished_on: 6.months.ago) }
 
       it "does not add authorizations" do
         expect {
@@ -141,7 +141,7 @@ describe Induction::ScenarioBuilder do
 
     context "when with_authorizations is false" do
       let!(:appropriate_bodies) { FactoryBot.create_list(:appropriate_body_period, 2) }
-      let(:finished_appropriate_body) { FactoryBot.create(:appropriate_body_period, finished_on: 6.months.ago) }
+      let!(:finished_appropriate_body) { FactoryBot.create(:appropriate_body_period, finished_on: 6.months.ago) }
 
       it "does not add authorizations" do
         expect {
