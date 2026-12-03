@@ -135,6 +135,10 @@ describe Induction::ScenarioBuilder do
               oauth_client(with_authorizations: true)
             end
           }.to change(API::OAuth::Authorization, :count).by(2)
+
+          appropriate_bodies.each do |appropriate_body|
+            expect(API::OAuth::Authorization.with_token(appropriate_body.display_name.parameterize).count).to eq 1
+          end
         end
       end
     end
