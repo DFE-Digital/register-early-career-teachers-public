@@ -174,7 +174,7 @@ module Induction
       redirect_uri = client.redirect_uris.first
       code_challenge = SecureRandom.base58(32)
 
-      AppropriateBodyPeriod.unfinished.find_each do |appropriate_body_period|
+      AppropriateBodyPeriod.unfinished.with_display_names.find_each do |appropriate_body_period|
         token = appropriate_body_period.display_name.parameterize
         token_digest = Digest::SHA256.hexdigest(token)
 
