@@ -1,16 +1,6 @@
 RSpec.describe EmitMissingMentorshipReactionEventsJob do
-  let(:school) { FactoryBot.create(:school) }
   let(:lead_provider) { FactoryBot.create(:lead_provider, name: "Ambition Institute") }
-  let(:ect_at_school_period) { FactoryBot.create(:ect_at_school_period, school:, started_on: 1.year.ago.to_date, finished_on: nil) }
-  let(:mentor_at_school_period) { FactoryBot.create(:mentor_at_school_period, school:, started_on: 1.year.ago.to_date, finished_on: nil) }
-  let!(:mentorship_period) do
-    FactoryBot.create(:mentorship_period, mentee: ect_at_school_period, mentor: mentor_at_school_period, started_on: 6.months.ago.to_date, finished_on: nil)
-  end
-
-  let!(:training_period) do
-    school_partnership = FactoryBot.create(:school_partnership, :for_year, lead_provider:, school:)
-    FactoryBot.create(:training_period, ect_at_school_period:, school_partnership:, started_on: 1.year.ago.to_date, finished_on: nil)
-  end
+  let!(:mentorship_period) { create_trained_mentorship_period(lead_provider:) }
 
   it "emits a created event for a mentorship the lead provider has not been told about" do
     expect { described_class.perform_now }.to emit_events(
@@ -26,7 +16,7 @@ RSpec.describe EmitMissingMentorshipReactionEventsJob do
 
   it "emits an updated event for a change that was made without a recorded event" do
     described_class.perform_now
-    mentor_at_school_period.update!(email: "mentor@example.com")
+    mentorship_period.mentor.update!(email: "mentor@example.com")
 
     expect { described_class.perform_now }.to emit_events(
       [:api_mentorship_updated, { lead_provider:, mentorship_period: }]
@@ -48,6 +38,7 @@ RSpec.describe EmitMissingMentorshipReactionEventsJob do
 
   it "emits a deleted event when the lead provider loses the mentorship without a recorded event" do
     described_class.perform_now
+    training_period = mentorship_period.mentee.training_periods.sole
     framework_agreement = training_period.framework_agreement
     training_period.destroy!
 
