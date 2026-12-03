@@ -28,13 +28,20 @@ RSpec.describe API::RequestMiddleware do
     end
   end
 
-  describe "#call on an API path" do
-    it "fires an API::Request" do
-      request.get "/api/v3/statements", params: { foo: "bar" }
+  {
+    "v3 API path" => "/api/v3/statements",
+    "induction API path" => "/api/induction/v1/appropriate-bodies",
+    "hello API path" => "/api/hello",
+    "training API path" => "/api/training/v4/cohorts/2026/mentorships",
+  }.each do |description, path|
+    describe "#call on #{description}" do
+      it "fires an API::Request" do
+        request.get path, params: { foo: "bar" }
 
-      request_data = hash_including("body", "headers", "path" => "/api/v3/statements", "params" => { "foo" => "bar" }, "method" => "GET")
-      response_data = hash_including("body", "headers")
-      expect(API::Request).to have_received(:send_persist_api_request).with(request_data, response_data, status, anything, mock_request_uuid)
+        request_data = hash_including("body", "headers", "path" => path, "params" => { "foo" => "bar" }, "method" => "GET")
+        response_data = hash_including("body", "headers")
+        expect(API::Request).to have_received(:send_persist_api_request).with(request_data, response_data, status, anything, mock_request_uuid)
+      end
     end
   end
 

@@ -70,7 +70,7 @@ module API
     end
 
     def vendor_api_path?
-      @request.path.starts_with?("/api/v")
+      @request.path.starts_with?("/api/")
     end
   end
 end
