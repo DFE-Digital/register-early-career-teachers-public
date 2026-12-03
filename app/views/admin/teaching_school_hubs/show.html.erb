@@ -54,9 +54,11 @@
               <%= award.lead_school.name %>
             <% end %>
           <% end %>
-          <% row.with_cell do %>
-            <% unless award.active? %>
-              <%= award.deactivated_at.to_date.to_fs(:govuk) %>
+          <% unless appropriate_body_period.region_awards.all?(&:active?) %>
+            <% row.with_cell do %>
+              <% unless award.active? %>
+                <%= award.deactivated_at.to_date.to_fs(:govuk) %>
+              <% end %>
             <% end %>
           <% end %>
         <% end %>
