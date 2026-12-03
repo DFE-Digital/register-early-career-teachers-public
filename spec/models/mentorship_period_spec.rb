@@ -109,6 +109,29 @@ describe MentorshipPeriod do
     end
   end
 
+  describe "#latest_emitted_payload" do
+    let(:mentorship_period) { FactoryBot.create(:mentorship_period) }
+    let(:framework_agreement) { FactoryBot.create(:framework_agreement) }
+    let(:other_framework_agreement) { FactoryBot.create(:framework_agreement, :for_year, lead_provider: framework_agreement.lead_provider, year: framework_agreement.contract_period_year + 1) }
+
+    before do
+      FactoryBot.create(:event, author_type: "system", event_type: :api_mentorship_created, mentorship_period:, framework_agreement:, metadata: { payload: { "mentor_email" => "first@example.com" } })
+      FactoryBot.create(:event, author_type: "system", event_type: :api_mentorship_updated, mentorship_period:, framework_agreement:, metadata: { payload: { "mentor_email" => "second@example.com" } })
+      FactoryBot.create(:event, author_type: "system", event_type: :api_mentorship_updated, mentorship_period:, framework_agreement: other_framework_agreement, metadata: { payload: { "mentor_email" => "other@example.com" } })
+    end
+
+    it "returns the payload on the framework agreement's latest API event" do
+      expect(mentorship_period.latest_emitted_payload(framework_agreement:)).to eq("mentor_email" => "second@example.com")
+      expect(mentorship_period.latest_emitted_payload(framework_agreement: FactoryBot.create(:framework_agreement))).to be_nil
+    end
+
+    it "returns nothing once the latest API event is a deletion" do
+      FactoryBot.create(:event, author_type: "system", event_type: :api_mentorship_deleted, mentorship_period:, framework_agreement:)
+
+      expect(mentorship_period.latest_emitted_payload(framework_agreement:)).to be_nil
+    end
+  end
+
   describe "#latest_relevant_timestamp" do
     context "with created, updated and deleted API events" do
       let(:mentorship_period) { FactoryBot.create(:mentorship_period) }

@@ -106,7 +106,7 @@ RSpec.describe API::MentorshipsReactor do
             [:api_mentorship_updated, { lead_provider: ambition_institute, mentorship_period: }]
           )
 
-          expect(mentorship_period.api_reaction_events.last.metadata.dig("payload", "school_urn")).to eq(successor_gias_school.urn)
+          expect(mentorship_period.latest_emitted_payload(framework_agreement: training_period.framework_agreement)["school_urn"]).to eq(successor_gias_school.urn)
         end
       end
 

@@ -6,9 +6,13 @@ module FrameworkAgreementReactionEventOwner
       def latest_relevant_timestamp(framework_agreement:)
         api_creation_and_update_reaction_events.where(framework_agreement:).maximum(:happened_at)
       end
+
+      def latest_emitted_payload(framework_agreement:)
+        where(framework_agreement:).order(:id).last&.metadata&.dig("payload")
+      end
     end
 
-    delegate :latest_relevant_timestamp, to: :api_reaction_events
+    delegate :latest_relevant_timestamp, :latest_emitted_payload, to: :api_reaction_events
   end
 
   class_methods do
