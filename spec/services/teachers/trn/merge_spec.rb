@@ -339,6 +339,18 @@ RSpec.describe Teachers::TRN::Merge do
 
       context "source induction records" do
         context "when the source has no induction records" do
+          let(:mentor) do
+            FactoryBot.create(
+              :mentor_at_school_period,
+              :unfinished,
+              school:,
+              started_on: second_period_started_on
+            )
+          end
+          let(:second_period_started_on) { Date.new(2025, 1, 1) }
+          let(:second_period_finished_on) { Date.new(2025, 3, 31) }
+          let(:first_period_finished_on) { nil }
+
           it "enqueues a `Teachers::TRN::TRSSyncJob` without an induction start date" do
             expect { merge! }
               .to have_enqueued_job(Teachers::TRN::TRSSyncJob)
@@ -348,21 +360,38 @@ RSpec.describe Teachers::TRN::Merge do
                     outcome: nil)
           end
 
-          it_behaves_like "does not destroy or finish any ECT periods"
+          context "when the destination has no induction periods" do
+            context "when the source has ongoing ect, training or mentorship periods" do
+              let(:first_period_started_on) { Date.new(2025, 6, 1) }
 
-          context "when the destination has completed induction" do
-            let!(:destination_induction_period) { FactoryBot.create(:induction_period, :pass, teacher: destination) }
-            let(:mentor) do
-              FactoryBot.create(
-                :mentor_at_school_period,
-                :unfinished,
-                school:,
-                started_on: second_period_started_on
-              )
+              it_behaves_like "does not destroy or finish any ECT periods"
             end
-            let(:second_period_started_on) { Date.new(2025, 1, 1) }
-            let(:second_period_finished_on) { Date.new(2025, 3, 31) }
-            let(:first_period_finished_on) { nil }
+
+            context "when the source has unstarted ect, training or mentorship periods" do
+              let(:first_period_started_on) { Date.tomorrow }
+
+              it_behaves_like "does not destroy or finish any ECT periods"
+            end
+          end
+
+          context "when the destination has one unfinished induction period" do
+            let!(:destination_induction_period) { FactoryBot.create(:induction_period, :unfinished, teacher: destination) }
+
+            context "when the source has ongoing ect, training or mentorship periods" do
+              let(:first_period_started_on) { Date.new(2025, 6, 1) }
+
+              it_behaves_like "does not destroy or finish any ECT periods"
+            end
+
+            context "when the source has unstarted ect, training or mentorship periods" do
+              let(:first_period_started_on) { Date.tomorrow }
+
+              it_behaves_like "does not destroy or finish any ECT periods"
+            end
+          end
+
+          context "when the destination has one completed induction period" do
+            let!(:destination_induction_period) { FactoryBot.create(:induction_period, :pass, teacher: destination) }
 
             context "when the source has ongoing ect, training or mentorship periods" do
               let(:first_period_started_on) { Date.new(2025, 6, 1) }
@@ -380,10 +409,57 @@ RSpec.describe Teachers::TRN::Merge do
               it_behaves_like "destroys future ECT periods"
             end
           end
+
+          context "when the destination has several induction periods" do
+            let!(:first_induction_period) do
+              FactoryBot.create(:induction_period,
+                                teacher: destination,
+                                started_on: 2.years.ago,
+                                finished_on: 1.year.ago)
+            end
+
+            context "when the second induction period is ongoing" do
+              let!(:second_induction_period) do
+                FactoryBot.create(:induction_period,
+                                  :unfinished,
+                                  teacher: destination,
+                                  started_on: 9.months.ago)
+              end
+
+              it_behaves_like "does not destroy or finish any ECT periods"
+            end
+
+            context "when the second induction period is completed" do
+              let!(:second_induction_period) do
+                FactoryBot.create(
+                  :induction_period,
+                  :pass,
+                  teacher: destination,
+                  started_on: 9.months.ago
+                )
+              end
+
+              context "when the source has ongoing periods" do
+                let(:first_period_started_on) { Date.new(2025, 6, 1) }
+                let(:target_ect_at_school_period) { ect_at_school_period }
+                let(:target_ect_training_period) { ect_training_period }
+                let(:target_mentorship_period) { source_mentorship_period }
+
+                it_behaves_like "finishes ongoing ECT periods"
+              end
+
+              context "when the source has unstarted periods" do
+                let(:first_period_started_on) { Date.tomorrow }
+                let(:target_ect_at_school_period) { ect_at_school_period }
+
+                it_behaves_like "destroys future ECT periods"
+              end
+            end
+          end
         end
 
         context "when the source has one ongoing induction period" do
-          let!(:induction_period) { FactoryBot.create(:induction_period, teacher:, number_of_terms: nil, finished_on: nil) }
+          let!(:induction_period) { FactoryBot.create(:induction_period, :unfinished, teacher:) }
           let!(:induction_extension) { FactoryBot.create(:induction_extension, teacher:) }
 
           it "moves the induction records to the destination teacher" do
@@ -436,7 +512,7 @@ RSpec.describe Teachers::TRN::Merge do
             it_behaves_like "finishes ongoing ECT periods"
           end
 
-          context "when the destination has periods which start in the future" do
+          context "when the destination has unstarted periods" do
             let(:second_period_started_on) { Date.tomorrow }
             let(:second_period_finished_on) { nil }
             let(:target_ect_at_school_period) { destination_ect_at_school_period }
@@ -456,10 +532,9 @@ RSpec.describe Teachers::TRN::Merge do
           context "when the second induction period is ongoing" do
             let!(:second_induction_period) do
               FactoryBot.create(:induction_period,
+                                :unfinished,
                                 teacher:,
-                                started_on: 9.months.ago,
-                                finished_on: nil,
-                                number_of_terms: nil)
+                                started_on: 9.months.ago)
             end
 
             let!(:second_induction_extension) { FactoryBot.create(:induction_extension, teacher:) }
@@ -523,7 +598,7 @@ RSpec.describe Teachers::TRN::Merge do
               it_behaves_like "finishes ongoing ECT periods"
             end
 
-            context "when the destination has periods which start in the future" do
+            context "when the destination has unstarted periods" do
               let(:second_period_started_on) { Date.tomorrow }
               let(:second_period_finished_on) { nil }
               let(:target_ect_at_school_period) { destination_ect_at_school_period }
@@ -863,9 +938,47 @@ RSpec.describe Teachers::TRN::Merge do
                       outcome: nil)
             end
 
-            it_behaves_like "does not destroy or finish any ECT periods"
+            context "when the destination teacher has no induction periods" do
+              context "when the source has ongoing periods" do
+                let(:overlapping_period_finished_on) { nil }
 
-            context "when the destination teacher has completed induction" do
+                it_behaves_like "does not destroy or finish any ECT periods"
+              end
+
+              context "when the source has unstarted periods" do
+                before do
+                  FactoryBot.create(:ect_at_school_period,
+                                    teacher: source,
+                                    started_on: 1.month.from_now,
+                                    finished_on: 2.months.from_now)
+                end
+
+                it_behaves_like "does not destroy or finish any ECT periods"
+              end
+            end
+
+            context "when the destination teacher has one unfinished induction period" do
+              let!(:destination_induction_period) { FactoryBot.create(:induction_period, :unfinished, teacher: destination) }
+
+              context "when the source has ongoing periods" do
+                let(:overlapping_period_finished_on) { nil }
+
+                it_behaves_like "does not destroy or finish any ECT periods"
+              end
+
+              context "when the source has unstarted periods" do
+                before do
+                  FactoryBot.create(:ect_at_school_period,
+                                    teacher: source,
+                                    started_on: 1.month.from_now,
+                                    finished_on: 2.months.from_now)
+                end
+
+                it_behaves_like "does not destroy or finish any ECT periods"
+              end
+            end
+
+            context "when the destination teacher has one completed induction period" do
               let!(:induction_period) { FactoryBot.create(:induction_period, :pass, teacher: destination) }
 
               context "when the source has ongoing ect, training or mentorship periods" do
@@ -906,10 +1019,78 @@ RSpec.describe Teachers::TRN::Merge do
                 it_behaves_like "destroys future ECT periods"
               end
             end
+
+            context "when the destination teacher has several induction periods" do
+              let!(:first_induction_period) do
+                FactoryBot.create(:induction_period,
+                                  teacher: destination,
+                                  started_on: 2.years.ago,
+                                  finished_on: 1.year.ago)
+              end
+
+              context "when the second induction period is ongoing" do
+                let!(:second_induction_period) do
+                  FactoryBot.create(:induction_period,
+                                    :unfinished,
+                                    teacher: destination,
+                                    started_on: 9.months.ago)
+                end
+
+                it_behaves_like "does not destroy or finish any ECT periods"
+              end
+
+              context "when the second induction period is completed" do
+                let!(:second_induction_period) do
+                  FactoryBot.create(
+                    :induction_period,
+                    :pass,
+                    teacher: destination,
+                    started_on: 9.months.ago
+                  )
+                end
+
+                context "when the source teacher has an ongoing period" do
+                  let!(:overlapping_training_period) do
+                    FactoryBot.create(:training_period,
+                                      :for_ect,
+                                      :with_school_partnership,
+                                      school_partnership: ect_training_period.school_partnership,
+                                      ect_at_school_period: overlapping_ect_period,
+                                      started_on: overlapping_period_started_on,
+                                      finished_on: overlapping_period_finished_on)
+                  end
+
+                  let!(:overlapping_mentorship_period) do
+                    FactoryBot.create(:mentorship_period,
+                                      mentee: overlapping_ect_period,
+                                      mentor:,
+                                      started_on: overlapping_period_started_on,
+                                      finished_on: overlapping_period_finished_on)
+                  end
+                  let(:overlapping_period_finished_on) { nil }
+                  let(:target_ect_at_school_period) { destination_ect_at_school_period }
+                  let(:target_ect_training_period) { destination_ect_training_period }
+                  let(:target_mentorship_period) { destination_mentorship_period }
+
+                  it_behaves_like "finishes ongoing ECT periods"
+                end
+
+                context "when the source teacher has unstarted periods" do
+                  let!(:target_ect_at_school_period) do
+                    FactoryBot.create(:ect_at_school_period,
+                                      teacher: source,
+                                      started_on: 1.month.from_now,
+                                      finished_on: 2.months.from_now)
+                  end
+
+                  it_behaves_like "destroys future ECT periods"
+                end
+              end
+            end
           end
 
           context "when the source teacher has one ongoing induction period" do
-            let!(:induction_period) { FactoryBot.create(:induction_period, teacher:, number_of_terms: nil, finished_on: nil) }
+            let!(:induction_period) { FactoryBot.create(:induction_period, :unfinished, teacher:) }
             let!(:induction_extension) { FactoryBot.create(:induction_extension, teacher:) }
 
             it "moves the induction records to the destination teacher" do
@@ -964,7 +1145,7 @@ RSpec.describe Teachers::TRN::Merge do
               it_behaves_like "finishes ongoing ECT periods"
             end
 
-            context "when the destination teacher has periods which start in the future" do
+            context "when the destination teacher has unstarted periods" do
               let!(:target_ect_at_school_period) do
                 FactoryBot.create(:ect_at_school_period,
                                   teacher: destination,
@@ -987,10 +1168,9 @@ RSpec.describe Teachers::TRN::Merge do
             context "when the second induction period is ongoing" do
               let!(:second_induction_period) do
                 FactoryBot.create(:induction_period,
+                                  :unfinished,
                                   teacher:,
-                                  started_on: 9.months.ago,
-                                  finished_on: nil,
-                                  number_of_terms: nil)
+                                  started_on: 9.months.ago)
               end
 
               let!(:second_induction_extension) { FactoryBot.create(:induction_extension, teacher:) }
@@ -1054,7 +1234,7 @@ RSpec.describe Teachers::TRN::Merge do
                 it_behaves_like "finishes ongoing ECT periods"
               end
 
-              context "when the destination teacher has periods which start in the future" do
+              context "when the destination teacher has unstarted periods" do
                 let!(:target_ect_at_school_period) do
                   FactoryBot.create(:ect_at_school_period,
                                     teacher: destination,

@@ -136,7 +136,7 @@ module Teachers
       end
 
       def finish_ongoing_ect_periods_if_induction_complete!
-        return unless destination.reload.induction_periods.with_outcome.exists?
+        return unless destination_induction_complete?
 
         destination.ect_at_school_periods.reload.unfinished.each do |ect_at_school_period|
           ::ECTAtSchoolPeriods::Finish.new(
@@ -149,7 +149,7 @@ module Teachers
       end
 
       def destroy_unstarted_ect_periods_if_induction_complete!
-        return unless destination.reload.induction_periods.with_outcome.exists?
+        return unless destination_induction_complete?
 
         destination.ect_at_school_periods.reload.started_after(Date.current).each do |ect_at_school_period|
           ::ECTAtSchoolPeriods::Destroy.call(
@@ -158,6 +158,12 @@ module Teachers
             author:
           )
         end
+      end
+
+      def destination_induction_complete?
+        @destination_induction_complete ||=
+          destination.reload.induction_periods.exists? &&
+          !destination.reload.induction_periods.unfinished.exists?
       end
 
       # The declarative refresh hook only re-points the destination's metadata on
