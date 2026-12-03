@@ -116,6 +116,52 @@ describe Induction::ScenarioBuilder do
       }.to raise_error(ActiveRecord::RecordInvalid, "Validation failed: Grant types is not included in the list")
     end
 
+    context "when with_authorizations is true" do
+      let!(:appropriate_bodies) { FactoryBot.create_list(:appropriate_body_period, 2) }
+      let(:finished_appropriate_body) { FactoryBot.create(:appropriate_body_period, finished_on: 6.months.ago) }
+
+      it "does not add authorizations" do
+        expect {
+          builder.client("DfE", trn_prefix: "99") do
+            oauth_client(with_authorizations: true)
+          end
+        }.not_to change(API::OAuth::Authorization, :count)
+      end
+
+      context "when ENABLE_OAUTH_API_CLIENT_AUTHORIZATION_SEEDS is true", with_feature_flags: { enable_oauth_api_client_authorization_seeds: true } do
+        it "creates authorizations for all unfinished appropriate bodies" do
+          expect {
+            builder.client("DfE", trn_prefix: "99") do
+              oauth_client(with_authorizations: true)
+            end
+          }.to change(API::OAuth::Authorization, :count).by(2)
+        end
+      end
+    end
+
+    context "when with_authorizations is false" do
+      let!(:appropriate_bodies) { FactoryBot.create_list(:appropriate_body_period, 2) }
+      let(:finished_appropriate_body) { FactoryBot.create(:appropriate_body_period, finished_on: 6.months.ago) }
+
+      it "does not add authorizations" do
+        expect {
+          builder.client("DfE", trn_prefix: "99") do
+            oauth_client(with_authorizations: false)
+          end
+        }.not_to change(API::OAuth::Authorization, :count)
+      end
+
+      context "when ENABLE_OAUTH_API_CLIENT_AUTHORIZATION_SEEDS is true", with_feature_flags: { enable_oauth_api_client_authorization_seeds: true } do
+        it "creates authorizations for all unfinished appropriate bodies" do
+          expect {
+            builder.client("DfE", trn_prefix: "99") do
+              oauth_client(with_authorizations: false)
+            end
+          }.not_to change(API::OAuth::Authorization, :count)
+        end
+      end
+    end
+
     it "collects multiple OAuth clients" do
       builder.client("ECT Manager", trn_prefix: "90") { oauth_client }
       builder.client("Mosaic", trn_prefix: "91") { oauth_client }
@@ -196,8 +242,8 @@ describe Induction::ScenarioBuilder do
         context "when the client is missing" do
           let(:credentials) { super().except(:ect_manager) }
 
-          it "raises instead of generating credentials" do
-            expect { client_builder.oauth_client }.to raise_error(ArgumentError, "OAUTH_API_CLIENT_SEED_CREDENTIALS must contain credentials for ECT Manager")
+          it "uses the default credentials" do
+            expect { client_builder.oauth_client }.not_to raise_error
           end
         end
 

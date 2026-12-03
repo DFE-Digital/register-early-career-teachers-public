@@ -209,4 +209,9 @@ Induction::ScenarioBuilder.define do
     oauth_client
     seed_all
   end
+
+  client "DfE", trn_prefix: "99" do
+    oauth_client with_authorizations: true
+    seed_all
+  end
 end
