@@ -185,7 +185,7 @@ module Induction
                                       token_digest:,
                                       token_expires_at: 1.year.from_now)
 
-        print_seed_info("🎟️ Seeding authorization with token '#{Colourize.text(token, :green)}'", indent: 2)
+        print_seed_info("🎟️ Seeding authorization for '#{Colourize.text(appropriate_body_period.display_name, :green)}'", indent: 2)
       end
     end
   end
