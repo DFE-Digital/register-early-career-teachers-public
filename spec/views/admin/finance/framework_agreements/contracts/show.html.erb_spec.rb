@@ -35,6 +35,15 @@ RSpec.describe "admin/finance/framework_agreements/contracts/show.html.erb" do
     expect(rendered).to have_css("h2", text: "Banded fee structure")
   end
 
+  it "links to the page for adding a band" do
+    render
+
+    expect(rendered).to have_link(
+      "Add band",
+      href: new_admin_contract_period_framework_agreement_band_path(contract_period, framework_agreement)
+    )
+  end
+
   context "when the contract has no flat rate fee structure" do
     let(:contract) { FactoryBot.create(:contract, :for_ecf, framework_agreement:) }
 

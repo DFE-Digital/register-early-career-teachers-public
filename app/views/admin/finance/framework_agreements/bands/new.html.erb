@@ -13,6 +13,18 @@
                    method: :post do |f| %>
       <%= content_for(:error_summary) { f.govuk_error_summary } %>
       <%= f.govuk_number_field(:capacity, width: "one-quarter") %>
+
+      <p class="govuk-body">
+        These terms are written to every contract on this framework agreement.
+      </p>
+
+      <%= f.govuk_number_field(:fee_per_declaration,
+            label: { text: "Fee per declaration (£)" },
+            width: "one-quarter") %>
+      <%= f.govuk_number_field(:output_fee_percentage,
+            label: { text: "Output fee (%)" },
+            width: "one-quarter") %>
+
       <%= f.govuk_submit "Add new band" %>
     <% end %>
   </div>
