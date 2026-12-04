@@ -26,13 +26,10 @@ class ECTAtSchoolPeriod < ApplicationRecord
     validate :appropriate_body_active,
              if: -> { school_reported_appropriate_body.present? }
 
-    validate :appropriate_body_for_independent_school,
-             if: -> { school_reported_appropriate_body.present? && school&.independent? }
-
-    validate :appropriate_body_for_state_funded_school,
-             if: -> { school_reported_appropriate_body.present? && school&.state_funded? }
+    validate :appropriate_body_for_school_type
   end
 
+  validate :validate_appropriate_body_type, except_on: :register_ect
   validate :teacher_distinct_period
 
   # Scopes
@@ -169,14 +166,31 @@ private
     errors.add(:school_reported_appropriate_body_id, "Must be active")
   end
 
+  def validate_appropriate_body_type
+    return unless persisted? && will_save_change_to_school_reported_appropriate_body_id?
+    return unless unfinished? || leaving_today_or_in_future?
+
+    appropriate_body_for_school_type
+  end
+
+  def appropriate_body_for_school_type
+    return if school_reported_appropriate_body.blank?
+
+    if school&.independent?
+      appropriate_body_for_independent_school
+    elsif school&.state_funded?
+      appropriate_body_for_state_funded_school
+    end
+  end
+
   def appropriate_body_for_independent_school
-    return if school_reported_appropriate_body.national? || school_reported_appropriate_body.teaching_school_hub?
+    return if school_reported_appropriate_body.compatible_with_independent_schools?
 
     errors.add(:school_reported_appropriate_body_id, "Must be national or teaching school hub")
   end
 
   def appropriate_body_for_state_funded_school
-    return if school_reported_appropriate_body.teaching_school_hub?
+    return if school_reported_appropriate_body.compatible_with_state_funded_schools?
 
     errors.add(:school_reported_appropriate_body_id, "Must be teaching school hub")
   end
