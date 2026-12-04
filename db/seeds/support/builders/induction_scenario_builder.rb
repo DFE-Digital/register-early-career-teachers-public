@@ -19,7 +19,7 @@
 #
 module Induction
   class ScenarioBuilder
-    Scenario = Data.define(:label, :id, :block)
+    Scenario = Data.define(:label, :id, :description, :expectation, :block)
 
     attr_reader :scenarios, :clients
 
@@ -49,13 +49,13 @@ module Induction
     # @yieldparam index [Integer]
     # @return [void]
     # @raise [ArgumentError]
-    def scenario(label, id:, &block)
+    def scenario(label, id:, description:, expectation:, &block)
       raise ArgumentError, "Invalid scenario ID: #{id}" unless (1..99).cover?(id) && id.is_a?(Integer)
       raise ArgumentError, "Duplicate scenario label: #{label}" if scenarios.key?(label)
       raise ArgumentError, "Duplicate scenario ID: #{id}" if scenarios.values.any? { |scenario| scenario.id == id }
       raise ArgumentError, "Missing scenario block: #{label}" unless block
 
-      scenarios[label] = Scenario.new(label:, id:, block:)
+      scenarios[label] = Scenario.new(label:, id:, description:, expectation:, block:)
     end
 
     # @param name [String] the name of the consumer
@@ -143,11 +143,10 @@ module Induction
     def write_document
       return unless @document_path
 
-      ScenarioDocumentor.write(
-        path: @document_path,
+      ScenarioDocumentor.new(
         client_name: @name,
         entries: @documentation_entries
-      )
+      ).write(path: @document_path)
     end
 
   private
@@ -197,6 +196,7 @@ module Induction
         arguments = {
           trn: teacher_trn(index),
           name: teacher_name(index),
+          description: describe_scenario,
           index:
         }
 
@@ -225,6 +225,10 @@ module Induction
       "#{first_name} #{last_name}-#{index}"
     end
 
+    def describe_scenario
+      "#{scenario.description}, expectation: #{scenario.expectation}"
+    end
+
     def store_options_for_fake_trs_api(trn)
       if @trs_options.empty?
         fake_teacher_store.clear_options(trn)
@@ -239,15 +243,14 @@ module Induction
   end
 
   class ScenarioDocumentor
-    Node = Data.define(:type, :attributes, :children)
+    attr_reader :client_name, :entries
 
-    attr_reader :nodes
-
-    def initialize
-      @nodes = []
+    def initialize(client_name:, entries:)
+      @client_name = client_name
+      @entries = entries
     end
 
-    def self.write(path:, client_name:, entries:)
+    def write(path:)
       sections = ["# #{client_name} induction scenarios"]
       teacher_rows = []
 
@@ -266,83 +269,25 @@ module Induction
         # there is one scenario_args entry for each teacher seeded in this scenario
         scenario_args = entry.fetch(:scenario_args)
 
-        details = new.capture_scenario_details(scenario, **(scenario_args.first))
-
-        description = details.teachers.first&.children&.find { |child| child.type == :description }&.attributes&.fetch(:text) || "none"
-        induction_periods = details.teachers.first&.children&.select { |child| child.type == :induction_period } || []
-
-        ongoing_period = induction_periods.reject { |period| period.attributes[:dates].length > 10 }.first
-
-        induction_ab = ongoing_period&.attributes&.fetch(:appropriate_body)&.display_name || "none"
-
         trns = scenario_args.pluck(:trn)
-
         trn_range = trns.minmax.uniq.join(" - ")
 
-        teacher_rows << [trn_range, description, induction_ab || "none"]
+        teacher = Teacher.where(trn: trns.first).includes(induction_periods: :appropriate_body_period).first
+
+        ab_name = teacher.induction_periods.unfinished.first&.appropriate_body_period&.display_name || "none"
+
+        teacher_rows << [trn_range, scenario.description, scenario.expectation, ab_name || "none"]
       end
 
-      sections << table(["TRN", "Description", "Appropriate body"], teacher_rows)
+      sections << generate_table(["TRN", "Description", "Expectation", "Currently claimed by"], teacher_rows)
 
       path.dirname.mkpath
       path.write("#{sections.join("\n\n")}\n")
     end
 
-    def capture_scenario_details(scenario, **arguments)
-      instance_exec(**arguments, &scenario.block)
-      self
-    end
+  private
 
-    def trs_responds_with(options = {})
-      record(:trs_response, options)
-    end
-
-    def teacher(trn, name, *traits, **attributes, &block)
-      record(:teacher, { trn:, name:, traits:, **attributes }, &block)
-    end
-
-    def description(text)
-      record(:description, { text: })
-    end
-
-    def ect_at_school_period(school, dates, *traits, **attributes, &block)
-      record(
-        :ect_at_school_period,
-        { school:, dates:, traits:, **attributes },
-        &block
-      )
-    end
-
-    def training_period(lead_provider, contract_period, dates, **attributes, &block)
-      record(
-        :provider_led_training_period,
-        { lead_provider:, contract_period:, dates:, **attributes },
-        &block
-      )
-    end
-
-    alias_method :provider_led_training_period, :training_period
-
-    def school_led_training_period(dates, &block)
-      record(:school_led_training_period, { dates: }, &block)
-    end
-
-    def induction_period(appropriate_body, dates, *traits, **attributes)
-      record(
-        :induction_period,
-        { appropriate_body:, dates:, traits:, **attributes }
-      )
-    end
-
-    def declaration(declaration_type, evidenced_at, *traits)
-      record(:declaration, { declaration_type:, evidenced_at:, traits: })
-    end
-
-    def teachers
-      nodes.select { |node| node.type == :teacher }
-    end
-
-    def self.table(headers, rows)
+    def generate_table(headers, rows)
       [
         headers,
         headers.map { "----" },
@@ -351,17 +296,6 @@ module Induction
         cells = index == 1 ? row : row.map(&:to_s)
         "| #{cells.join(' | ')} |"
       }.join("\n")
-    end
-
-  private
-
-    def record(type, attributes, &block)
-      nested = self.class.new
-      nested.instance_exec(&block) if block
-
-      node = Node.new(type:, attributes:, children: nested.nodes)
-      @nodes << node
-      node
     end
   end
 end

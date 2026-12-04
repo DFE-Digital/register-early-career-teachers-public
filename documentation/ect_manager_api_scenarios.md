@@ -1,0 +1,26 @@
+# ECT Manager induction scenarios
+
+> [!NOTE]
+>
+> For sandbox testing any date can be used in place of an actual date-of-birth in the API endpoints as it is not validated
+> against the teacher data.
+>
+> If you wish to test error handling when not finding a matching teacher, use the TRN 9999999 instead
+> as the response is the same.
+
+
+| TRN | Description | Expectation | Currently claimed by |
+| ---- | ---- | ---- | ---- |
+| 9001000 - 9001004 | New ECT for provider-led training | ECT can be claimed | none |
+| 9002000 - 9002004 | New ECT for school-led training | ECT can be claimed | none |
+| 9003000 - 9003004 | Previously released ECT | ECT can be claimed | none |
+| 9004000 - 9004004 | ECT with ongoing provider-led training | ECT ready to pass | Golden Leaf Teaching School Hub |
+| 9005000 - 9005004 | ECT with ongoing provider-led training | ECT ready to pass | Golden Leaf Teaching School Hub |
+| 9006000 - 9006004 | ECT with ongoing induction | ECT can be released | Golden Leaf Teaching School Hub |
+| 9007000 - 9007004 | ECT with ongoing induction with another appropriate body | ECT cannot be claimed | Umber Teaching School Hub |
+| 9008000 - 9008004 | ECT who has passed induction | ECT cannot be claimed | none |
+| 9009000 - 9009004 | ECT who has failed induction | ECT cannot be claimed | none |
+| 9010000 - 9010004 | Teacher without QTS | ECT cannot begin induction | none |
+| 9011000 - 9011004 | Teacher exempt from induction | ECT cannot begin induction | none |
+| 9012000 - 9012004 | Teacher prohibited from teaching | ECT cannot begin induction | none |
+| 9013000 - 9013004 | ECT ongoing induction | ECT can be released and claimed | Golden Leaf Teaching School Hub |
