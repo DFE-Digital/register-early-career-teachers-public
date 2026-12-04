@@ -7,7 +7,6 @@ RSpec.describe Admin::DestroyInductionPeriod do
   end
 
   include_context "test TRS API returns a teacher"
-  include ActiveJob::TestHelper
 
   let(:appropriate_body_period) { FactoryBot.create(:appropriate_body_period) }
   let(:teacher) { FactoryBot.create(:teacher) }

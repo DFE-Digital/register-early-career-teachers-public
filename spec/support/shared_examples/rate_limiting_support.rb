@@ -1,8 +1,6 @@
 require "dfe/analytics/rspec/matchers"
 
 RSpec.shared_examples "a rate limited endpoint", :rack_attack do |desc|
-  include ActiveJob::TestHelper
-
   describe desc do
     subject { response }
 

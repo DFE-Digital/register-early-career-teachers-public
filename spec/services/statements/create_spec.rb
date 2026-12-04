@@ -1,6 +1,4 @@
 describe Statements::Create do
-  include ActiveJob::TestHelper
-
   subject { described_class.new(author:, params:) }
 
   let(:user) { FactoryBot.create(:user, name: "Christopher Biggins", email: "christopher.biggins@education.gov.uk") }

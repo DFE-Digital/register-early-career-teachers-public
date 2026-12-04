@@ -1,6 +1,4 @@
 RSpec.describe "Admin finance search declarations" do
-  include ActiveJob::TestHelper
-
   scenario "shows no results found when the declaration id does not match" do
     given_i_am_signed_in_as_a_finance_dfe_user
     when_i_visit_the_finance_page

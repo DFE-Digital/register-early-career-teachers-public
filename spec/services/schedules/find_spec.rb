@@ -25,8 +25,6 @@ RSpec.shared_examples "no extended schedule assigned" do
 end
 
 RSpec.describe Schedules::Find do
-  include ActiveJob::TestHelper
-
   let(:year) { Date.current.year }
 
   let(:contract_period) { FactoryBot.create(:contract_period, year:) }

@@ -1,6 +1,4 @@
 RSpec.describe "Admin removing a user" do
-  include ActiveJob::TestHelper
-
   let!(:user) do
     FactoryBot.create(
       :user,

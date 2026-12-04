@@ -1,6 +1,4 @@
 describe API::OAuth::Authorizations::ExchangeCodeForToken do
-  include ActiveJob::TestHelper
-
   subject(:service) { described_class.new(authorization:, code_verifier:) }
 
   let(:appropriate_body_period) { FactoryBot.create(:appropriate_body_period) }
