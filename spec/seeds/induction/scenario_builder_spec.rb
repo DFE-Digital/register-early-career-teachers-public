@@ -116,41 +116,49 @@ describe Induction::ScenarioBuilder do
       }.to raise_error(ActiveRecord::RecordInvalid, "Validation failed: Grant types is not included in the list")
     end
 
-    context "when with_authorizations is true" do
+    context "when with_authorizations_for is not empty" do
       let!(:appropriate_bodies) { FactoryBot.create_list(:appropriate_body_period, 2) }
-      let!(:finished_appropriate_body) { FactoryBot.create(:appropriate_body_period, finished_on: 6.months.ago) }
+      let!(:other_appropriate_body) { FactoryBot.create(:appropriate_body_period) }
 
       it "does not add authorizations" do
+        # needs local var for DSL closure
+        abs = appropriate_bodies
+
         expect {
           builder.client("DfE", trn_prefix: "99") do
-            oauth_client(with_authorizations: true)
+            oauth_client(with_authorizations_for: abs)
           end
         }.not_to change(API::OAuth::Authorization, :count)
       end
 
       context "when ENABLE_DFE_OAUTH_CLIENT is true", with_feature_flags: { enable_dfe_oauth_client: true } do
-        it "creates authorizations for all unfinished appropriate bodies" do
+        it "creates authorizations for specified appropriate bodies" do
+          # needs local var for DSL closure
+          abs = appropriate_bodies
+
           expect {
             builder.client("DfE", trn_prefix: "99") do
-              oauth_client(with_authorizations: true)
+              oauth_client(with_authorizations_for: abs)
             end
           }.to change(API::OAuth::Authorization, :count).by(2)
 
           appropriate_bodies.each do |appropriate_body|
             expect(API::OAuth::Authorization.with_token(appropriate_body.display_name.parameterize).count).to eq 1
           end
+
+          expect(API::OAuth::Authorization.with_token(other_appropriate_body.display_name.parameterize)).to be_empty
         end
       end
     end
 
-    context "when with_authorizations is false" do
+    context "when with_authorizations_for is empty" do
       let!(:appropriate_bodies) { FactoryBot.create_list(:appropriate_body_period, 2) }
-      let!(:finished_appropriate_body) { FactoryBot.create(:appropriate_body_period, finished_on: 6.months.ago) }
+      let!(:other_appropriate_body) { FactoryBot.create(:appropriate_body_period) }
 
       it "does not add authorizations" do
         expect {
           builder.client("DfE", trn_prefix: "99") do
-            oauth_client(with_authorizations: false)
+            oauth_client
           end
         }.not_to change(API::OAuth::Authorization, :count)
       end
@@ -159,7 +167,7 @@ describe Induction::ScenarioBuilder do
         it "does not add authorizations" do
           expect {
             builder.client("DfE", trn_prefix: "99") do
-              oauth_client(with_authorizations: false)
+              oauth_client
             end
           }.not_to change(API::OAuth::Authorization, :count)
         end
@@ -246,8 +254,8 @@ describe Induction::ScenarioBuilder do
         context "when the client is missing" do
           let(:credentials) { super().except(:ect_manager) }
 
-          it "uses the default credentials" do
-            expect { client_builder.oauth_client }.not_to raise_error
+          it "raises instead of generating credentials" do
+            expect { client_builder.oauth_client }.to raise_error(ArgumentError, "OAUTH_API_CLIENT_SEED_CREDENTIALS must contain credentials for ECT Manager")
           end
         end
 
