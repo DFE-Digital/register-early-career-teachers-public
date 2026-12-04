@@ -15,7 +15,7 @@ module Admin::Finance
       @framework_agreements = @contract_period
         .framework_agreements
         .with_lead_provider_ordered_by_name
-        .includes(:contracts, :statements, :delivery_partners)
+        .includes(:contracts, :statements, :delivery_partners, :bands)
     end
 
     def new

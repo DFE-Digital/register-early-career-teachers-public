@@ -58,8 +58,12 @@ RSpec.describe "Admin finance framework agreement bands", type: :request do
   end
 
   describe "POST .../bands" do
+    let(:params) do
+      { capacity: 500, fee_per_declaration: 600, output_fee_percentage: 20 }
+    end
+
     it "redirects to sign in path when not signed in" do
-      post index_path, params: { framework_agreement_band: { capacity: 500 } }
+      post index_path, params: { framework_agreement_band: params }
       expect(response).to redirect_to(sign_in_path)
     end
 
@@ -67,7 +71,7 @@ RSpec.describe "Admin finance framework agreement bands", type: :request do
       include_context "sign in as non-DfE user"
 
       it "requires authorisation" do
-        post index_path, params: { framework_agreement_band: { capacity: 500 } }
+        post index_path, params: { framework_agreement_band: params }
         expect(response).to have_http_status(:unauthorized)
       end
     end
@@ -77,32 +81,75 @@ RSpec.describe "Admin finance framework agreement bands", type: :request do
 
       let(:contract_period) { FactoryBot.create(:contract_period, :next) }
 
-      it "creates a new band and redirects to the index" do
-        expect {
-          post index_path, params: { framework_agreement_band: { capacity: 500 } }
-        }.to change(FrameworkAgreement::Band, :count).by(1)
+      context "when the framework agreement has no contracts" do
+        it "creates a new band and redirects to the index" do
+          expect {
+            post index_path, params: { framework_agreement_band: params }
+          }.to change(FrameworkAgreement::Band, :count).by(1)
 
-        expect(response).to redirect_to(index_path)
-        expect(flash[:notice]).to eq "Band A added"
+          expect(response).to redirect_to(index_path)
+          expect(flash[:notice]).to eq "Band A added"
+        end
+
+        context "when the params are invalid" do
+          let(:params) do
+            { capacity: "foo", fee_per_declaration: "", output_fee_percentage: nil }
+          end
+
+          it "re-renders with an error status" do
+            expect {
+              post index_path, params: { framework_agreement_band: params }
+            }.not_to change(FrameworkAgreement::Band, :count)
+
+            expect(response).to have_http_status(:unprocessable_content)
+          end
+        end
       end
 
-      context "when the params are invalid" do
-        it "re-renders with an error status" do
-          post index_path, params: { framework_agreement_band: { capacity: "eggs" } }
+      context "when the framework agreement has contracts" do
+        let!(:contract) { FactoryBot.create(:contract, framework_agreement:) }
 
-          expect(response).to have_http_status(:unprocessable_content)
+        it "adds the band and terms to each contract" do
+          expect {
+            post index_path, params: { framework_agreement_band: params }
+          }.to change(Contract::BandedFeeStructure::BandTerm, :count).by(1)
+
+          expect(contract.reload.banded_fee_structure.band_terms.sole).to have_attributes(
+            fee_per_declaration: 600,
+            output_fee_proportion: 0.2
+          )
+        end
+
+        context "when the terms are invalid" do
+          let(:params) do
+            { capacity: 10, fee_per_declaration: -1, output_fee_percentage: 999 }
+          end
+
+          it "re-renders the band form with the errors" do
+            post index_path, params: { framework_agreement_band: params }
+
+            expect(response).to have_http_status(:unprocessable_content)
+            expect(response.body).to include("Fee per declaration must be a number greater than zero")
+            expect(response.body).to include("Output fee percentage must be between 0 and 100")
+
+            form = Capybara.string(response.body)
+            expect(form).to have_field("framework_agreement_band[capacity]", with: "10")
+            expect(form).to have_field("framework_agreement_band[fee_per_declaration]", with: "-1")
+            expect(form).to have_field("framework_agreement_band[output_fee_percentage]", with: "999")
+          end
         end
       end
 
       context "when the contract period has started" do
         let(:contract_period) { FactoryBot.create(:contract_period, :current) }
 
-        it "blocks the create, redirecting to the index" do
+        it "creates the band and redirects to the index" do
           expect {
-            post index_path, params: { framework_agreement_band: { capacity: 500 } }
-          }.not_to change(FrameworkAgreement::Band, :count)
+            post index_path, params: { framework_agreement_band: params }
+          }.to change(FrameworkAgreement::Band, :count).by(1)
+
           expect(response).to redirect_to(index_path)
-          expect(flash[:error]).to eq "Bands cannot be added or removed once contracts have been added or the contract period has started"
+          expect(flash[:notice]).to eq "Band A added"
         end
       end
     end
@@ -228,13 +275,13 @@ RSpec.describe "Admin finance framework agreement bands", type: :request do
         expect(flash[:notice]).to eq("Band #{band.letter} deleted")
       end
 
-      context "when bands cannot be added or deleted" do
+      context "when the bands cannot be removed" do
         let!(:contract) { FactoryBot.create(:contract, framework_agreement:) }
 
         it "does not delete the band and redirects to the index" do
           delete band_path
           expect(response).to redirect_to(index_path)
-          expect(flash[:error]).to eq("Bands cannot be added or removed once contracts have been added or the contract period has started")
+          expect(flash[:error]).to eq("Bands cannot be deleted once a contract is in place or the contract period has begun")
         end
       end
 
