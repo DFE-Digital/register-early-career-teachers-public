@@ -1,4 +1,9 @@
 <%# locals: (inverse: false) %>
+<%
+  school_urn = request.path_parameters[:school_urn]
+  school = school_urn ? @school : (current_user.school if current_user&.school_user?)
+  school_name = (school&.name || @school_name if current_user&.school_user?)
+%>
 <%= render partial: '/layouts/shared/js_enabled' %>
 
 <%=
@@ -17,7 +22,7 @@
 
   <% if single_role_user? %>
     <div class="app-header__item">
-      <%= current_user.organisation_name %>
+      <%= school_name || current_user.organisation_name %>
     </div>
   <% end %>
 
@@ -31,7 +36,9 @@
     header.with_service_navigation(
       **Navigation::Primary.new(
         current_path: request.fullpath,
-        current_user: current_user
+        current_user: current_user,
+        school:,
+        school_urn: school_urn || school&.urn
       ).govuk_header_arguments,
       inverse:
     )

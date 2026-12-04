@@ -3,7 +3,7 @@ RSpec.describe "ECT summary" do
   let(:school) { FactoryBot.create(:school) }
 
   describe "GET #index" do
-    subject { get schools_ects_path }
+    subject { get schools_ects_path(school_urn: school.urn) }
 
     it_behaves_like "an induction redirectable route"
 
@@ -142,7 +142,9 @@ RSpec.describe "ECT summary" do
     end
 
     describe "finding the ECT at school period" do
-      subject { get("/school/ects/#{ect.id}") }
+      subject { get schools_ect_path(school_urn: requested_school.urn, id: ect.id) }
+
+      let(:requested_school) { school }
 
       it_behaves_like "an induction redirectable route"
 
@@ -160,8 +162,10 @@ RSpec.describe "ECT summary" do
       end
 
       context "when signed in as user from another school" do
+        let(:requested_school) { FactoryBot.create(:school) }
+
         before do
-          sign_in_as(:school_user, school: FactoryBot.create(:school))
+          sign_in_as(:school_user, school: requested_school)
           subject
         end
 
@@ -189,6 +193,7 @@ RSpec.describe "ECT summary" do
 
       context "when accessing old period ID from different school" do
         let(:other_school) { FactoryBot.create(:school) }
+        let(:requested_school) { other_school }
         let(:teacher) { ect.teacher }
         let!(:old_period) { FactoryBot.create(:ect_at_school_period, teacher:, school: other_school, started_on: 3.years.ago) }
 
@@ -211,7 +216,7 @@ RSpec.describe "ECT summary" do
 
         before do
           sign_in_as(:school_user, school:)
-          get("/school/ects/#{future_period.id}")
+          get schools_ect_path(school_urn: school.urn, id: future_period.id)
         end
 
         it "allows access to future periods at the same school" do
@@ -229,7 +234,7 @@ RSpec.describe "ECT summary" do
 
         before do
           sign_in_as(:school_user, school:)
-          get("/school/ects/#{future_period.id}")
+          get schools_ect_path(school_urn: school.urn, id: future_period.id)
         end
 
         it "returns not found" do

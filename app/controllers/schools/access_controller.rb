@@ -14,10 +14,10 @@ module Schools
   private
 
     def ensure_access_blocked!
-      @blocker = Schools::AccessBlocker.new(school_urn: current_user.school_urn)
-      return redirect_to schools_ects_home_path unless @blocker.blocked?
+      @blocker = Schools::AccessBlocker.new(school_urn:)
+      return redirect_to schools_ects_home_path(school_urn:) unless @blocker.blocked?
 
-      @school_name = @blocker.school_name || current_user.school_urn
+      @school_name = @blocker.school_name || school_urn
     end
   end
 end

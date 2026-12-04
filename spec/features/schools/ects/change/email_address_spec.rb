@@ -1,8 +1,8 @@
 describe "School user can change ECTs email address" do
-  it "changes the email address" do
+  it "changes the email address at another school" do
     given_there_is_a_school
     and_there_is_an_ect
-    and_i_am_logged_in_as_a_school_user
+    and_i_am_logged_in_at_another_school
 
     when_i_visit_the_ect_page
     then_i_can_change_the_email_address
@@ -19,6 +19,7 @@ describe "School user can change ECTs email address" do
     when_i_continue
     and_i_confirm_the_change
     then_i_see_the_confirmation_message
+    and_i_return_to_the_ect_details
   end
 
   context "when an invalid email address is submitted" do
@@ -58,11 +59,29 @@ private
   end
 
   def and_i_am_logged_in_as_a_school_user
+    organisations = [organisation_for(@school)]
+    api_client = DfESignIn::FakeAPIClient.new(role_codes: %w[SchoolUser], organisations:)
+    allow(DfESignIn::FakeAPIClient).to receive(:new).with(role_codes: %w[SchoolUser]).and_return(api_client)
+
     sign_in_as_school_user(school: @school)
   end
 
+  def and_i_am_logged_in_at_another_school
+    another_school = FactoryBot.create(:school)
+    organisations = [organisation_for(another_school), organisation_for(@school)]
+    api_client = DfESignIn::FakeAPIClient.new(role_codes: %w[SchoolUser], organisations:)
+    allow(DfESignIn::FakeAPIClient).to receive(:new).with(role_codes: %w[SchoolUser]).and_return(api_client)
+
+    sign_in_as_school_user(school: another_school)
+  end
+
+  def organisation_for(school)
+    DfESignIn::Organisation.new(id: "organisation-#{school.urn}", urn: school.urn, name: school.name, address: nil, closed_on: nil)
+  end
+
   def when_i_visit_the_ect_page
-    page.goto(schools_ect_path(@ect))
+    page.goto(schools_ects_home_path(school_urn: @school.urn))
+    page.get_by_role("link", name: "John Doe", exact: true).click
   end
 
   def then_i_can_change_the_email_address
@@ -109,6 +128,14 @@ private
     expect(success_panel).to have_text(
       "You’ve changed John Doe’s email address to new@example.com"
     )
+  end
+
+  def and_i_return_to_the_ect_details
+    page.get_by_role("link", name: "Back to John Doe’s details").click
+
+    expect(page.url).to end_with(schools_ect_path(school_urn: @school.urn, id: @ect.id))
+    row = page.locator(".govuk-summary-list__row", hasText: "Email address")
+    expect(row.locator(".govuk-summary-list__value")).to have_text("new@example.com")
   end
 
   def when_i_enter_an_invalid_email_address

@@ -61,7 +61,7 @@ private
     case
     when requested_path.present? then requested_path
     when current_user.dfe_user? then admin_path
-    when current_user.school_user? then schools_ects_home_path
+    when current_user.school_user? then schools_ects_home_path(school_urn: current_user.school_urn)
     when current_user.appropriate_body_user? then ab_teachers_path
     else
       fail(UnredirectableError)

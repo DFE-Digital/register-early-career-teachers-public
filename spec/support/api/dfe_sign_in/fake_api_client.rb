@@ -2,8 +2,13 @@ module DfESignIn
   class FakeAPIClient
     attr_reader :role_codes
 
-    def initialize(role_codes: [])
+    def initialize(role_codes: [], organisations: [])
       @role_codes = role_codes
+      @organisations = organisations
+    end
+
+    def organisations(**)
+      @organisations
     end
 
     def access_levels(organisation_id:, user_id:, service_id: "abc123")

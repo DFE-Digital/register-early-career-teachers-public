@@ -91,6 +91,16 @@ describe "Schools::ECTs::ChangeEmailAddressWizardController" do
         end
       end
 
+      it "rejects an ECT from another school" do
+        another_ect = FactoryBot.create(:ect_at_school_period, :unfinished)
+
+        expect {
+          post schools_ects_change_email_address_wizard_edit_path(school_urn: school.urn, ect_id: another_ect.id), params:
+        }.not_to(change { another_ect.reload.email })
+
+        expect(response).to have_http_status(:not_found)
+      end
+
       context "when the email is valid" do
         let(:new_email) { "new-ect@example.com" }
 
@@ -134,9 +144,20 @@ describe "Schools::ECTs::ChangeEmailAddressWizardController" do
     end
   end
 
+  context "with a persona from another school" do
+    before { sign_in_as(:school_user, school: FactoryBot.create(:school)) }
+
+    it "rejects confirmation for the URL school" do
+      expect { post path_for_step("check-answers") }
+        .not_to(change { ect_at_school_period.reload.email })
+
+      expect(response).to have_http_status(:unauthorized)
+    end
+  end
+
 private
 
   def path_for_step(step)
-    "/school/ects/#{ect_at_school_period.id}/change-email-address/#{step}"
+    "/school/#{school.urn}/ects/#{ect_at_school_period.id}/change-email-address/#{step}"
   end
 end

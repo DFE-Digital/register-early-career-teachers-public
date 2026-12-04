@@ -90,7 +90,7 @@ describe Navigation::Primary, type: :component do
         let(:current_path) { "/school/home/ects" }
         let(:current_user) { FactoryBot.build(:school_user, :at_random_school) }
         let(:expected_visible_items) do
-          { "ECTs" => "/school/home/ects", "Mentors" => "/school/home/mentors", "Induction tutor" => "/school/home/induction-tutor" }
+          { "ECTs" => "/school/#{current_user.school_urn}/home/ects", "Mentors" => "/school/home/mentors", "Induction tutor" => "/school/home/induction-tutor" }
         end
 
         it { is_expected.to eql(expected_visible_items) }
@@ -102,7 +102,7 @@ describe Navigation::Primary, type: :component do
         let(:current_path) { "/school/home/ects" }
         let(:current_user) { FactoryBot.build(:dfe_user_impersonating_school_user, email: school_user.email, school_urn: school.urn) }
         let(:expected_visible_items) do
-          { "ECTs" => "/school/home/ects", "Mentors" => "/school/home/mentors", "Induction tutor" => "/school/home/induction-tutor" }
+          { "ECTs" => "/school/#{current_user.school_urn}/home/ects", "Mentors" => "/school/home/mentors", "Induction tutor" => "/school/home/induction-tutor" }
         end
 
         it { is_expected.to eql(expected_visible_items) }
@@ -215,10 +215,12 @@ describe Navigation::Primary, type: :component do
         describe "school_user" do
           subject { instance.send(:items_by_area).fetch(:school_user) }
 
+          let(:current_user) { FactoryBot.build(:school_user, :at_random_school) }
+
           it "has the correct nodes and paths" do
             expect(subject).to eql(
               [
-                { text: "ECTs", href: "/school/home/ects", active_when: "/school/ects" },
+                { text: "ECTs", href: "/school/#{current_user.school_urn}/home/ects", active_when: "/school/#{current_user.school_urn}/ects" },
                 { text: "Mentors", href: "/school/home/mentors", active_when: "/school/mentors" },
                 { text: "Induction tutor", href: "/school/home/induction-tutor", active_when: "/school/induction-tutor" },
               ]

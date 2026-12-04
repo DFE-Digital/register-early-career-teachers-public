@@ -17,7 +17,7 @@ module Schools
     end
 
     def induction_details_service
-      @induction_details_service ||= Schools::InductionTutorDetails.new(current_user)
+      @induction_details_service ||= Schools::InductionTutorDetails.new(current_user, school: @school)
     end
   end
 end

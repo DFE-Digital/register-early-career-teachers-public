@@ -175,7 +175,7 @@ RSpec.describe Schools::ECTs::ListingCardComponent, type: :component do
       expect(rendered_content).not_to match(/training is paused/i)
       expect(rendered_content).to have_no_link(
         "continuing their training or if they have left your school.",
-        href: "/school/ects/#{ect_at_school_period.id}#training-details"
+        href: "/school/#{school.urn}/ects/#{ect_at_school_period.id}#training-details"
       )
     end
   end
@@ -224,7 +224,7 @@ RSpec.describe Schools::ECTs::ListingCardComponent, type: :component do
     it "renders the withdrawn warning link" do
       expect(rendered_content).to have_link(
         "continuing their training or if they have left your school.",
-        href: "/school/ects/#{ect_at_school_period.id}#training-details"
+        href: "/school/#{school.urn}/ects/#{ect_at_school_period.id}#training-details"
       )
 
       expect(rendered_content).to include("Tell us if Naruto Uzumaki will be")
