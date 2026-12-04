@@ -171,11 +171,13 @@ class Event < ApplicationRecord
   validate :check_author_present
 
   scope :earliest_first, -> { order(happened_at: "asc") }
-  scope :latest_first, -> { order(happened_at: "desc") }
+  scope :latest_first, -> { order(happened_at: "desc", id: "desc") }
   scope :happened_on_or_before, ->(date) { where(happened_at: ..date) }
   scope :happened_on_or_after, ->(date) { where(happened_at: date..) }
   scope :with_event_type, ->(type) { where(event_type: type) }
   scope :event_type_starts_with, ->(prefix) { where(arel_table[:event_type].matches("#{prefix}%")) }
+
+  def payload_as(payload_class) = payload_class.new(self)
 
 private
 

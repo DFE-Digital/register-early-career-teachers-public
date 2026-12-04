@@ -26,22 +26,9 @@ module API
       MentorshipPeriod.where(id: event.mentorship_period_id).or(MentorshipPeriod.involving_teacher(event.teacher_id))
     end
 
-    def preload_for_payload(mentorship_periods) = mentorship_periods.includes(mentor: :teacher, mentee: %i[teacher school])
+    def preload_for_payload(mentorship_periods) = mentorship_periods.includes(Event::Payloads::Mentorship.dependencies)
 
-    def payload_for(resource:, **)
-      mentor = resource.mentor
-      mentee = resource.mentee
-
-      {
-        started_on: resource.started_on,
-        finished_on: resource.finished_on,
-        school_urn: mentee.school.urn,
-        ect_trn: mentee.teacher.trn,
-        mentor_trn: mentor.teacher.trn,
-        mentor_email: mentor.email,
-        mentor_full_name: mentor.teacher.full_name,
-      }.as_json
-    end
+    def payload_for(resource:, **) = Event::Payloads::Mentorship.from(resource).as_payload
 
     def record_created_reaction_event!(resource:, framework_agreement:, in_reaction_to:, payload:)
       Events::Record.record_api_mentorship_created_event!(framework_agreement:, mentorship_period: resource, in_reaction_to:, payload:)

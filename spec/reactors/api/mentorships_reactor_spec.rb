@@ -25,6 +25,19 @@ RSpec.describe API::MentorshipsReactor do
       }.to emit_events(
         [:api_mentorship_created, { lead_provider: ambition_institute, mentorship_period:, framework_agreement: training_period.framework_agreement }]
       )
+
+      expect(mentorship_period.api_reaction_events.last.metadata["payload"]).to eq(
+        "id" => mentorship_period.api_id,
+        "started_on" => mentorship_period.started_on.iso8601,
+        "finished_on" => nil,
+        "school_urn" => school.urn.to_s,
+        "mentor_trn" => mentor.trn,
+        "mentee_trn" => mentee.trn,
+        "mentee_id" => mentee.api_id,
+        "mentor_id" => mentor.api_id,
+        "mentor_email" => mentor_at_school_period.email,
+        "mentor_full_name" => mentor.full_name
+      )
     end
 
     it "ignores events about a whole school" do
@@ -106,7 +119,7 @@ RSpec.describe API::MentorshipsReactor do
             [:api_mentorship_updated, { lead_provider: ambition_institute, mentorship_period: }]
           )
 
-          expect(mentorship_period.latest_emitted_payload(framework_agreement: training_period.framework_agreement)["school_urn"]).to eq(successor_gias_school.urn)
+          expect(mentorship_period.latest_emitted_payload(framework_agreement: training_period.framework_agreement)["school_urn"]).to eq(successor_gias_school.urn.to_s)
         end
       end
 
