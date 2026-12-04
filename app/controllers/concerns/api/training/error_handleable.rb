@@ -4,6 +4,7 @@ module API::Training::ErrorHandleable
   included do
     rescue_from API::Training::DateFilterable::InvalidUpdatedSinceError, with: :bad_request_response
     rescue_from API::Training::CohortNotFoundError, with: :not_found_response
+    rescue_from API::Training::TeacherNotFoundError, with: :not_found_response
     rescue_from Pagy::VariableError, with: :bad_request_response
   end
 

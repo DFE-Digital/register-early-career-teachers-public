@@ -65,6 +65,18 @@ namespace :api do
               resources :mentorships, only: :index
             end
           end
+
+          resources :ects, only: [], param: :teacher_identifier do
+            scope module: :ects do
+              resources :mentorships, only: :index
+            end
+          end
+
+          resources :mentors, only: [], param: :teacher_identifier do
+            scope module: :mentors do
+              resources :mentorships, only: :index
+            end
+          end
         end
       end
 
