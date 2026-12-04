@@ -1,6 +1,4 @@
 describe Statements::Destroy do
-  include ActiveJob::TestHelper
-
   subject { described_class.new(author:, statement:) }
 
   let(:user) { FactoryBot.create(:user, name: "Christopher Biggins", email: "christopher.biggins@education.gov.uk") }

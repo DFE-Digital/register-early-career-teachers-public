@@ -1,6 +1,4 @@
 RSpec.describe SchoolPartnerships::CreateFromPrevious do
-  include ActiveJob::TestHelper
-
   subject(:service) { described_class.new }
 
   let(:user)             { FactoryBot.create(:user, :admin) }

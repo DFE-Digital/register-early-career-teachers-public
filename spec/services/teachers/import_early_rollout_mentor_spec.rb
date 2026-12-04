@@ -1,6 +1,4 @@
 RSpec.describe Teachers::ImportEarlyRolloutMentor do
-  include ActiveJob::TestHelper
-
   subject(:service) { described_class.new(trn:) }
 
   let(:trn) { "1234567" }

@@ -6,8 +6,6 @@ RSpec.describe "Process bulk claims" do
   let(:file_name) { "valid_complete_claim.csv" }
   let(:file_path) { Rails.root.join("spec/fixtures/#{file_name}").to_s }
 
-  include ActiveJob::TestHelper
-
   before do
     sign_in_as_appropriate_body_user(appropriate_body: appropriate_body_period)
     page.goto(new_ab_batch_claim_path)

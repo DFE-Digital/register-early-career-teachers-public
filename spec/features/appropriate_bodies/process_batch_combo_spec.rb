@@ -1,6 +1,4 @@
 RSpec.describe "Process batch events" do
-  include ActiveJob::TestHelper
-
   include_context "test TRS API returns a teacher with specific induction status", "InProgress"
 
   let(:appropriate_body_period) do

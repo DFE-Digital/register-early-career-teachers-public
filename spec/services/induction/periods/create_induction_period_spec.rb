@@ -1,6 +1,4 @@
 describe Induction::Periods::CreateInductionPeriod do
-  include ActiveJob::TestHelper
-
   subject { described_class.new(author:, teacher:, params:) }
 
   let(:teacher) { FactoryBot.create(:teacher) }

@@ -1,6 +1,4 @@
 RSpec.describe AppropriateBodies::ProcessBatch::RecordPassJob, type: :job do
-  include ActiveJob::TestHelper
-
   subject(:perform_record_pass_job) do
     described_class.perform_now(pending_induction_submission.id, author_email, author_name)
   end

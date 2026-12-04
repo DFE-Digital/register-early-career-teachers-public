@@ -1,6 +1,4 @@
 describe Induction::Periods::DeleteInductionPeriod do
-  include ActiveJob::TestHelper
-
   subject(:service) do
     described_class.new(author:, induction_period:, note:, zendesk_ticket_id:)
   end

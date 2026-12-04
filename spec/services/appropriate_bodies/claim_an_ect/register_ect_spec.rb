@@ -1,5 +1,4 @@
 RSpec.describe AppropriateBodies::ClaimAnECT::RegisterECT do
-  include ActiveJob::TestHelper
   subject { described_class.new(appropriate_body_period:, pending_induction_submission:, author:) }
 
   include_context "test TRS API returns a teacher"
