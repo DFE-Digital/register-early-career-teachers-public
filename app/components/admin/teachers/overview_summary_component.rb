@@ -55,7 +55,7 @@ module Admin
       def trn_value
         return teacher.trn if trn_tag_text.nil?
 
-        safe_join([teacher.trn, govuk_tag(text: trn_tag_text, colour: "grey", classes: "govuk-!-margin-left-1")], " ")
+        safe_join([teacher.trn, govuk_tag(text: trn_tag_text, colour: "grey")], helpers.en_space)
       end
 
       def trn_tag_text
