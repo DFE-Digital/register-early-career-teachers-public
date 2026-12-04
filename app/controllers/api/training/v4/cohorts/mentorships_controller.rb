@@ -11,11 +11,11 @@ module API
           self.accept_legacy_lead_provider_api_tokens = true
 
           def index
-            json = paginate(mentorship_events).map do |event|
-              event.metadata.fetch("payload").merge("updated_at" => event.happened_at.utc.rfc3339)
+            mentorships = paginate(mentorship_events).map do |event|
+              event.payload_as(Event::Payloads::Mentorship)
             end
 
-            render json:
+            render json: API::Training::V4::MentorshipSerializer.render(mentorships)
           end
 
         private

@@ -1,20 +1,19 @@
 RSpec.describe API::Training::V4::MentorshipSerializer do
-  subject(:serialized_mentorship) { JSON.parse(described_class.render(mentorship, view:)) }
+  subject(:serialized_mentorship) { JSON.parse(described_class.render(mentorship)) }
 
-  let(:view) { :default }
-  let(:event) { FactoryBot.create(:event, mentorship_period:, happened_at: 1.day.ago) }
-  let(:mentorship_period) { FactoryBot.create(:mentorship_period, mentee:, mentor:) }
-  let(:teacher) { FactoryBot.create(:teacher, :with_corrected_name) }
-  let(:mentee) { FactoryBot.create(:ect_at_school_period) }
-  let(:mentor) { FactoryBot.create(:mentor_at_school_period, school: mentee.school, started_on: mentee.started_on, teacher:) }
-  let(:mentorship) { mentorship_period }
+  let(:event) { FactoryBot.build(:event, metadata: { payload: Event::Payloads::Mentorship.from(mentorship_period).as_payload }, happened_at: 1.day.ago) }
+  let(:mentorship_period) { FactoryBot.build(:mentorship_period, mentee:, mentor:) }
+  let(:teacher) { FactoryBot.build(:teacher, :with_corrected_name) }
+  let(:mentee) { FactoryBot.build(:ect_at_school_period) }
+  let(:mentor) { FactoryBot.build(:mentor_at_school_period, school: mentee.school, started_on: mentee.started_on, teacher:) }
+  let(:mentorship) { event.payload_as(Event::Payloads::Mentorship) }
 
   it "serializes the mentorship" do
     expect(serialized_mentorship).to eq(
-      "id" => mentorship.api_id,
+      "id" => mentorship_period.api_id,
       "started_on" => mentorship.started_on.iso8601,
       "finished_on" => mentorship.finished_on.iso8601,
-      "updated_at" => mentorship.updated_at.utc.rfc3339,
+      "updated_at" => event.happened_at.utc.rfc3339,
       "school_urn" => mentee.school.urn.to_s,
       "mentor_trn" => mentor.teacher.trn,
       "mentee_trn" => mentee.teacher.trn,
@@ -23,20 +22,5 @@ RSpec.describe API::Training::V4::MentorshipSerializer do
       "mentor_email" => mentor.email,
       "mentor_full_name" => mentor.teacher.full_name
     )
-  end
-
-  context "when serializing a reaction" do
-    let(:mentorship) { mentorship_period }
-    let(:view) { :reaction }
-
-    it "serializes the mentorship without an updated_at timestamp" do
-      expect(serialized_mentorship).not_to have_key("updated_at")
-    end
-  end
-
-  describe ".dependencies" do
-    subject { described_class.dependencies }
-
-    it { is_expected.to eq([{ mentee: %i[teacher school], mentor: :teacher }]) }
   end
 end

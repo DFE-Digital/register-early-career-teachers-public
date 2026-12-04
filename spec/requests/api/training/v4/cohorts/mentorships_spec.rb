@@ -8,7 +8,7 @@ RSpec.describe "GET /api/training/v4/cohorts/:year/mentorships", type: :request 
 
   def create_mentorship_event(mentorship_period, type: :created, framework_agreement: self.framework_agreement, happened_at: timestamp)
     metadata = {}
-    metadata[:payload] = API::Training::V4::MentorshipSerializer.render_as_hash(mentorship_period, view: :reaction).as_json unless type == :deleted
+    metadata[:payload] = Event::Payloads::Mentorship.from(mentorship_period).as_payload unless type == :deleted
 
     FactoryBot.create(:event, mentorship_period:, framework_agreement:, happened_at:,
                               lead_provider: framework_agreement.lead_provider,

@@ -177,6 +177,8 @@ class Event < ApplicationRecord
   scope :with_event_type, ->(type) { where(event_type: type) }
   scope :event_type_starts_with, ->(prefix) { where(arel_table[:event_type].matches("#{prefix}%")) }
 
+  def payload_as(payload_class) = payload_class.new(self)
+
 private
 
   def check_author_present
