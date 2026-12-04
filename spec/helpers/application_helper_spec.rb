@@ -343,4 +343,11 @@ RSpec.describe ApplicationHelper, type: :helper do
       end
     end
   end
+
+  describe "#en_space" do
+    subject { en_space }
+
+    it { is_expected.to eq("&ensp;") }
+    it { is_expected.to be_html_safe }
+  end
 end
