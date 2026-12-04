@@ -41,3 +41,6 @@ end
 
 # Refresh all metadata
 Metadata::Manager.refresh_all_metadata!(async: false, track_changes: false)
+
+# Emit mentorship API reaction events
+API::MentorshipsReactor.emit_missing_mentorship_reaction_events!(MentorshipPeriod.all)

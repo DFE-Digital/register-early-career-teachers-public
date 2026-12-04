@@ -29,95 +29,137 @@ describe MentorshipPeriod do
     end
   end
 
-  describe "lead providers" do
+  describe "framework agreements" do
     let(:school) { FactoryBot.create(:school) }
     let(:ect_at_school_period) { FactoryBot.create(:ect_at_school_period, school:, started_on: 2.years.ago.to_date, finished_on: nil) }
     let(:mentor_at_school_period) { FactoryBot.create(:mentor_at_school_period, school:, started_on: 2.years.ago.to_date, finished_on: nil) }
     let(:mentorship_period) { FactoryBot.create(:mentorship_period, mentee: ect_at_school_period, mentor: mentor_at_school_period, started_on: 1.year.ago.to_date, finished_on: nil) }
     let(:ambition_institute) { FactoryBot.create(:lead_provider, name: "Ambition Institute") }
     let(:teach_first) { FactoryBot.create(:lead_provider, name: "Teach First") }
+    let(:ambition_institute_school_partnership) { FactoryBot.create(:school_partnership, :for_year, lead_provider: ambition_institute, school:) }
 
     before do
       FactoryBot.create(:training_period, ect_at_school_period:, school_partnership: FactoryBot.create(:school_partnership, :for_year, lead_provider: teach_first, school:), started_on: 2.years.ago.to_date, finished_on: 1.year.ago.to_date)
-      FactoryBot.create(:training_period, ect_at_school_period:, school_partnership: FactoryBot.create(:school_partnership, :for_year, lead_provider: ambition_institute, school:), started_on: 1.year.ago.to_date.tomorrow, finished_on: nil)
+      FactoryBot.create(:training_period, ect_at_school_period:, school_partnership: ambition_institute_school_partnership, started_on: 1.year.ago.to_date.tomorrow, finished_on: nil)
     end
 
-    describe "#involved_lead_providers" do
-      it "returns the lead providers training the ECT since the mentorship started" do
-        expect(mentorship_period.involved_lead_providers).to contain_exactly(ambition_institute)
+    describe ".involved_framework_agreement_ids" do
+      it "returns the involved framework agreements for each mentorship period in the relation" do
+        untrained_mentorship_period = FactoryBot.create(:mentorship_period)
+        outside_ect_at_school_period = FactoryBot.create(:ect_at_school_period, school:, started_on: 2.years.ago.to_date, finished_on: nil)
+        FactoryBot.create(:mentorship_period, mentee: outside_ect_at_school_period, mentor: mentor_at_school_period, started_on: 1.year.ago.to_date, finished_on: nil)
+        FactoryBot.create(:training_period, ect_at_school_period: outside_ect_at_school_period, school_partnership: FactoryBot.create(:school_partnership, :for_year, lead_provider: teach_first, school:), started_on: 1.year.ago.to_date, finished_on: nil)
+
+        expect(MentorshipPeriod.where(id: [mentorship_period.id, untrained_mentorship_period.id]).involved_framework_agreement_ids).to eq(
+          mentorship_period.id => [ambition_institute_school_partnership.framework_agreement.id]
+        )
+      end
+
+      it "returns each qualifying agreement once across a provider's training periods and contract periods" do
+        ect_at_school_period.training_periods.unfinished.sole.update!(started_on: Date.current)
+        older_partnership = FactoryBot.create(:school_partnership, :for_year, lead_provider: ambition_institute, school:, year: 2025)
+        FactoryBot.create(:training_period, ect_at_school_period:, school_partnership: older_partnership,
+                                            started_on: mentorship_period.started_on.tomorrow, finished_on: 1.month.ago.to_date)
+        FactoryBot.create(:training_period, ect_at_school_period:, school_partnership: older_partnership,
+                                            started_on: 1.month.ago.to_date.tomorrow, finished_on: Date.yesterday)
+
+        expect(MentorshipPeriod.where(id: mentorship_period.id).involved_framework_agreement_ids.fetch(mentorship_period.id)).to contain_exactly(
+          ambition_institute_school_partnership.framework_agreement.id,
+          older_partnership.framework_agreement.id
+        )
       end
 
       it "leaves out lead providers training the ECT in a contract period that is not open" do
         ContractPeriod.find_by!(year: 2024).update!(enabled: false)
 
-        expect(mentorship_period.involved_lead_providers).to be_empty
+        expect(MentorshipPeriod.where(id: mentorship_period.id).involved_framework_agreement_ids).to be_empty
       end
     end
+  end
 
-    describe "#lead_providers_no_longer_involved" do
-      it "returns lead providers with API events for the mentorship that are no longer involved and have not been told" do
-        best_practice_network = FactoryBot.create(:lead_provider, name: "Best Practice Network")
-        FactoryBot.create(:event, author_type: "system", event_type: :api_mentorship_created, mentorship_period:, lead_provider: teach_first)
-        FactoryBot.create(:event, author_type: "system", event_type: :api_mentorship_created, mentorship_period:, lead_provider: ambition_institute)
-        FactoryBot.create(:event, author_type: "system", event_type: :api_mentorship_created, mentorship_period:, lead_provider: best_practice_network)
-        FactoryBot.create(:event, author_type: "system", event_type: :api_mentorship_deleted, mentorship_period:, lead_provider: best_practice_network)
+  describe ".latest_api_reaction_events" do
+    let(:mentorship_period) { FactoryBot.create(:mentorship_period) }
+    let(:other_mentorship_period) { FactoryBot.create(:mentorship_period) }
+    let(:ambition_institute) { FactoryBot.create(:lead_provider, name: "Ambition Institute") }
+    let(:teach_first) { FactoryBot.create(:lead_provider, name: "Teach First") }
+    let(:ambition_institute_framework_agreement) { FactoryBot.create(:framework_agreement, lead_provider: ambition_institute) }
+    let(:other_ambition_institute_framework_agreement) { FactoryBot.create(:framework_agreement, :for_year, lead_provider: ambition_institute, year: ambition_institute_framework_agreement.contract_period_year + 1) }
+    let(:teach_first_framework_agreement) { FactoryBot.create(:framework_agreement, lead_provider: teach_first) }
 
-        expect(mentorship_period.lead_providers_no_longer_involved).to contain_exactly(teach_first)
-      end
+    it "returns each framework agreement's latest API event for each mentorship period in the relation" do
+      # Different mentorship period.
+      FactoryBot.create(:event, author_type: "system", event_type: :api_mentorship_created, mentorship_period: FactoryBot.create(:mentorship_period), lead_provider: teach_first, framework_agreement: teach_first_framework_agreement)
+      # Older ambition institute event.
+      FactoryBot.create(:event, author_type: "system", event_type: :api_mentorship_created, mentorship_period:, lead_provider: ambition_institute, framework_agreement: ambition_institute_framework_agreement)
+
+      ambition_institute_latest = FactoryBot.create(:event, author_type: "system", event_type: :api_mentorship_updated, mentorship_period:, lead_provider: ambition_institute, framework_agreement: ambition_institute_framework_agreement)
+      other_agreement_latest = FactoryBot.create(:event, author_type: "system", event_type: :api_mentorship_deleted, mentorship_period:, lead_provider: ambition_institute, framework_agreement: other_ambition_institute_framework_agreement)
+      teach_first_latest = FactoryBot.create(:event, author_type: "system", event_type: :api_mentorship_deleted, mentorship_period:, lead_provider: teach_first, framework_agreement: teach_first_framework_agreement)
+
+      other_latest = FactoryBot.create(:event, author_type: "system", event_type: :api_mentorship_created, mentorship_period: other_mentorship_period, lead_provider: ambition_institute, framework_agreement: ambition_institute_framework_agreement)
+
+      expect(MentorshipPeriod.where(id: [mentorship_period.id, other_mentorship_period.id]).latest_api_reaction_events).to eq(
+        mentorship_period.id => {
+          ambition_institute_framework_agreement.id => ambition_institute_latest,
+          other_ambition_institute_framework_agreement.id => other_agreement_latest,
+          teach_first_framework_agreement.id => teach_first_latest
+        },
+        other_mentorship_period.id => { ambition_institute_framework_agreement.id => other_latest }
+      )
     end
   end
 
   describe "#latest_emitted_payload" do
     let(:mentorship_period) { FactoryBot.create(:mentorship_period) }
-    let(:ambition_institute) { FactoryBot.create(:lead_provider, name: "Ambition Institute") }
-    let(:teach_first) { FactoryBot.create(:lead_provider, name: "Teach First") }
+    let(:framework_agreement) { FactoryBot.create(:framework_agreement) }
+    let(:other_framework_agreement) { FactoryBot.create(:framework_agreement, :for_year, lead_provider: framework_agreement.lead_provider, year: framework_agreement.contract_period_year + 1) }
 
     before do
-      FactoryBot.create(:event, author_type: "system", event_type: :api_mentorship_created, mentorship_period:, lead_provider: ambition_institute, metadata: { payload: { "mentor_email" => "first@example.com" } })
-      FactoryBot.create(:event, author_type: "system", event_type: :api_mentorship_updated, mentorship_period:, lead_provider: ambition_institute, metadata: { payload: { "mentor_email" => "second@example.com" } })
-      FactoryBot.create(:event, author_type: "system", event_type: :api_mentorship_updated, mentorship_period:, lead_provider: teach_first, metadata: { payload: { "mentor_email" => "other@example.com" } })
+      FactoryBot.create(:event, author_type: "system", event_type: :api_mentorship_created, mentorship_period:, framework_agreement:, metadata: { payload: { "mentor_email" => "first@example.com" } })
+      FactoryBot.create(:event, author_type: "system", event_type: :api_mentorship_updated, mentorship_period:, framework_agreement:, metadata: { payload: { "mentor_email" => "second@example.com" } })
+      FactoryBot.create(:event, author_type: "system", event_type: :api_mentorship_updated, mentorship_period:, framework_agreement: other_framework_agreement, metadata: { payload: { "mentor_email" => "other@example.com" } })
     end
 
-    it "returns the payload on the lead provider's latest API event" do
-      expect(mentorship_period.latest_emitted_payload(lead_provider: ambition_institute)).to eq("mentor_email" => "second@example.com")
-      expect(mentorship_period.latest_emitted_payload(lead_provider: FactoryBot.create(:lead_provider))).to be_nil
+    it "returns the payload on the framework agreement's latest API event" do
+      expect(mentorship_period.latest_emitted_payload(framework_agreement:)).to eq("mentor_email" => "second@example.com")
+      expect(mentorship_period.latest_emitted_payload(framework_agreement: FactoryBot.create(:framework_agreement))).to be_nil
     end
 
     it "returns nothing once the latest API event is a deletion" do
-      FactoryBot.create(:event, author_type: "system", event_type: :api_mentorship_deleted, mentorship_period:, lead_provider: ambition_institute)
+      FactoryBot.create(:event, author_type: "system", event_type: :api_mentorship_deleted, mentorship_period:, framework_agreement:)
 
-      expect(mentorship_period.latest_emitted_payload(lead_provider: ambition_institute)).to be_nil
+      expect(mentorship_period.latest_emitted_payload(framework_agreement:)).to be_nil
     end
   end
 
   describe "#latest_relevant_timestamp" do
     context "with created, updated and deleted API events" do
       let(:mentorship_period) { FactoryBot.create(:mentorship_period) }
-      let(:ambition_institute) { FactoryBot.create(:lead_provider, name: "Ambition Institute") }
-      let(:teach_first) { FactoryBot.create(:lead_provider, name: "Teach First") }
-      let!(:updated) { FactoryBot.create(:event, author_type: "system", event_type: :api_mentorship_updated, mentorship_period:, lead_provider: ambition_institute, happened_at: 2.days.ago) }
+      let(:framework_agreement) { FactoryBot.create(:framework_agreement) }
+      let(:other_framework_agreement) { FactoryBot.create(:framework_agreement, :for_year, lead_provider: framework_agreement.lead_provider, year: framework_agreement.contract_period_year + 1) }
+      let!(:updated) { FactoryBot.create(:event, author_type: "system", event_type: :api_mentorship_updated, mentorship_period:, framework_agreement:, happened_at: 2.days.ago) }
 
       before do
-        FactoryBot.create(:event, author_type: "system", event_type: :api_mentorship_created, mentorship_period:, lead_provider: ambition_institute, happened_at: 3.days.ago)
-        FactoryBot.create(:event, author_type: "system", event_type: :api_mentorship_deleted, mentorship_period:, lead_provider: ambition_institute, happened_at: 1.day.ago)
-        FactoryBot.create(:event, author_type: "system", event_type: :api_mentorship_updated, mentorship_period:, lead_provider: teach_first, happened_at: 1.hour.ago)
+        FactoryBot.create(:event, author_type: "system", event_type: :api_mentorship_created, mentorship_period:, framework_agreement:, happened_at: 3.days.ago)
+        FactoryBot.create(:event, author_type: "system", event_type: :api_mentorship_deleted, mentorship_period:, framework_agreement:, happened_at: 1.day.ago)
+        FactoryBot.create(:event, author_type: "system", event_type: :api_mentorship_updated, mentorship_period:, framework_agreement: other_framework_agreement, happened_at: 1.hour.ago)
       end
 
-      it "returns when the lead provider's view of the mentorship last changed" do
-        expect(mentorship_period.latest_relevant_timestamp(lead_provider: ambition_institute)).to eq(updated.happened_at)
-        expect(mentorship_period.latest_relevant_timestamp(lead_provider: FactoryBot.create(:lead_provider))).to be_nil
+      it "returns when the framework agreement's view of the mentorship last changed" do
+        expect(mentorship_period.latest_relevant_timestamp(framework_agreement:)).to eq(updated.happened_at)
+        expect(mentorship_period.latest_relevant_timestamp(framework_agreement: FactoryBot.create(:framework_agreement))).to be_nil
       end
     end
 
     context "when another mentorship has a later API event" do
-      let(:lead_provider) { FactoryBot.create(:lead_provider, name: "Ambition Institute") }
+      let(:framework_agreement) { FactoryBot.create(:framework_agreement) }
       let(:mentorship_period) { FactoryBot.create(:mentorship_period) }
-      let!(:updated) { FactoryBot.create(:event, author_type: "system", event_type: :api_mentorship_updated, mentorship_period:, lead_provider:, happened_at: 1.day.ago) }
+      let!(:updated) { FactoryBot.create(:event, author_type: "system", event_type: :api_mentorship_updated, mentorship_period:, framework_agreement:, happened_at: 1.day.ago) }
 
-      before { FactoryBot.create(:event, author_type: "system", event_type: :api_mentorship_updated, lead_provider:, happened_at: 1.hour.ago) }
+      before { FactoryBot.create(:event, author_type: "system", event_type: :api_mentorship_updated, framework_agreement:, happened_at: 1.hour.ago) }
 
-      it "returns when the lead provider's view of this mentorship last changed" do
-        expect(mentorship_period.latest_relevant_timestamp(lead_provider:)).to eq(updated.happened_at)
+      it "returns when the framework agreement's view of this mentorship last changed" do
+        expect(mentorship_period.latest_relevant_timestamp(framework_agreement:)).to eq(updated.happened_at)
       end
     end
 
@@ -126,6 +168,7 @@ describe MentorshipPeriod do
       let(:school) { FactoryBot.create(:school) }
       let(:lead_provider) { FactoryBot.create(:lead_provider, name: "Ambition Institute") }
       let(:school_partnership) { FactoryBot.create(:school_partnership, :for_year, lead_provider:, school:) }
+      let(:framework_agreement) { school_partnership.framework_agreement }
       let(:ect_at_school_period) { FactoryBot.create(:ect_at_school_period, school:, started_on: 1.year.ago.to_date, finished_on: nil) }
       let(:mentor_at_school_period) { FactoryBot.create(:mentor_at_school_period, school:, started_on: 1.year.ago.to_date, finished_on: nil) }
       let(:mentee) { ect_at_school_period.teacher }
@@ -165,16 +208,16 @@ describe MentorshipPeriod do
           [:api_mentorship_updated, { lead_provider:, mentorship_period: }]
         )
         expect(mentorship_period.updated_at).to eq(Time.current)
-        expect(mentorship_period.latest_relevant_timestamp(lead_provider:)).to eq(Time.current)
+        expect(mentorship_period.latest_relevant_timestamp(framework_agreement:)).to eq(Time.current)
       end
 
       it "does not move, unlike updated_at, when the lead provider cannot see the change" do
-        timestamp_before = mentorship_period.latest_relevant_timestamp(lead_provider:)
+        timestamp_before = mentorship_period.latest_relevant_timestamp(framework_agreement:)
         travel 1.day
 
         expect { make_change_invisible_to_lead_provider! }.to emit_no_events
         expect(mentorship_period.updated_at).to eq(Time.current)
-        expect(mentorship_period.latest_relevant_timestamp(lead_provider:)).to eq(timestamp_before)
+        expect(mentorship_period.latest_relevant_timestamp(framework_agreement:)).to eq(timestamp_before)
       end
     end
   end

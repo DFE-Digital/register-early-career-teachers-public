@@ -20,7 +20,8 @@ RSpec::Matchers.define :emit_events do |*expected|
       remaining.delete_at(index) if index
     end
     @unexpected = remaining
-    @not_in_reaction_to_block = @emitted.reject { it.metadata["in_reaction_to_event_id"].in?(event_ids_recorded_in_block) }
+    expected_in_reaction_to = event_ids_recorded_in_block.presence || [nil]
+    @not_in_reaction_to_block = @emitted.reject { it.metadata["in_reaction_to_event_id"].in?(expected_in_reaction_to) }
 
     @missing.empty? && @unexpected.empty? && @not_in_reaction_to_block.empty?
   end

@@ -1,7 +1,7 @@
 class MentorshipPeriod < ApplicationRecord
   include Interval
   include DeclarativeUpdates
-  include LeadProviderReactionEventOwner
+  include FrameworkAgreementReactionEventOwner
 
   # Associations
   belongs_to :mentee,
@@ -42,16 +42,17 @@ class MentorshipPeriod < ApplicationRecord
 
   refresh_metadata -> { mentee.teacher }, on_event: %i[create destroy update]
 
-  # Instance methods
-  def involved_lead_providers
-    LeadProvider
-      .joins(:training_periods)
-      .where(training_periods: { ect_at_school_period_id: })
+  def self.involved_framework_agreement_ids
+    joins(mentee: { training_periods: { school_partnership: { lead_provider_delivery_partnership: :framework_agreement } } })
       .where(framework_agreements: { contract_period_year: ContractPeriod.enabled.select(:year) })
-      .where("training_periods.finished_on IS NULL OR training_periods.finished_on > ?", started_on)
+      .where("training_periods.finished_on IS NULL OR training_periods.finished_on > mentorship_periods.started_on")
       .distinct
+      .pluck("mentorship_periods.id", "framework_agreements.id")
+      .group_by(&:first)
+      .transform_values { it.map(&:last) }
   end
 
+  # Instance methods
   def siblings
     return MentorshipPeriod.none unless mentee
 
