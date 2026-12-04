@@ -94,7 +94,7 @@ module Induction
 
     # @param grant_type [Symbol] the OAuth grant type the client is allowed to use
     # @return [Api::Oauth::Client] the consumer's OAuth client
-    def oauth_client(grant_type: :authorization_code, with_authorizations: false)
+    def oauth_client(grant_type: :authorization_code, with_authorizations_for: [])
       print_seed_info("🏢 Seeding induction client '#{@name}'", colour: :yellow)
 
       return @client if @client
@@ -105,7 +105,7 @@ module Induction
         **oauth_client_attributes
       )
 
-      authorize_appropriate_bodies_for(@client) if with_authorizations
+      authorize_appropriate_bodies(@client, with_authorizations_for) unless with_authorizations_for.empty?
 
       @client
     end
@@ -147,7 +147,6 @@ module Induction
 
       client_key = @name.parameterize(separator: "_").to_sym
       credentials = clients[client_key]
-      return { redirect_uris: ["https://example.com/callback"] } if credentials.nil?
       raise ArgumentError, "OAUTH_API_CLIENT_SEED_CREDENTIALS must contain credentials for #{@name}" unless credentials.is_a?(Hash)
 
       missing_attributes = %i[client_id client_secret redirect_uris].select { |key| credentials[key].blank? }
@@ -168,13 +167,13 @@ module Induction
       raise ArgumentError, "OAUTH_API_CLIENT_SEED_CREDENTIALS must contain valid JSON", cause: nil
     end
 
-    def authorize_appropriate_bodies_for(client)
+    def authorize_appropriate_bodies(client, appropriate_body_periods)
       return unless Rails.application.config.enable_dfe_oauth_client
 
       redirect_uri = client.redirect_uris.first
       code_challenge = SecureRandom.base58(32)
 
-      AppropriateBodyPeriod.unfinished.with_display_names.find_each do |appropriate_body_period|
+      appropriate_body_periods.each do |appropriate_body_period|
         token = appropriate_body_period.display_name.parameterize
         token_digest = Digest::SHA256.hexdigest(token)
 
