@@ -19,7 +19,7 @@ module TeacherHelper
 
   # @param teacher [Teacher]
   def teacher_trn(teacher)
-    "TRN: #{teacher.trn}"
+    (teacher.trnless?) ? "TRN: none" : "TRN: #{teacher.trn}"
   end
 
   # @param teacher [Teacher]

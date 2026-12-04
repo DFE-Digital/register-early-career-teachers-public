@@ -296,6 +296,10 @@ _saoirse_ronan = teacher(next_trn, "Saoirse Ronan", :deactivated_in_trs) do
   end
 end
 
+_richard_wilson = teacher(nil, "Richard Wilson", :trnless) do
+  description("TRNless teacher")
+end
+
 # Induction at a legacy appropriate body
 # ----------------------------------------------------------------------------
 # An induction period may sit at any body type, not only at a hub. These three teachers

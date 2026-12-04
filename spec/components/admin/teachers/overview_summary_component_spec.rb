@@ -41,6 +41,14 @@ RSpec.describe Admin::Teachers::OverviewSummaryComponent, type: :component do
   end
 
   describe "the TRN row" do
+    context "when the teacher is TRNless" do
+      let(:teacher) { FactoryBot.create(:teacher, :trnless) }
+
+      it "shows the text 'None' next to the TRN" do
+        expect(rendered).to have_text("None")
+      end
+    end
+
     context "when the teacher's TRN is active in TRS" do
       let(:teacher) { FactoryBot.create(:teacher, :found_in_trs) }
 

@@ -29,7 +29,7 @@ module TeacherHistories
         trn = teacher.trn
         full_name = Teachers::Name.new(teacher).full_name
 
-        print_seed_info("🧑‍🏫 #{full_name} - #{trn}", indent: 2)
+        print_seed_info(%(🧑‍🏫 #{full_name} - #{trn || 'no TRN'}), indent: 2)
       else
         print_seed_info("Could not create teacher #{name}", error: true, indent: indent(2))
         print_seed_info("Error messages: #{teacher.errors.messages}", error: true, indent: indent(2))
