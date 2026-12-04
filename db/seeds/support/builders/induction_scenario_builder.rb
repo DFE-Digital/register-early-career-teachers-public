@@ -94,8 +94,8 @@ module Induction
 
     # @param grant_type [Symbol] the OAuth grant type the client is allowed to use
     # @return [Api::Oauth::Client] the consumer's OAuth client
-    def oauth_client(grant_type: :authorization_code)
-      print_seed_info("Seeding induction client '#{@name}'", colour: :green)
+    def oauth_client(grant_type: :authorization_code, with_authorizations_for: [])
+      print_seed_info("🏢 Seeding induction client '#{@name}'", colour: :yellow)
 
       return @client if @client
 
@@ -104,6 +104,10 @@ module Induction
         grant_types: [grant_type],
         **oauth_client_attributes
       )
+
+      authorize_appropriate_bodies(@client, with_authorizations_for) unless with_authorizations_for.empty?
+
+      @client
     end
 
     # @param count [Integer] how many instances of each scenario to seed (defaults to INDUCTION_SCENARIO_SEED_COUNT, or 1)
@@ -161,6 +165,27 @@ module Induction
     rescue JSON::ParserError
       # Re-raise to avoid JSON parser errors exposing the raw credentials.
       raise ArgumentError, "OAUTH_API_CLIENT_SEED_CREDENTIALS must contain valid JSON", cause: nil
+    end
+
+    def authorize_appropriate_bodies(client, appropriate_body_periods)
+      return unless Rails.application.config.enable_dfe_oauth_client
+
+      redirect_uri = client.redirect_uris.first
+      code_challenge = SecureRandom.base58(32)
+
+      appropriate_body_periods.each do |appropriate_body_period|
+        token = appropriate_body_period.display_name.parameterize
+        token_digest = Digest::SHA256.hexdigest(token)
+
+        client.authorizations.create!(appropriate_body_period:,
+                                      redirect_uri:,
+                                      code_challenge_method: "S256",
+                                      code_challenge:,
+                                      token_digest:,
+                                      token_expires_at: 1.year.from_now)
+
+        print_seed_info("🎟️ Seeding authorization for '#{Colourize.text(appropriate_body_period.display_name, :green)}'", indent: 2)
+      end
     end
   end
 

@@ -116,6 +116,64 @@ describe Induction::ScenarioBuilder do
       }.to raise_error(ActiveRecord::RecordInvalid, "Validation failed: Grant types is not included in the list")
     end
 
+    context "when with_authorizations_for is not empty" do
+      let!(:appropriate_bodies) { FactoryBot.create_list(:appropriate_body_period, 2) }
+      let!(:other_appropriate_body) { FactoryBot.create(:appropriate_body_period) }
+
+      it "does not add authorizations" do
+        # needs local var for DSL closure
+        abs = appropriate_bodies
+
+        expect {
+          builder.client("DfE", trn_prefix: "99") do
+            oauth_client(with_authorizations_for: abs)
+          end
+        }.not_to change(API::OAuth::Authorization, :count)
+      end
+
+      context "when ENABLE_DFE_OAUTH_CLIENT is true", with_feature_flags: { enable_dfe_oauth_client: true } do
+        it "creates authorizations for specified appropriate bodies" do
+          # needs local var for DSL closure
+          abs = appropriate_bodies
+
+          expect {
+            builder.client("DfE", trn_prefix: "99") do
+              oauth_client(with_authorizations_for: abs)
+            end
+          }.to change(API::OAuth::Authorization, :count).by(2)
+
+          appropriate_bodies.each do |appropriate_body|
+            expect(API::OAuth::Authorization.with_token(appropriate_body.display_name.parameterize).count).to eq 1
+          end
+
+          expect(API::OAuth::Authorization.with_token(other_appropriate_body.display_name.parameterize)).to be_empty
+        end
+      end
+    end
+
+    context "when with_authorizations_for is empty" do
+      let!(:appropriate_bodies) { FactoryBot.create_list(:appropriate_body_period, 2) }
+      let!(:other_appropriate_body) { FactoryBot.create(:appropriate_body_period) }
+
+      it "does not add authorizations" do
+        expect {
+          builder.client("DfE", trn_prefix: "99") do
+            oauth_client
+          end
+        }.not_to change(API::OAuth::Authorization, :count)
+      end
+
+      context "when ENABLE_DFE_OAUTH_CLIENT is true", with_feature_flags: { enable_dfe_oauth_client: true } do
+        it "does not add authorizations" do
+          expect {
+            builder.client("DfE", trn_prefix: "99") do
+              oauth_client
+            end
+          }.not_to change(API::OAuth::Authorization, :count)
+        end
+      end
+    end
+
     it "collects multiple OAuth clients" do
       builder.client("ECT Manager", trn_prefix: "90") { oauth_client }
       builder.client("Mosaic", trn_prefix: "91") { oauth_client }

@@ -81,6 +81,7 @@ Rails.application.configure do
   config.dfe_sign_in_enabled = true
   config.enable_test_guidance = false
   config.active_job.queue_adapter = :test
+  config.enable_dfe_oauth_client = false
 
   # Reduce logging in tests to speed them up!
   unless ActiveModel::Type::Boolean.new.cast(ENV.fetch("ENABLE_TEST_LOGGING", false))

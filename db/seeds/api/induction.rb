@@ -19,6 +19,13 @@ umber_teaching_school_hub = AppropriateBodyPeriod.with_display_name("Umber Teach
 # 31 Aug 2011 -> now
 istip = AppropriateBodyPeriod.with_display_name("Independent Schools Teacher Induction Panel (ISTIP)").first!
 
+appropriate_bodies = [
+  south_yorkshire_studio_hub,
+  golden_leaf_teaching_school_hub,
+  umber_teaching_school_hub,
+  istip
+]
+
 # Each scenario needs a trs_responds_with if seeded into an environment with ENABLE_FAKE_TRS_API: false
 # so that we can determine that we should use the TRS::FakeAPIClient for these TRNs
 Induction::ScenarioBuilder.define do
@@ -208,5 +215,12 @@ Induction::ScenarioBuilder.define do
   client "Mosaic", trn_prefix: "91" do
     oauth_client
     seed_all
+  end
+
+  if Rails.application.config.enable_dfe_oauth_client
+    client "DfE", trn_prefix: "99" do
+      oauth_client with_authorizations_for: appropriate_bodies
+      seed_all
+    end
   end
 end
