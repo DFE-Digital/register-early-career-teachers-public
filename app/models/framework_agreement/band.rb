@@ -1,6 +1,9 @@
 class FrameworkAgreement::Band < ApplicationRecord
   attr_readonly :allocation_order
 
+  # band term form params
+  attr_accessor :fee_per_declaration, :output_fee_percentage
+
   # Associations
   belongs_to :framework_agreement
 

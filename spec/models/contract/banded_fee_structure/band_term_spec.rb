@@ -6,7 +6,7 @@ RSpec.describe Contract::BandedFeeStructure::BandTerm, type: :model do
 
   describe "validations" do
     it { is_expected.to validate_presence_of(:fee_per_declaration).with_message("Fee per declaration is required") }
-    it { is_expected.to validate_numericality_of(:fee_per_declaration).is_greater_than(0).with_message("Fee per declaration must be a number greater than zero") }
+    it { is_expected.to validate_numericality_of(:fee_per_declaration).is_greater_than(0).allow_blank.with_message("Fee per declaration must be a number greater than zero") }
 
     describe "output_fee_percentage" do
       subject(:band_term) { FactoryBot.build_stubbed(:contract_banded_fee_structure_band_term) }
