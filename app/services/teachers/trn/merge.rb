@@ -10,7 +10,9 @@ module Teachers
       def merge!
         return unless eligibility.can_be_merged?
 
-        teacher_started_induction_on = teacher.induction_periods.minimum(:started_on)
+        teacher_started_induction_on = teacher.first_induction_period&.started_on
+        teacher_completed_induction_on = teacher.last_induction_period&.finished_on
+        outcome = teacher.last_induction_period&.outcome
 
         ActiveRecord::Base.transaction do
           move_school_periods
@@ -19,6 +21,8 @@ module Teachers
           move_teacher_id_changes
           move_data
           move_mentor_ineligibility_data
+          destroy_unstarted_ect_periods_if_induction_complete!
+          finish_ongoing_ect_periods_if_induction_complete!
           record_teacher_id_change
           refresh_metadata
           record_merge_event
@@ -27,7 +31,9 @@ module Teachers
 
         TRSSyncJob.perform_later(
           teacher: destination,
-          teacher_started_induction_on:
+          teacher_started_induction_on:,
+          teacher_completed_induction_on:,
+          outcome:
         )
       end
 
@@ -127,6 +133,37 @@ module Teachers
           api_from_teacher_id: teacher.api_id,
           api_to_teacher_id: destination.api_id
         )
+      end
+
+      def finish_ongoing_ect_periods_if_induction_complete!
+        return unless destination_induction_complete?
+
+        destination.ect_at_school_periods.reload.unfinished.each do |ect_at_school_period|
+          ::ECTAtSchoolPeriods::Finish.new(
+            ect_at_school_period:,
+            finished_on: Time.zone.today,
+            record_event: false,
+            author:
+          ).finish!
+        end
+      end
+
+      def destroy_unstarted_ect_periods_if_induction_complete!
+        return unless destination_induction_complete?
+
+        destination.ect_at_school_periods.reload.started_after(Date.current).each do |ect_at_school_period|
+          ::ECTAtSchoolPeriods::Destroy.call(
+            ect_at_school_period:,
+            actioned_at: Date.current,
+            author:
+          )
+        end
+      end
+
+      def destination_induction_complete?
+        @destination_induction_complete ||=
+          destination.reload.induction_periods.exists? &&
+          !destination.reload.induction_periods.unfinished.exists?
       end
 
       # The declarative refresh hook only re-points the destination's metadata on
