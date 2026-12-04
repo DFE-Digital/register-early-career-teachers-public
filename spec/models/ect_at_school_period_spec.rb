@@ -505,46 +505,65 @@ describe ECTAtSchoolPeriod do
       end
     end
 
-    context "when updating the school reported appropriate body" do
+    context "when updating the school-reported appropriate body" do
       let(:national_body_period) { FactoryBot.create(:appropriate_body_period, :national) }
 
-      it "rejects a body changed to national for a state-funded school period ending today" do
-        ect_at_school_period = FactoryBot.create(:ect_at_school_period, :state_funded_school, :unfinished,
-                                                 finished_on: Date.current)
-        appropriate_body_period = FactoryBot.create(:appropriate_body_period, :teaching_school_hub)
-        appropriate_body_period.update!(body_type: :national,
-                                        national_body: FactoryBot.create(:national_body),
-                                        teaching_school_hub: nil,
-                                        provisioning_school: nil)
+      context "when the school is state-funded" do
+        let(:body_type_error) { "Must be teaching school hub" }
 
-        expect { ect_at_school_period.update!(school_reported_appropriate_body_id: appropriate_body_period.id) }
-          .to raise_error(ActiveRecord::RecordInvalid, /Must be teaching school hub/)
+        context "when the period ends today" do
+          let!(:ect_at_school_period) do
+            FactoryBot.create(:ect_at_school_period, :state_funded_school, :unfinished, finished_on: Date.current)
+          end
+          let(:teaching_school_hub_period) { FactoryBot.create(:appropriate_body_period, :teaching_school_hub) }
+
+          it "rejects assigning a teaching school hub that has changed to national" do
+            teaching_school_hub_period.update!(
+              body_type: :national,
+              national_body: FactoryBot.create(:national_body),
+              teaching_school_hub: nil,
+              provisioning_school: nil
+            )
+
+            ect_at_school_period.assign_attributes(school_reported_appropriate_body_id: teaching_school_hub_period.id)
+
+            expect(ect_at_school_period).to have_error(:school_reported_appropriate_body_id, body_type_error)
+          end
+        end
+
+        context "when the period starts in the future" do
+          subject(:ect_at_school_period) do
+            FactoryBot.create(:ect_at_school_period, :state_funded_school, :not_started_yet, finished_on: 1.month.from_now.to_date)
+          end
+
+          before { ect_at_school_period.assign_attributes(school_reported_appropriate_body: national_body_period) }
+
+          it { is_expected.to have_error(:school_reported_appropriate_body_id, body_type_error) }
+        end
+
+        context "when the period has ended" do
+          let(:ect_at_school_period) { FactoryBot.create(:ect_at_school_period, :state_funded_school, :finished) }
+
+          it "allows changing the reported body to national" do
+            expect(ect_at_school_period.update(school_reported_appropriate_body: national_body_period)).to be(true)
+          end
+        end
+
+        context "when the period already records a national body" do
+          let(:ect_at_school_period) { FactoryBot.create(:ect_at_school_period, :state_funded_school, :unfinished, :national_ab) }
+
+          it "allows an unrelated update" do
+            expect(ect_at_school_period.update(email: "updated@example.com")).to be(true)
+          end
+        end
       end
 
-      it "rejects a national body for a future period at a state-funded school" do
-        ect_at_school_period = FactoryBot.create(:ect_at_school_period, :state_funded_school, :not_started_yet,
-                                                 finished_on: 1.month.from_now.to_date)
+      context "when the school is independent" do
+        let(:ect_at_school_period) { FactoryBot.create(:ect_at_school_period, :independent_school, :unfinished, :teaching_school_hub_ab) }
 
-        expect { ect_at_school_period.update!(school_reported_appropriate_body: national_body_period) }
-          .to raise_error(ActiveRecord::RecordInvalid, /Must be teaching school hub/)
-      end
-
-      it "allows changing the reported body for a period that has ended" do
-        ect_at_school_period = FactoryBot.create(:ect_at_school_period, :state_funded_school, :finished)
-
-        expect(ect_at_school_period.update(school_reported_appropriate_body: national_body_period)).to be(true)
-      end
-
-      it "allows an independent school to change its reported body to a national body" do
-        ect_at_school_period = FactoryBot.create(:ect_at_school_period, :independent_school, :unfinished, :teaching_school_hub_ab)
-
-        expect(ect_at_school_period.update(school_reported_appropriate_body: national_body_period)).to be(true)
-      end
-
-      it "allows an unrelated update when a period already records an incompatible body" do
-        ect_at_school_period = FactoryBot.create(:ect_at_school_period, :state_funded_school, :unfinished, :national_ab)
-
-        expect(ect_at_school_period.update(email: "updated@example.com")).to be(true)
+        it "allows changing the reported body to national" do
+          expect(ect_at_school_period.update(school_reported_appropriate_body: national_body_period)).to be(true)
+        end
       end
     end
 

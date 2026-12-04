@@ -258,47 +258,7 @@ describe AppropriateBodyPeriod do
 
         appropriate_body_period.reload.assign_attributes(national_body_attributes)
 
-        expect(appropriate_body_period).to have_error(:last_chosen_by_schools, "is invalid")
-      end
-
-      it "rejects changing to national when the ECT at school period ends today" do
-        school = FactoryBot.create(:school, :state_funded)
-        FactoryBot.create(:ect_at_school_period, :unfinished,
-                          school:,
-                          school_reported_appropriate_body: appropriate_body_period,
-                          finished_on: Date.current)
-
-        expect { appropriate_body_period.update!(national_body_attributes) }
-          .to raise_error(ActiveRecord::RecordInvalid) do |error|
-            expect(error.record.errors[:body_type])
-              .to contain_exactly("would make the school-reported appropriate body invalid for a current or future ECT at school period")
-          end
-      end
-
-      it "rejects changing to national when the ECT has yet to start at the school" do
-        school = FactoryBot.create(:school, :state_funded)
-        FactoryBot.create(:ect_at_school_period, :not_started_yet,
-                          school:,
-                          school_reported_appropriate_body: appropriate_body_period,
-                          finished_on: 1.month.from_now.to_date)
-
-        appropriate_body_period.assign_attributes(national_body_attributes)
-
-        expect(appropriate_body_period).to have_error(
-          :body_type,
-          "would make the school-reported appropriate body invalid for a current or future ECT at school period"
-        )
-      end
-
-      it "allows changing to national when the ECT at school period has ended" do
-        school = FactoryBot.create(:school, :state_funded)
-        FactoryBot.create(:ect_at_school_period, :finished,
-                          school:,
-                          school_reported_appropriate_body: appropriate_body_period)
-
-        appropriate_body_period.assign_attributes(national_body_attributes)
-
-        expect(appropriate_body_period).to be_valid
+        expect(appropriate_body_period).to have_error(:body_type, "must be allowed for every school that last chose this appropriate body")
       end
 
       it "allows changing to national when an independent school has incomplete induction tutor details" do
@@ -310,22 +270,59 @@ describe AppropriateBodyPeriod do
         expect(appropriate_body_period).to be_valid
       end
 
-      it "allows changing to national when an independent school reported the body for a current ECT" do
-        FactoryBot.create(:ect_at_school_period, :independent_school, :unfinished,
-                          school_reported_appropriate_body: appropriate_body_period)
+      context "when a school reported the appropriate body for an ECT" do
+        let(:school) { FactoryBot.create(:school, :state_funded) }
+        let(:body_type_error) { "would make the school-reported appropriate body invalid for a current or future ECT at school period" }
 
-        appropriate_body_period.assign_attributes(national_body_attributes)
+        it "rejects changing to national when the ECT at school period ends today" do
+          FactoryBot.create(:ect_at_school_period, :unfinished,
+                            school:,
+                            school_reported_appropriate_body: appropriate_body_period,
+                            finished_on: Date.current)
 
-        expect(appropriate_body_period).to be_valid
+          appropriate_body_period.assign_attributes(national_body_attributes)
+
+          expect(appropriate_body_period).to have_error(:body_type, body_type_error)
+        end
+
+        it "rejects changing to national when the ECT has yet to start at the school" do
+          FactoryBot.create(:ect_at_school_period, :not_started_yet,
+                            school:,
+                            school_reported_appropriate_body: appropriate_body_period,
+                            finished_on: 1.month.from_now.to_date)
+
+          appropriate_body_period.assign_attributes(national_body_attributes)
+
+          expect(appropriate_body_period).to have_error(:body_type, body_type_error)
+        end
+
+        it "allows changing to national when the ECT at school period has ended" do
+          FactoryBot.create(:ect_at_school_period, :finished,
+                            school:,
+                            school_reported_appropriate_body: appropriate_body_period)
+
+          appropriate_body_period.assign_attributes(national_body_attributes)
+
+          expect(appropriate_body_period).to be_valid
+        end
+
+        it "allows changing to national when an independent school reported the body for a current ECT" do
+          FactoryBot.create(:ect_at_school_period, :independent_school, :unfinished,
+                            school_reported_appropriate_body: appropriate_body_period)
+
+          appropriate_body_period.assign_attributes(national_body_attributes)
+
+          expect(appropriate_body_period).to be_valid
+        end
       end
+    end
 
-      it "allows changing the name when a state-funded school reported an existing national body" do
-        national_period = FactoryBot.create(:appropriate_body_period, :national)
-        FactoryBot.create(:ect_at_school_period, :state_funded_school, :unfinished,
-                          school_reported_appropriate_body: national_period)
+    it "allows changing the name when a state-funded school reported an existing national body" do
+      national_period = FactoryBot.create(:appropriate_body_period, :national)
+      FactoryBot.create(:ect_at_school_period, :state_funded_school, :unfinished,
+                        school_reported_appropriate_body: national_period)
 
-        expect(national_period.update(name: "Updated appropriate body name")).to be(true)
-      end
+      expect(national_period.update(name: "Updated appropriate body name")).to be(true)
     end
 
     context "when the type is local authority" do

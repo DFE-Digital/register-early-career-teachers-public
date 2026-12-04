@@ -176,11 +176,13 @@ class AppropriateBodyPeriod < ApplicationRecord
 private
 
   def last_chosen_by_compatible_schools
-    incompatible_schools = last_chosen_by_schools.in_gias_schools.where(
+    schools_with_incompatible_last_choice = last_chosen_by_schools.in_gias_schools.where(
       gias_schools: { type_name: incompatible_school_types }
     )
 
-    errors.add(:last_chosen_by_schools, :invalid) if incompatible_schools.exists?
+    return unless schools_with_incompatible_last_choice.exists?
+
+    errors.add(:body_type, "must be allowed for every school that last chose this appropriate body")
   end
 
   def reported_by_compatible_schools
