@@ -2,6 +2,8 @@ describe Induction::ScenarioBuilder do
   let(:builder) { described_class.new }
   let(:credentials) { nil }
   let(:credentials_json) { credentials&.to_json }
+  let(:description) { "New ECT" }
+  let(:expectation) { "ECT can be claimed" }
 
   before do
     allow(Rails.application.config).to receive(:oauth_api_client_seed_credentials) { credentials_json }
@@ -15,7 +17,7 @@ describe Induction::ScenarioBuilder do
       end
 
       described_class.define do
-        scenario(:new_ect, id: 1, &create_teacher)
+        scenario(:new_ect, id: 1, description: "New ECT", expectation: "ECT can be claimed", &create_teacher)
 
         client "ECT Manager", trn_prefix: "90" do
           oauth_client
@@ -46,43 +48,43 @@ describe Induction::ScenarioBuilder do
     let(:scenario_block) { proc {} }
 
     before do
-      builder.scenario(:new_ect, id: 1, &scenario_block)
+      builder.scenario(:new_ect, id: 1, description:, expectation:, &scenario_block)
     end
 
     it "registers the scenario label, ID and block" do
       expect(builder.scenarios).to match(
-        new_ect: have_attributes(label: :new_ect, id: 1, block: scenario_block)
+        new_ect: have_attributes(label: :new_ect, id: 1, description: "New ECT", expectation: "ECT can be claimed", block: scenario_block)
       )
     end
 
     it "rejects a duplicate label with a different ID" do
-      expect { builder.scenario(:new_ect, id: 2) {} }
+      expect { builder.scenario(:new_ect, id: 2, description:, expectation:) {} }
         .to raise_error(ArgumentError, "Duplicate scenario label: new_ect")
     end
 
     it "rejects a duplicate ID with a different label" do
-      expect { builder.scenario(:ongoing_ect, id: 1) {} }
+      expect { builder.scenario(:ongoing_ect, id: 1, description:, expectation:) {} }
         .to raise_error(ArgumentError, "Duplicate scenario ID: 1")
     end
 
     it "allows a different label with the maximum scenario ID" do
-      builder.scenario(:ongoing_ect, id: 99, &scenario_block)
+      builder.scenario(:ongoing_ect, id: 99, description:, expectation:, &scenario_block)
 
       expect(builder.scenarios).to match(
-        new_ect: have_attributes(label: :new_ect, id: 1, block: scenario_block),
-        ongoing_ect: have_attributes(label: :ongoing_ect, id: 99, block: scenario_block)
+        new_ect: have_attributes(label: :new_ect, id: 1, description:, expectation:, block: scenario_block),
+        ongoing_ect: have_attributes(label: :ongoing_ect, id: 99, description:, expectation:, block: scenario_block)
       )
     end
 
     [0, 100, 1.5, "1"].each do |id|
       it "rejects an invalid scenario ID of #{id.inspect}" do
-        expect { builder.scenario(:ongoing_ect, id:, &scenario_block) }
+        expect { builder.scenario(:ongoing_ect, id:, description:, expectation:, &scenario_block) }
           .to raise_error(ArgumentError, "Invalid scenario ID: #{id}")
       end
     end
 
     it "requires a scenario block" do
-      expect { builder.scenario(:ongoing_ect, id: 2) }
+      expect { builder.scenario(:ongoing_ect, id: 2, description:, expectation:) }
         .to raise_error(ArgumentError, "Missing scenario block: ongoing_ect")
     end
   end
@@ -265,7 +267,7 @@ describe Induction::ScenarioBuilder do
       before do
         teachers = seeded_teachers
 
-        builder.scenario(:new_ect_provider_led, id: 1) do |trn:, name:, index:|
+        builder.scenario(:new_ect_provider_led, id: 1, description:, expectation:) do |trn:, name:, index:, **|
           teachers << [trn, name, index]
         end
       end
@@ -320,8 +322,7 @@ describe Induction::ScenarioBuilder do
           allow(TRS::FakeTeacherStore).to receive(:new).and_return(teacher_store)
 
           teachers = seeded_teachers
-
-          builder.scenario(:passed_ect_provider_led, id: 15) do |trn:, name:, index:|
+          builder.scenario(:passed_ect_provider_led, id: 15, description:, expectation:) do |trn:, name:, index:, **|
             trs_responds_with(induction_status: "Passed")
             teachers << [trn, name, index]
           end
@@ -339,11 +340,11 @@ describe Induction::ScenarioBuilder do
       context "when document options are specified" do
         let(:generated_file) { Rails.root.join("tmp/test.md") }
 
-        let(:documentor) { Induction::ScenarioDocumentor.write(path: generated_file, client_name: "Acme Inc.", entries:) }
+        let(:documentor) { Induction::ScenarioDocumentor.new(client_name: "Acme Inc.", entries:).write(path: generated_file) }
         let(:entries) do
           [
             {
-              scenario: builder.scenarios[:ongoing_provider_led_ect_to_pass],
+              scenario: builder.scenarios[:new_ect],
               scenario_args: [
                 { trn: "9004000", name: "Mary Teacher", index: 0 },
                 { trn: "9004001", name: "Fred Teacher", index: 1 },
@@ -352,15 +353,21 @@ describe Induction::ScenarioBuilder do
             }
           ]
         end
+        let(:appropriate_body_period) { FactoryBot.create(:appropriate_body_period, name: "Fake AB") }
 
         around do |example|
           generated_file.delete if generated_file.exist?
 
-          builder.scenario :ongoing_provider_led_ect_to_pass, id: 4 do |trn:, name:, **|
-            teacher(trn, name) do
-              description("ECT with ongoing provider-led training, ready to pass")
-              induction_period(FactoryBot.create(:appropriate_body_period, name: "Fake AB"), "2024-09-01")
+          %w[9004000 9004001 9004002].each do |trn|
+            FactoryBot.create(:teacher, trn:).tap do |teacher|
+              teacher
+                .induction_periods
+                .create!(appropriate_body_period:, started_on: 1.year.ago.to_date, training_programme: "provider_led")
             end
+          end
+
+          builder.scenario :new_ect, id: 5, description:, expectation: do |trn:, name:, **|
+            teacher(trn, name) {}
           end
 
           documentor
@@ -380,8 +387,8 @@ describe Induction::ScenarioBuilder do
         it "has a table with the TRNs and scenario details" do
           content = generated_file.read
 
-          expect(content).to include "| TRN | Description | Appropriate body |\n"
-          expect(content).to include "| 9004000 - 9004002 | ECT with ongoing provider-led training, ready to pass | Fake AB |\n"
+          expect(content).to include "| TRN | Description | Expectation | Currently claimed by |\n"
+          expect(content).to include "| 9004000 - 9004002 | New ECT | ECT can be claimed | Fake AB |\n"
         end
       end
 
@@ -429,7 +436,7 @@ describe Induction::ScenarioBuilder do
         before do
           teachers = seeded_teachers
 
-          builder.scenario(:ongoing_ect, id: 2) do |trn:, name:, index:|
+          builder.scenario(:ongoing_ect, id: 2, description:, expectation:) do |trn:, name:, index:, **|
             teachers << [trn, name, index]
           end
         end
