@@ -98,4 +98,6 @@ module ApplicationHelper
       safe_join([govuk_skip_link, capture(&block)])
     end
   end
+
+  def en_space = "&ensp;".html_safe
 end

@@ -53,16 +53,16 @@ module Admin
       end
 
       def trn_value
-        return teacher.trn if trn_tag_text.nil?
+        return "None" if teacher.trnless?
 
-        safe_join([teacher.trn, govuk_tag(text: trn_tag_text, colour: "grey", classes: "govuk-!-margin-left-1")], " ")
+        safe_join([teacher.trn, trn_tag].compact, helpers.en_space)
       end
 
-      def trn_tag_text
+      def trn_tag
         if teacher.trs_response_gone?
-          "Deactivated"
+          govuk_tag(text: "Deactivated", colour: "grey")
         elsif teacher.trs_response_permanent_redirect?
-          "Merged"
+          govuk_tag(text: "Merged", colour: "grey")
         end
       end
 

@@ -11,7 +11,15 @@ RSpec.describe TeacherHelper, type: :helper do
   end
 
   describe "#teacher_trn" do
-    it { expect(teacher_trn(teacher)).to eq("TRN: 1234567") }
+    subject { teacher_trn(teacher) }
+
+    it { is_expected.to eq("TRN: 1234567") }
+
+    context "when the teacher is trnless" do
+      let(:teacher) { FactoryBot.create(:teacher, :trnless) }
+
+      it { is_expected.to eq("TRN: none") }
+    end
   end
 
   describe "#teacher_induction_start_date" do
