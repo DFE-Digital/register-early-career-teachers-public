@@ -1,4 +1,6 @@
 RSpec.describe "Partnerships API", :with_touches, type: :request do
+  include Testing::Authorable::LeadProviderAPI
+
   let(:serializer) { API::V3::SchoolPartnershipSerializer }
   let(:serializer_options) { { lead_provider: } }
   let(:query) { API::SchoolPartnerships::Query }

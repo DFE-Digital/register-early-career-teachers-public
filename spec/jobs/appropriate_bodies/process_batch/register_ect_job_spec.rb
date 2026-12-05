@@ -1,9 +1,18 @@
 RSpec.describe AppropriateBodies::ProcessBatch::RegisterECTJob, type: :job do
   subject(:perform_register_ect_job) do
-    described_class.perform_now(pending_induction_submission.id, author_email, author_name)
+    described_class.perform_now(pending_induction_submission.id)
   end
 
   include_context "test TRS API returns a teacher"
+
+  let(:author) do
+    FactoryBot.create(
+      :appropriate_body_user,
+      email: author_email,
+      name: author_name,
+      dfe_sign_in_organisation_id: appropriate_body_period.dfe_sign_in_organisation_id
+    )
+  end
 
   let(:pending_induction_submission_batch) do
     FactoryBot.create(:pending_induction_submission_batch, :claim, appropriate_body_period:)
@@ -52,7 +61,9 @@ RSpec.describe AppropriateBodies::ProcessBatch::RegisterECTJob, type: :job do
     expect(Event.where(event_type: "induction_period_opened").sole).to have_attributes(
       appropriate_body_period_id: appropriate_body_period.id,
       teacher_id: teacher.id,
-      induction_period_id: induction_period.id
+      induction_period_id: induction_period.id,
+      author_email:,
+      author_name:
     )
   end
 

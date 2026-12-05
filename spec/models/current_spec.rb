@@ -47,10 +47,5 @@ RSpec.describe Current, type: :model do
       Current.user = current_user
       expect(Current.author).to eq(current_user)
     end
-
-    it "falls back to the system author" do
-      Current.user = nil
-      expect(Current.author).to be_an_instance_of(Events::SystemAuthor)
-    end
   end
 end

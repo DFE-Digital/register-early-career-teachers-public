@@ -1,4 +1,5 @@
 RSpec.describe "Unfunded mentors API", type: :request do
+  include Testing::Authorable::LeadProviderAPI
   include MentorshipPeriodHelpers
 
   let(:serializer) { API::V3::Teachers::UnfundedMentorSerializer }

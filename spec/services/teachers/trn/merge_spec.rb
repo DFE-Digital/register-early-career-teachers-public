@@ -1,4 +1,6 @@
 RSpec.describe Teachers::TRN::Merge do
+  include Testing::Authorable::DfE # or System
+
   subject(:service) { described_class.new(teacher:) }
 
   include_context "a teacher merged in TRS"

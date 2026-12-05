@@ -1,4 +1,6 @@
 RSpec.describe APISeedData::ECTParticipantActionScenarios do
+  include Testing::Authorable::System
+
   let(:verbose) { true }
   let(:instance) { described_class.new(verbose:) }
   let(:environment) { "sandbox" }

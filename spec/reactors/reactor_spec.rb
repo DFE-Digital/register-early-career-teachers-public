@@ -1,4 +1,6 @@
 RSpec.describe Reactor do
+  include Testing::Authorable::System
+
   describe ".dispatch" do
     it "does not react to reactions" do
       mentorship_period = FactoryBot.create(:mentorship_period)

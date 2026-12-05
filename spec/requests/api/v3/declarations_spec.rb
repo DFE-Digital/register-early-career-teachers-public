@@ -1,4 +1,6 @@
 RSpec.describe "Declarations API", :with_metadata, type: :request do
+  include Testing::Authorable::LeadProviderAPI
+
   let(:serializer) { API::V3::DeclarationSerializer }
   let(:serializer_options) { { lead_provider_id: lead_provider.id } }
   let(:query) { API::Declarations::Query }

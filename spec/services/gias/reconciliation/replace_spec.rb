@@ -1,4 +1,6 @@
 RSpec.describe GIAS::Reconciliation::Replace do
+  include Testing::Authorable::System
+
   describe "#replace!" do
     subject(:service) { described_class.new(gias_school).replace! }
 

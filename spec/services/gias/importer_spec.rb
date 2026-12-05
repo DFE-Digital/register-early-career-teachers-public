@@ -1,4 +1,6 @@
 RSpec.describe GIAS::Importer, type: :service do
+  include Testing::Authorable::System
+
   let(:importer) { described_class.new }
 
   let(:schools_csv_path) { Rails.root.join("spec/fixtures", "gias_schools_#{GIAS::Importer::SCHOOLS_FILENAME}") }

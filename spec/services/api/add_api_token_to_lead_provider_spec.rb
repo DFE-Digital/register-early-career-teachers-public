@@ -1,4 +1,6 @@
 describe API::AddAPITokenToLeadProvider do
+  include Testing::Authorable::System
+
   subject { described_class.new(params) }
 
   let(:params) do

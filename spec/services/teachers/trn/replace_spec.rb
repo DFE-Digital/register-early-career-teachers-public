@@ -1,10 +1,11 @@
 RSpec.describe Teachers::TRN::Replace do
+  include Testing::Authorable::DfE # or System
+
   describe "#replace!" do
     subject(:replace) { described_class.new(teacher:).replace! }
 
     let(:old_trn) { "654321" }
     let(:replacement_trn) { "123456" }
-    let(:author) { nil }
     let(:teacher) do
       FactoryBot.create(:teacher, :merged_in_trs, trn: old_trn, trs_redirected_to: replacement_trn)
     end
@@ -25,7 +26,12 @@ RSpec.describe Teachers::TRN::Replace do
 
         event = teacher.events.where(event_type: "teacher_trn_replaced").sole
 
-        expect(event).to have_attributes(Events::SystemAuthor.new.system_author_params)
+        expect(event).to have_attributes(
+          author_email: author.email,
+          author_id: author.id,
+          author_name: author.name,
+          author_type: "dfe_staff_user"
+        )
         expect(event.metadata).to eq(
           "old_trn" => old_trn,
           "new_trn" => replacement_trn

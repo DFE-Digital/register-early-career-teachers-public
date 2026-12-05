@@ -16,5 +16,5 @@ class Current < ActiveSupport::CurrentAttributes
 
   # Falls back to the system when no user is authenticated
   # (e.g. in scheduled jobs, rake tasks, seeds, console)
-  def author = super || Events::SystemAuthor.new
+  # def author = super || Events::SystemAuthor.new
 end

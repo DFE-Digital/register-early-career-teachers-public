@@ -1,4 +1,5 @@
 RSpec.describe "Participant transfers API", type: :request do
+  include Testing::Authorable::LeadProviderAPI
   include SchoolTransferHelpers
 
   let(:serializer) { API::V3::Teachers::SchoolTransferSerializer }

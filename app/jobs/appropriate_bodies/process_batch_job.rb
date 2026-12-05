@@ -11,15 +11,12 @@ module AppropriateBodies
     # @param pending_induction_submission_batch [PendingInductionSubmissionBatch]
     # @param author_email [String]
     # @param author_name [String]
-    def perform(pending_induction_submission_batch, author_email, author_name)
+    def perform(pending_induction_submission_batch)
       return if pending_induction_submission_batch.failed?
 
-      Current.set(author: event_author(pending_induction_submission_batch, author_email, author_name)) do
-        batch_service = self.class.batch_service.new(pending_induction_submission_batch:)
-
-        batch_service.complete! if pending_induction_submission_batch.completing?
-        batch_service.process! if pending_induction_submission_batch.processing?
-      end
+      batch_service = self.class.batch_service.new(pending_induction_submission_batch:)
+      batch_service.complete! if pending_induction_submission_batch.completing?
+      batch_service.process! if pending_induction_submission_batch.processing?
     rescue StandardError => e
       Rails.logger.debug("Attempt #{executions}: #{e.message}")
 
@@ -30,14 +27,11 @@ module AppropriateBodies
 
   private
 
-    # @param pending_induction_submission_batch [PendingInductionSubmissionBatch]
-    # @param email [String]
-    # @param name [String]
-    # @return [Events::AppropriateBodyBatchAuthor]
-    def event_author(pending_induction_submission_batch, email, name)
+    def author_for(job)
+      pending_induction_submission_batch = job.arguments.first
       Events::AppropriateBodyBatchAuthor.new(
-        email:,
-        name:,
+        email: Current.author.email,
+        name: Current.author.name,
         appropriate_body_period_id: pending_induction_submission_batch.appropriate_body_period.id,
         batch_id: pending_induction_submission_batch.id
       )

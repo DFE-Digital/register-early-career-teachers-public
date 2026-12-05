@@ -53,6 +53,7 @@ RSpec.describe "DfE Analytics", type: :request do
 
   context "with lead provider API requests" do
     let(:env_var_value) { "true" }
+    let(:author) { Events::LeadProviderAPIAuthor.new(lead_provider:) }
     let(:lead_provider) { FactoryBot.create(:lead_provider) }
     let(:token) { API::TokenManager.create_lead_provider_api_token!(lead_provider:).token }
     let(:bearer_token) { "Bearer #{token}" }

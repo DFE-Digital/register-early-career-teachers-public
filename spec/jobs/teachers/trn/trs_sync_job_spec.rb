@@ -1,4 +1,6 @@
 RSpec.describe Teachers::TRN::TRSSyncJob do
+  include Testing::Authorable::DfE
+
   describe "#perform" do
     subject(:perform) do
       described_class.perform_now(teacher:, teacher_started_induction_on:)

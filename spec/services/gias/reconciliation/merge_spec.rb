@@ -1,4 +1,6 @@
 RSpec.describe GIAS::Reconciliation::Merge do
+  include Testing::Authorable::System
+
   subject(:service) { described_class.new(gias_school) }
 
   let(:gias_school) { FactoryBot.create(:gias_school, :with_school, :closed, closed_on: Date.yesterday) }

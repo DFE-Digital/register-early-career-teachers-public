@@ -7,7 +7,7 @@ module AppropriateBodies
         pending_induction_submission_batch.completing!
 
         pending_induction_submission_batch.pending_induction_submissions.without_errors.each do |pending_induction_submission|
-          RegisterECTJob.perform_later(pending_induction_submission.id, Current.author.email, Current.author.name)
+          RegisterECTJob.perform_later(pending_induction_submission.id)
         end
 
         pending_induction_submission_batch.tally!

@@ -1,4 +1,6 @@
 RSpec.describe "Schools API", :with_metadata, type: :request do
+  include Testing::Authorable::LeadProviderAPI
+
   let(:framework_agreement) { FactoryBot.create(:framework_agreement) }
   let(:lead_provider) { framework_agreement.lead_provider }
   let(:contract_period) { framework_agreement.contract_period }

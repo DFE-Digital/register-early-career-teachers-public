@@ -1,4 +1,5 @@
 describe Teachers::RefreshTRSAttributes do
+  include Testing::Authorable::System # or DfE, or AppropriateBody
   subject(:service) { Teachers::RefreshTRSAttributes.new(teacher) }
 
   let(:teacher) do

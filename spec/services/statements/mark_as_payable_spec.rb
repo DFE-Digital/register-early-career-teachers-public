@@ -1,4 +1,6 @@
 RSpec.describe Statements::MarkAsPayable do
+  include Testing::Authorable::System
+
   describe ".mark_all_eligible!" do
     it "marks open statements past their deadline" do
       statement = FactoryBot.create(:statement, :open, deadline_date: 1.day.ago, payment_date: Time.zone.now)

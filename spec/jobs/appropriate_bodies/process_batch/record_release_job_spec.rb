@@ -1,6 +1,8 @@
 RSpec.describe AppropriateBodies::ProcessBatch::RecordReleaseJob, type: :job do
+  include Testing::Authorable::AppropriateBody
+
   subject(:perform_record_release_job) do
-    described_class.perform_now(pending_induction_submission.id, author_email, author_name)
+    described_class.perform_now(pending_induction_submission.id)
   end
 
   include_context "test TRS API returns a teacher"
@@ -8,7 +10,6 @@ RSpec.describe AppropriateBodies::ProcessBatch::RecordReleaseJob, type: :job do
   let(:pending_induction_submission_batch) do
     FactoryBot.create(:pending_induction_submission_batch, :action, appropriate_body_period:)
   end
-
   let(:pending_induction_submission) do
     FactoryBot.create(:pending_induction_submission,
                       pending_induction_submission_batch:,
@@ -17,8 +18,6 @@ RSpec.describe AppropriateBodies::ProcessBatch::RecordReleaseJob, type: :job do
   end
 
   let(:appropriate_body_period) { FactoryBot.create(:appropriate_body_period) }
-  let(:author_email) { "barry@not-a-clue.co.uk" }
-  let(:author_name) { "Barry Cryer" }
   let(:teacher) { Teacher.find_by(trn: pending_induction_submission.trn) }
   let(:induction_period) { teacher.induction_periods.first }
 
@@ -43,7 +42,9 @@ RSpec.describe AppropriateBodies::ProcessBatch::RecordReleaseJob, type: :job do
     expect(Event.where(event_type: "induction_period_closed").sole).to have_attributes(
       appropriate_body_period_id: appropriate_body_period.id,
       teacher_id: teacher.id,
-      induction_period_id: induction_period.id
+      induction_period_id: induction_period.id,
+      author_email: author.email,
+      author_name: author.name
     )
   end
 end

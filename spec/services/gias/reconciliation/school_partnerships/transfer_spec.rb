@@ -1,12 +1,12 @@
 RSpec.describe GIAS::Reconciliation::SchoolPartnerships::Transfer do
+  include Testing::Authorable::System
+
   subject(:service) do
     described_class.call(
       predecessor_school_partnership:,
       successor_school:
     )
   end
-
-  let(:author) { Events::SystemAuthor.new }
 
   let(:predecessor_gias_school) { FactoryBot.create(:gias_school, :with_school, name: "Predecessor School") }
   let(:successor_gias_school) { FactoryBot.create(:gias_school, :with_school, name: "Successor School") }

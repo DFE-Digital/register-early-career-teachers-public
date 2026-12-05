@@ -125,6 +125,8 @@ module Events
     end
 
     def record_event!
+      fail(InvalidAuthor) unless Current.author
+
       check_relationship_attributes_are_persisted
       Event.transaction { Event.create!(**attributes).tap { Reactor.dispatch(it) } }
     end
@@ -1719,9 +1721,7 @@ module Events
       heading = "Mentorship created for #{lead_provider.name}"
       metadata = { in_reaction_to_event_id: in_reaction_to&.id, payload: }
 
-      Current.set(author: Events::SystemAuthor.new) do
-        new(event_type:, heading:, lead_provider:, mentorship_period:, metadata:, happened_at: Time.zone.now).record_event!
-      end
+      new(event_type:, heading:, lead_provider:, mentorship_period:, metadata:, happened_at: Time.zone.now).record_event!
     end
 
     def self.record_api_mentorship_updated_event!(lead_provider:, mentorship_period:, in_reaction_to:, payload:)
@@ -1729,9 +1729,7 @@ module Events
       heading = "Mentorship updated for #{lead_provider.name}"
       metadata = { in_reaction_to_event_id: in_reaction_to&.id, payload: }
 
-      Current.set(author: Events::SystemAuthor.new) do
-        new(event_type:, heading:, lead_provider:, mentorship_period:, metadata:, happened_at: Time.zone.now).record_event!
-      end
+      new(event_type:, heading:, lead_provider:, mentorship_period:, metadata:, happened_at: Time.zone.now).record_event!
     end
 
     def self.record_api_mentorship_deleted_event!(lead_provider:, mentorship_period:, in_reaction_to:)
@@ -1739,9 +1737,7 @@ module Events
       heading = "Mentorship deleted for #{lead_provider.name}"
       metadata = { in_reaction_to_event_id: in_reaction_to&.id }
 
-      Current.set(author: Events::SystemAuthor.new) do
-        new(event_type:, heading:, lead_provider:, mentorship_period:, metadata:, happened_at: Time.zone.now).record_event!
-      end
+      new(event_type:, heading:, lead_provider:, mentorship_period:, metadata:, happened_at: Time.zone.now).record_event!
     end
 
     def self.relationship_for(record)

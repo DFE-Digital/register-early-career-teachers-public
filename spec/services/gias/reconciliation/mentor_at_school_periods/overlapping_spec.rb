@@ -1,4 +1,6 @@
 RSpec.describe GIAS::Reconciliation::MentorAtSchoolPeriods::Overlapping do
+  include Testing::Authorable::System
+
   subject { described_class.find(teacher:, schools:) }
 
   let(:teacher) { FactoryBot.create(:teacher) }

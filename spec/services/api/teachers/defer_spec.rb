@@ -1,4 +1,6 @@
 RSpec.describe API::Teachers::Defer, type: :model do
+  include Testing::Authorable::LeadProviderAPI
+
   subject(:instance) do
     described_class.new(
       lead_provider_id:,

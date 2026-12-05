@@ -9,4 +9,8 @@ class BeginECTInductionJob < ApplicationJob
       end
     end
   end
+
+  def author_for(_job)
+    Current.author || fail("Current.author is not set for #{self.class.name}")
+  end
 end

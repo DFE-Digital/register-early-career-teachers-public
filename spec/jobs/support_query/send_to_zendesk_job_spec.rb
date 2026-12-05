@@ -1,6 +1,11 @@
 RSpec.describe SupportQuery::SendToZendeskJob do
+  include Testing::Authorable::School
+
   describe "#perform" do
-    let(:support_query) { FactoryBot.create(:support_query) }
+    let(:school) { FactoryBot.create(:school, :with_dsi) }
+    let(:support_query) do
+      FactoryBot.create(:support_query, school_name: school.name)
+    end
 
     it "sends the support query to Zendesk" do
       expect(support_query).to receive(:send_to_zendesk_now)

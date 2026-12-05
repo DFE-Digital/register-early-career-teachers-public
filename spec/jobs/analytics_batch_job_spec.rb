@@ -1,5 +1,7 @@
 RSpec.describe AnalyticsBatchJob, type: :job do
-  let(:appropriate_body_period) { FactoryBot.build(:appropriate_body_period) }
+  include Testing::Authorable::AppropriateBody
+
+  let(:appropriate_body_period) { FactoryBot.create(:appropriate_body_period) }
 
   let(:pending_induction_submission_batch) do
     FactoryBot.build(:pending_induction_submission_batch, appropriate_body_period:)

@@ -1,5 +1,6 @@
 RSpec.describe Teachers::Defer do
-  let(:author) { Events::LeadProviderAPIAuthor.new(lead_provider:) }
+  include Testing::Authorable::LeadProviderAPI
+
   let(:lead_provider) { training_period.lead_provider }
   let(:reason) { TrainingPeriod.deferral_reasons.values.map(&:dasherize).freeze.sample }
   let(:teacher) { training_period.teacher }

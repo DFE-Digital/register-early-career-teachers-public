@@ -37,7 +37,7 @@ module Auditable
 private
 
   def current_author_must_not_be_system_author
-    return unless Current.author.is_a?(Events::SystemAuthor)
+    return unless Current.author.nil? || Current.author.is_a?(Events::SystemAuthor)
 
     errors.add(:base, "Author must not be a system author")
   end

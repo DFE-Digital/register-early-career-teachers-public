@@ -65,25 +65,27 @@ private
   end
 
   def given_the_ect_has_been_registered_by_another_school(on:)
-    Sessions::Users::SchoolPersona.new(
+    author = Sessions::Users::SchoolPersona.new(
       email: "admin@example.com",
       name: "Admin",
       school_urn: @another_school.urn
     )
     appropriate_body = FactoryBot.create(:appropriate_body_period, :teaching_school_hub)
-    Schools::RegisterECT.new(
-      trn: @teacher.trn,
-      trs_first_name: @teacher.trs_first_name,
-      trs_last_name: @teacher.trs_last_name,
-      corrected_name: @teacher.corrected_name,
-      email: "test@example.com",
-      school: @another_school,
-      started_on: on,
-      school_reported_appropriate_body: appropriate_body,
-      training_programme: "school_led",
-      working_pattern: "full_time",
-      lead_provider: nil
-    ).register!
+    Current.set(author:) do
+      Schools::RegisterECT.new(
+        trn: @teacher.trn,
+        trs_first_name: @teacher.trs_first_name,
+        trs_last_name: @teacher.trs_last_name,
+        corrected_name: @teacher.corrected_name,
+        email: "test@example.com",
+        school: @another_school,
+        started_on: on,
+        school_reported_appropriate_body: appropriate_body,
+        training_programme: "school_led",
+        working_pattern: "full_time",
+        lead_provider: nil
+      ).register!
+    end
   end
 
   # Navigation

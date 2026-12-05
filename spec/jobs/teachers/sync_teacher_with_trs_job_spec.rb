@@ -1,4 +1,6 @@
 RSpec.describe Teachers::SyncTeacherWithTRSJob, type: :job do
+  include Testing::Authorable::System # or DfE
+
   describe "#perform" do
     let(:teacher) { FactoryBot.create(:teacher) }
     let(:refresh_service) { instance_double(Teachers::RefreshTRSAttributes, refresh!: :teacher_updated) }
