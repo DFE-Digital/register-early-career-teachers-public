@@ -5,7 +5,6 @@ describe Schools::Mentors::ChangeEmailAddressWizard::CheckAnswersStep, type: :mo
     Schools::Mentors::ChangeEmailAddressWizard::Wizard.new(
       current_step: :check_answers,
       step_params: ActionController::Parameters.new(check_answers: params),
-      author:,
       store:,
       mentor_at_school_period:
     )

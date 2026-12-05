@@ -5,7 +5,6 @@ describe Schools::InductionTutor::NewInductionTutorWizard::CheckAnswersStep do
     Schools::InductionTutor::NewInductionTutorWizard::Wizard.new(
       current_step: :check_answers,
       step_params: ActionController::Parameters.new(check_answers: params),
-      author:,
       store:,
       school_id: school.id
     )

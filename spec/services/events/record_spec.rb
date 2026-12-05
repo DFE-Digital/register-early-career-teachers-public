@@ -15,10 +15,11 @@ RSpec.describe Events::Record do
   describe "#initialize" do
     context "when the user is not supported" do
       let(:non_session_user) { FactoryBot.build(:user) }
+      let(:author) { non_session_user }
 
       it "fails when author object does not respond with necessary params" do
         expect {
-          Events::Record.new(author: non_session_user, event_type:, heading:, body:, happened_at:).record_event!
+          Events::Record.new(event_type:, heading:, body:, happened_at:).record_event!
         }.to raise_error(Events::InvalidAuthor)
       end
     end
@@ -30,7 +31,6 @@ RSpec.describe Events::Record do
       mentor_at_school_period = FactoryBot.create(:mentor_at_school_period, :unfinished, school: ect_at_school_period.school, started_on: 3.weeks.ago)
 
       attributes = {
-        author:,
         event_type:,
         heading:,
         body:,
@@ -56,17 +56,15 @@ RSpec.describe Events::Record do
         ),
       }
 
-      event_record = Events::Record.new(author:, **attributes)
-
-      expect(event_record.author).to eql(author)
+      event_record = Events::Record.new(**attributes)
 
       attributes.each_key do |key|
-        expect(event_record.send(key)).to eql(attributes.fetch(key))
+        expect(event_record.public_send(key)).to eql(attributes.fetch(key))
       end
 
       event_record.record_event!
 
-      expect(Event.sole).to have_attributes(**attributes.except(:author), **author_params, event_type: event_type.to_s)
+      expect(Event.sole).to have_attributes(**attributes, **author_params, event_type: event_type.to_s)
     end
   end
 
@@ -87,7 +85,7 @@ RSpec.describe Events::Record do
       mentorship_period: FactoryBot.build(:mentorship_period),
     }.each do |attribute, object|
       describe "when #{attribute} is missing" do
-        subject { Events::Record.new(author:, event_type:, heading:, happened_at:, **attributes_with_unsaved_school) }
+        subject { Events::Record.new(event_type:, heading:, happened_at:, **attributes_with_unsaved_school) }
 
         let(:attributes_with_unsaved_school) { { attribute => object } }
 
@@ -103,7 +101,7 @@ RSpec.describe Events::Record do
       raw_modifications = induction_period.changes
 
       freeze_time do
-        Events::Record.record_induction_period_opened_event!(author:, teacher:, appropriate_body_period:, induction_period:, modifications: raw_modifications)
+        Events::Record.record_induction_period_opened_event!(teacher:, appropriate_body_period:, induction_period:, modifications: raw_modifications)
 
         expect(Event.sole).to have_attributes(
           induction_period:,
@@ -120,7 +118,7 @@ RSpec.describe Events::Record do
 
     it "fails when induction period is missing" do
       expect {
-        Events::Record.record_induction_period_opened_event!(author:, teacher:, appropriate_body_period:, induction_period: nil, modifications: {})
+        Events::Record.record_induction_period_opened_event!(teacher:, appropriate_body_period:, induction_period: nil, modifications: {})
       }.to raise_error(Events::NoInductionPeriod)
     end
   end
@@ -128,7 +126,7 @@ RSpec.describe Events::Record do
   describe ".record_induction_period_closed_event!" do
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.record_induction_period_closed_event!(author:, teacher:, appropriate_body_period:, induction_period:)
+        Events::Record.record_induction_period_closed_event!(teacher:, appropriate_body_period:, induction_period:)
 
         expect(Event.sole).to have_attributes(
           induction_period:,
@@ -144,7 +142,7 @@ RSpec.describe Events::Record do
 
     it "fails when induction period is missing" do
       expect {
-        Events::Record.record_induction_period_closed_event!(author:, teacher:, appropriate_body_period:, induction_period: nil)
+        Events::Record.record_induction_period_closed_event!(teacher:, appropriate_body_period:, induction_period: nil)
       }.to raise_error(Events::NoInductionPeriod)
     end
   end
@@ -155,7 +153,7 @@ RSpec.describe Events::Record do
 
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.record_undo_registration_event!(author:, teacher:, reason: :registered_in_error)
+        Events::Record.record_undo_registration_event!(teacher:, reason: :registered_in_error)
 
         expect(Event.sole).to have_attributes(
           teacher:,
@@ -176,7 +174,7 @@ RSpec.describe Events::Record do
     let(:destination) { FactoryBot.create(:teacher, trs_first_name: "Destination", trs_last_name: "Teacher") }
 
     it "records an event on the destination teacher referencing both teacher api_ids" do
-      Events::Record.record_teacher_trn_merged_event!(author:, source:, destination:)
+      Events::Record.record_teacher_trn_merged_event!(source:, destination:)
 
       expect(Event.all).to contain_exactly(
         have_attributes(
@@ -196,7 +194,7 @@ RSpec.describe Events::Record do
 
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.record_teacher_trn_replaced_event!(teacher:, author:, old_trn:, new_trn:)
+        Events::Record.record_teacher_trn_replaced_event!(teacher:, old_trn:, new_trn:)
 
         expect(Event.sole).to have_attributes(
           teacher:,
@@ -220,7 +218,7 @@ RSpec.describe Events::Record do
 
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.record_teacher_passes_induction_event!(author:, teacher:, appropriate_body_period:, ect_at_school_period:, mentorship_period:, training_period:, induction_period:, body: "Correcting an error")
+        Events::Record.record_teacher_passes_induction_event!(teacher:, appropriate_body_period:, ect_at_school_period:, mentorship_period:, training_period:, induction_period:, body: "Correcting an error")
 
         expect(Event.sole).to have_attributes(
           induction_period:,
@@ -240,7 +238,7 @@ RSpec.describe Events::Record do
 
     it "fails when induction period is missing" do
       expect {
-        Events::Record.record_teacher_fails_induction_event!(author:, teacher:, appropriate_body_period:, ect_at_school_period:, mentorship_period:, training_period:, induction_period: nil)
+        Events::Record.record_teacher_fails_induction_event!(teacher:, appropriate_body_period:, ect_at_school_period:, mentorship_period:, training_period:, induction_period: nil)
       }.to raise_error(Events::NoInductionPeriod)
     end
   end
@@ -255,7 +253,7 @@ RSpec.describe Events::Record do
 
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.record_teacher_fails_induction_event!(author:, teacher:, appropriate_body_period:, induction_period:, ect_at_school_period:, mentorship_period:, training_period:, zendesk_ticket_id: "123456")
+        Events::Record.record_teacher_fails_induction_event!(teacher:, appropriate_body_period:, induction_period:, ect_at_school_period:, mentorship_period:, training_period:, zendesk_ticket_id: "123456")
 
         expect(Event.sole).to have_attributes(
           induction_period:,
@@ -275,7 +273,7 @@ RSpec.describe Events::Record do
 
     it "fails when induction period is missing" do
       expect {
-        Events::Record.record_teacher_fails_induction_event!(author:, teacher:, appropriate_body_period:, ect_at_school_period:, mentorship_period:, training_period:, induction_period: nil)
+        Events::Record.record_teacher_fails_induction_event!(teacher:, appropriate_body_period:, ect_at_school_period:, mentorship_period:, training_period:, induction_period: nil)
       }.to raise_error(Events::NoInductionPeriod)
     end
   end
@@ -287,7 +285,6 @@ RSpec.describe Events::Record do
       it "records an event with the correct values including body" do
         freeze_time do
           Events::Record.record_induction_period_deleted_event!(
-            author:,
             teacher:,
             appropriate_body_period:,
             modifications: raw_modifications,
@@ -312,7 +309,6 @@ RSpec.describe Events::Record do
       it "records an event with the correct values without body" do
         freeze_time do
           Events::Record.record_induction_period_deleted_event!(
-            author:,
             teacher:,
             appropriate_body_period:,
             modifications: raw_modifications
@@ -343,7 +339,7 @@ RSpec.describe Events::Record do
         modifications = teacher.changes
         teacher.save!(validate: false)
 
-        Events::Record.record_teacher_ect_first_became_eligible_for_training_reset_event!(author:, teacher:, modifications:)
+        Events::Record.record_teacher_ect_first_became_eligible_for_training_reset_event!(teacher:, modifications:)
 
         expect(Event.sole).to have_attributes(
           teacher:,
@@ -366,7 +362,7 @@ RSpec.describe Events::Record do
       induction_extension.save!
 
       freeze_time do
-        Events::Record.record_induction_extension_created_event!(author:, teacher:, appropriate_body_period:, induction_extension:, modifications: raw_modifications)
+        Events::Record.record_induction_extension_created_event!(teacher:, appropriate_body_period:, induction_extension:, modifications: raw_modifications)
 
         expect(Event.sole).to have_attributes(
           induction_extension:,
@@ -391,7 +387,7 @@ RSpec.describe Events::Record do
       raw_modifications = induction_extension.changes
 
       freeze_time do
-        Events::Record.record_induction_extension_updated_event!(author:, teacher:, appropriate_body_period:, induction_extension:, modifications: raw_modifications)
+        Events::Record.record_induction_extension_updated_event!(teacher:, appropriate_body_period:, induction_extension:, modifications: raw_modifications)
 
         expect(Event.sole).to have_attributes(
           induction_extension:,
@@ -411,7 +407,7 @@ RSpec.describe Events::Record do
   describe ".record_induction_extension_deleted_event!" do
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.record_induction_extension_deleted_event!(author:, teacher:, appropriate_body_period:, number_of_terms: 1.2)
+        Events::Record.record_induction_extension_deleted_event!(teacher:, appropriate_body_period:, number_of_terms: 1.2)
 
         expect(Event.sole).to have_attributes(
           teacher:,
@@ -435,7 +431,7 @@ RSpec.describe Events::Record do
       raw_modifications = induction_period.changes
 
       freeze_time do
-        Events::Record.record_induction_period_updated_event!(author:, teacher:, appropriate_body_period:, induction_period:, modifications: raw_modifications)
+        Events::Record.record_induction_period_updated_event!(teacher:, appropriate_body_period:, induction_period:, modifications: raw_modifications)
 
         expect(Event.sole).to have_attributes(
           induction_period:,
@@ -458,7 +454,7 @@ RSpec.describe Events::Record do
 
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.teacher_name_changed_in_trs_event!(author:, teacher:, appropriate_body_period:, old_name:, new_name:)
+        Events::Record.teacher_name_changed_in_trs_event!(teacher:, appropriate_body_period:, old_name:, new_name:)
 
         expect(Event.sole).to have_attributes(
           teacher:,
@@ -479,7 +475,7 @@ RSpec.describe Events::Record do
 
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.teacher_name_updated_by_user_event!(author:, teacher:, old_name:, new_name:)
+        Events::Record.teacher_name_updated_by_user_event!(teacher:, old_name:, new_name:)
         expect(Event.sole).to have_attributes(
           teacher:,
           heading: "Name changed from 'Wilfred Bramble' to 'Willy Brambs'",
@@ -498,7 +494,7 @@ RSpec.describe Events::Record do
 
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.teacher_induction_status_changed_in_trs_event!(author:, teacher:, appropriate_body_period:, old_induction_status:, new_induction_status:)
+        Events::Record.teacher_induction_status_changed_in_trs_event!(teacher:, appropriate_body_period:, old_induction_status:, new_induction_status:)
 
         expect(Event.sole).to have_attributes(
           teacher:,
@@ -519,7 +515,7 @@ RSpec.describe Events::Record do
 
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.record_teacher_trs_induction_start_date_updated_event!(author:, teacher:, appropriate_body_period:, induction_period:)
+        Events::Record.record_teacher_trs_induction_start_date_updated_event!(teacher:, appropriate_body_period:, induction_period:)
 
         expect(Event.sole).to have_attributes(
           teacher:,
@@ -537,7 +533,7 @@ RSpec.describe Events::Record do
   describe ".teacher_imported_from_trs_event!" do
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.teacher_imported_from_trs_event!(author:, teacher:, appropriate_body_period:)
+        Events::Record.teacher_imported_from_trs_event!(teacher:, appropriate_body_period:)
 
         expect(Event.sole).to have_attributes(
           teacher:,
@@ -556,7 +552,7 @@ RSpec.describe Events::Record do
       teacher.assign_attributes(trs_first_name: "Otto", trs_last_name: "Hightower")
       modifications = teacher.changes
       freeze_time do
-        Events::Record.teacher_trs_attributes_updated_event!(author:, teacher:, modifications:)
+        Events::Record.teacher_trs_attributes_updated_event!(teacher:, modifications:)
 
         expect(Event.sole).to have_attributes(
           teacher:,
@@ -581,7 +577,6 @@ RSpec.describe Events::Record do
     it "records an event with the correct values for created teachers" do
       freeze_time do
         Events::Record.teacher_imported_from_dqt_event!(
-          author:,
           teacher:,
           body: "Teacher created with Early Roll-out mentor attributes during the import"
         )
@@ -600,7 +595,6 @@ RSpec.describe Events::Record do
     it "records an event with the correct values for updated teachers" do
       freeze_time do
         Events::Record.teacher_imported_from_dqt_event!(
-          author:,
           teacher:,
           body: "Teacher updated with Early Roll-out mentor attributes during the import"
         )
@@ -620,7 +614,7 @@ RSpec.describe Events::Record do
   describe ".record_teacher_trs_deactivated_event!" do
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.record_teacher_trs_deactivated_event!(author:, teacher:)
+        Events::Record.record_teacher_trs_deactivated_event!(teacher:)
 
         expect(Event.sole).to have_attributes(
           teacher:,
@@ -637,7 +631,7 @@ RSpec.describe Events::Record do
   describe ".record_teacher_trs_not_found_event!" do
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.record_teacher_trs_not_found_event!(author:, teacher:)
+        Events::Record.record_teacher_trs_not_found_event!(teacher:)
 
         expect(Event.sole).to have_attributes(
           teacher:,
@@ -654,7 +648,7 @@ RSpec.describe Events::Record do
   describe ".record_teacher_trs_merged_event!" do
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.record_teacher_trs_merged_event!(author:, teacher:, body: "TRN 1234567 redirects to TRN 7654321")
+        Events::Record.record_teacher_trs_merged_event!(teacher:, body: "TRN 1234567 redirects to TRN 7654321")
 
         expect(Event.sole).to have_attributes(
           teacher:,
@@ -676,7 +670,6 @@ RSpec.describe Events::Record do
       it "records an event with the correct values including body" do
         freeze_time do
           event = Events::Record.new(
-            author:,
             teacher:,
             appropriate_body_period:,
             event_type:,
@@ -700,7 +693,6 @@ RSpec.describe Events::Record do
       it "records an event with the correct values without body" do
         freeze_time do
           event = Events::Record.new(
-            author:,
             teacher:,
             appropriate_body_period:,
             event_type:,
@@ -725,7 +717,7 @@ RSpec.describe Events::Record do
   describe ".record_teacher_induction_status_reset_event!" do
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.record_teacher_induction_status_reset_event!(author:, teacher:, appropriate_body_period:)
+        Events::Record.record_teacher_induction_status_reset_event!(teacher:, appropriate_body_period:)
 
         expect(Event.sole).to have_attributes(
           teacher:,
@@ -750,7 +742,6 @@ RSpec.describe Events::Record do
         raw_modifications = induction_period.changes
 
         Events::Record.record_induction_period_reopened_event!(
-          author:,
           induction_period:,
           modifications: raw_modifications,
           teacher:,
@@ -793,7 +784,7 @@ RSpec.describe Events::Record do
 
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.record_teacher_registered_as_mentor_event!(author:, teacher:, mentor_at_school_period:, school:, training_period:, lead_provider:)
+        Events::Record.record_teacher_registered_as_mentor_event!(teacher:, mentor_at_school_period:, school:, training_period:, lead_provider:)
 
         expect(Event.sole).to have_attributes(
           teacher:,
@@ -817,7 +808,7 @@ RSpec.describe Events::Record do
 
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.record_teacher_registered_as_ect_event!(author:, teacher:, ect_at_school_period:, school:, training_period:)
+        Events::Record.record_teacher_registered_as_ect_event!(teacher:, ect_at_school_period:, school:, training_period:)
 
         expect(Event.sole).to have_attributes(
           teacher:,
@@ -842,7 +833,7 @@ RSpec.describe Events::Record do
 
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.record_teacher_left_school_as_ect!(author:, teacher:, ect_at_school_period:, school:, training_period:, happened_at: finished_on)
+        Events::Record.record_teacher_left_school_as_ect!(teacher:, ect_at_school_period:, school:, training_period:, happened_at: finished_on)
 
         expect(Event.sole).to have_attributes(
           teacher:,
@@ -865,7 +856,7 @@ RSpec.describe Events::Record do
 
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.record_teacher_ect_at_school_period_deleted!(author:, teacher:, school:, started_on:)
+        Events::Record.record_teacher_ect_at_school_period_deleted!(teacher:, school:, started_on:)
 
         expect(Event.sole).to have_attributes(
           teacher:,
@@ -886,7 +877,7 @@ RSpec.describe Events::Record do
 
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.record_teacher_mentor_at_school_period_deleted!(author:, teacher:, school:, started_on:)
+        Events::Record.record_teacher_mentor_at_school_period_deleted!(teacher:, school:, started_on:)
 
         expect(Event.sole).to have_attributes(
           teacher:,
@@ -911,7 +902,7 @@ RSpec.describe Events::Record do
 
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.record_teacher_ect_at_school_period_moved_school!(author:, teacher:, ect_at_school_period:, old_school_name_and_urn:, new_school:)
+        Events::Record.record_teacher_ect_at_school_period_moved_school!(teacher:, ect_at_school_period:, old_school_name_and_urn:, new_school:)
 
         metadata = { old_school_name_and_urn: }
 
@@ -990,7 +981,7 @@ RSpec.describe Events::Record do
               urn: 7_654_321 }
           ]
 
-          Events::Record.record_teacher_ect_at_school_periods_merged!(author:, teacher:, periods:, successor_period:)
+          Events::Record.record_teacher_ect_at_school_periods_merged!(teacher:, periods:, successor_period:)
 
           expect(Event.sole).to have_attributes(
             event_type: "teacher_ect_at_school_periods_merged",
@@ -1013,7 +1004,7 @@ RSpec.describe Events::Record do
 
       it "records an event with between two dates message" do
         freeze_time do
-          Events::Record.record_teacher_ect_at_school_periods_merged!(author:, teacher:, periods:, successor_period:)
+          Events::Record.record_teacher_ect_at_school_periods_merged!(teacher:, periods:, successor_period:)
 
           formatted_periods = [
             { finished_on: Date.new(2025, 6, 30),
@@ -1053,7 +1044,7 @@ RSpec.describe Events::Record do
 
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.record_teacher_mentor_at_school_period_moved_school!(author:, teacher:, mentor_at_school_period:, old_school_name_and_urn:, new_school:)
+        Events::Record.record_teacher_mentor_at_school_period_moved_school!(teacher:, mentor_at_school_period:, old_school_name_and_urn:, new_school:)
 
         metadata = { old_school_name_and_urn: }
         heading = "Rhys Ifans's Mentor at school period at Monsters College (1234567) was moved to Abigail Hardscrabble High School for Girls (7654321)"
@@ -1130,7 +1121,7 @@ RSpec.describe Events::Record do
               urn: 1_234_567 }
           ]
 
-          Events::Record.record_teacher_mentor_at_school_periods_merged!(author:, teacher:, periods:, successor_period:)
+          Events::Record.record_teacher_mentor_at_school_periods_merged!(teacher:, periods:, successor_period:)
 
           expect(Event.sole).to have_attributes(
             event_type: "teacher_mentor_at_school_periods_merged",
@@ -1153,7 +1144,7 @@ RSpec.describe Events::Record do
 
       it "records an event with between two dates message" do
         freeze_time do
-          Events::Record.record_teacher_mentor_at_school_periods_merged!(author:, teacher:, periods:, successor_period:)
+          Events::Record.record_teacher_mentor_at_school_periods_merged!(teacher:, periods:, successor_period:)
 
           formatted_periods = [
             { finished_on: Date.new(2025, 6, 30),
@@ -1193,7 +1184,7 @@ RSpec.describe Events::Record do
 
       it "records an event with the correct values" do
         freeze_time do
-          Events::Record.record_teacher_starts_training_period_event!(author:, teacher:, mentor_at_school_period: nil, ect_at_school_period:, school:, training_period:, happened_at: started_on)
+          Events::Record.record_teacher_starts_training_period_event!(teacher:, mentor_at_school_period: nil, ect_at_school_period:, school:, training_period:, happened_at: started_on)
 
           expect(Event.sole).to have_attributes(
             teacher:,
@@ -1215,7 +1206,7 @@ RSpec.describe Events::Record do
 
       it "records an event with the correct values" do
         freeze_time do
-          Events::Record.record_teacher_starts_training_period_event!(author:, teacher:, mentor_at_school_period:, ect_at_school_period: nil, school:, training_period:, happened_at: started_on)
+          Events::Record.record_teacher_starts_training_period_event!(teacher:, mentor_at_school_period:, ect_at_school_period: nil, school:, training_period:, happened_at: started_on)
 
           expect(Event.sole).to have_attributes(
             teacher:,
@@ -1236,13 +1227,13 @@ RSpec.describe Events::Record do
 
       it "fails when both mentor_at_school_period and ect_at_school_period are passed in" do
         expect {
-          Events::Record.record_teacher_starts_training_period_event!(author:, teacher:, mentor_at_school_period: "a", ect_at_school_period: "b", school:, training_period:, happened_at: started_on)
+          Events::Record.record_teacher_starts_training_period_event!(teacher:, mentor_at_school_period: "a", ect_at_school_period: "b", school:, training_period:, happened_at: started_on)
         }.to raise_error(ArgumentError, "either ect_at_school_period or mentor_at_school_period permitted, not both")
       end
 
       it "fails when neither mentor_at_school_period or ect_at_school_period are passed in" do
         expect {
-          Events::Record.record_teacher_starts_training_period_event!(author:, teacher:, mentor_at_school_period: nil, ect_at_school_period: nil, school:, training_period:, happened_at: started_on)
+          Events::Record.record_teacher_starts_training_period_event!(teacher:, mentor_at_school_period: nil, ect_at_school_period: nil, school:, training_period:, happened_at: started_on)
         }.to raise_error(ArgumentError, "either ect_at_school_period or mentor_at_school_period is required")
       end
     end
@@ -1260,7 +1251,7 @@ RSpec.describe Events::Record do
 
       it "records an event with the correct values" do
         freeze_time do
-          Events::Record.record_teacher_finishes_training_period_event!(author:, teacher:, mentor_at_school_period: nil, ect_at_school_period:, school:, training_period:, happened_at: finished_on)
+          Events::Record.record_teacher_finishes_training_period_event!(teacher:, mentor_at_school_period: nil, ect_at_school_period:, school:, training_period:, happened_at: finished_on)
 
           expect(Event.sole).to have_attributes(
             teacher:,
@@ -1282,7 +1273,7 @@ RSpec.describe Events::Record do
 
       it "records an event with the correct values" do
         freeze_time do
-          Events::Record.record_teacher_finishes_training_period_event!(author:, teacher:, mentor_at_school_period:, ect_at_school_period: nil, school:, training_period:, happened_at: finished_on)
+          Events::Record.record_teacher_finishes_training_period_event!(teacher:, mentor_at_school_period:, ect_at_school_period: nil, school:, training_period:, happened_at: finished_on)
 
           expect(Event.sole).to have_attributes(
             teacher:,
@@ -1303,13 +1294,13 @@ RSpec.describe Events::Record do
 
       it "fails when both mentor_at_school_period and ect_at_school_period are passed in" do
         expect {
-          Events::Record.record_teacher_finishes_training_period_event!(author:, teacher:, mentor_at_school_period: "a", ect_at_school_period: "b", school:, training_period:, happened_at: started_on)
+          Events::Record.record_teacher_finishes_training_period_event!(teacher:, mentor_at_school_period: "a", ect_at_school_period: "b", school:, training_period:, happened_at: started_on)
         }.to raise_error(ArgumentError, "either ect_at_school_period or mentor_at_school_period permitted, not both")
       end
 
       it "fails when neither the mentor_at_school_period or ect_at_school_period are passed in" do
         expect {
-          Events::Record.record_teacher_finishes_training_period_event!(author:, teacher:, mentor_at_school_period: nil, ect_at_school_period: nil, school:, training_period:, happened_at: started_on)
+          Events::Record.record_teacher_finishes_training_period_event!(teacher:, mentor_at_school_period: nil, ect_at_school_period: nil, school:, training_period:, happened_at: started_on)
         }.to raise_error(ArgumentError, "either ect_at_school_period or mentor_at_school_period is required")
       end
     end
@@ -1325,7 +1316,7 @@ RSpec.describe Events::Record do
 
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.record_teacher_starts_mentoring_event!(author:, mentee:, mentor: teacher, mentorship_period:, mentor_at_school_period:, school:)
+        Events::Record.record_teacher_starts_mentoring_event!(mentee:, mentor: teacher, mentorship_period:, mentor_at_school_period:, school:)
 
         expect(Event.sole).to have_attributes(
           teacher:,
@@ -1352,7 +1343,7 @@ RSpec.describe Events::Record do
 
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.record_teacher_starts_being_mentored_event!(author:, mentee: teacher, mentor:, mentorship_period:, ect_at_school_period:, school:)
+        Events::Record.record_teacher_starts_being_mentored_event!(mentee: teacher, mentor:, mentorship_period:, ect_at_school_period:, school:)
 
         expect(Event.sole).to have_attributes(
           teacher:,
@@ -1381,7 +1372,7 @@ RSpec.describe Events::Record do
 
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.record_teacher_finishes_mentoring_event!(author:, mentee:, mentor: teacher, mentorship_period:, mentor_at_school_period:, school:, happened_at: finished_on)
+        Events::Record.record_teacher_finishes_mentoring_event!(mentee:, mentor: teacher, mentorship_period:, mentor_at_school_period:, school:, happened_at: finished_on)
 
         expect(Event.sole).to have_attributes(
           teacher:,
@@ -1423,7 +1414,7 @@ RSpec.describe Events::Record do
       freeze_time do
         Events::Record
           .record_teacher_mentorship_period_removed_event!(
-            author:,
+
             mentor:,
             mentee:,
             mentor_at_school_period:,
@@ -1467,7 +1458,7 @@ RSpec.describe Events::Record do
 
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.record_teacher_finishes_being_mentored_event!(author:, mentee: teacher, mentor:, mentorship_period:, ect_at_school_period:, school:, happened_at: finished_on)
+        Events::Record.record_teacher_finishes_being_mentored_event!(mentee: teacher, mentor:, mentorship_period:, ect_at_school_period:, school:, happened_at: finished_on)
 
         expect(Event.sole).to have_attributes(
           teacher:,
@@ -1496,7 +1487,7 @@ RSpec.describe Events::Record do
       Events::Record.record_teacher_email_updated_event!(
         old_email: ect_at_school_period.email,
         new_email: "new@example.com",
-        author:,
+
         ect_at_school_period:,
         school: ect_at_school_period.school,
         teacher:,
@@ -1527,7 +1518,7 @@ RSpec.describe Events::Record do
       Events::Record.record_teacher_working_pattern_updated_event!(
         old_working_pattern: ect_at_school_period.working_pattern,
         new_working_pattern: "part_time",
-        author:,
+
         ect_at_school_period:,
         school: ect_at_school_period.school,
         teacher:,
@@ -1567,7 +1558,7 @@ RSpec.describe Events::Record do
         .record_teacher_school_start_date_updated_event!(
           old_start_date:,
           new_start_date:,
-          author:,
+
           ect_at_school_period:,
           school: ect_at_school_period.school,
           teacher:,
@@ -1596,7 +1587,7 @@ RSpec.describe Events::Record do
       Events::Record.record_teacher_training_programme_updated_event!(
         old_training_programme: "school_led",
         new_training_programme: "provider_led",
-        author:,
+
         ect_at_school_period:,
         school: ect_at_school_period.school,
         teacher:,
@@ -1626,7 +1617,7 @@ RSpec.describe Events::Record do
       Events::Record.record_teacher_training_lead_provider_updated_event!(
         old_lead_provider_name: "Old Lead Provider",
         new_lead_provider_name: "New Lead Provider",
-        author:,
+
         ect_at_school_period:,
         mentor_at_school_period:,
         school: ect_at_school_period.school,
@@ -1655,7 +1646,6 @@ RSpec.describe Events::Record do
     it "records an event with the correct values" do
       freeze_time do
         Events::Record.record_teacher_left_school_as_mentor!(
-          author:,
           mentor_at_school_period:,
           teacher:,
           school:,
@@ -1697,7 +1687,7 @@ RSpec.describe Events::Record do
 
       it "records an event with the correct values" do
         freeze_time do
-          Events::Record.record_teacher_training_period_withdrawn_event!(author:, training_period:, teacher:, lead_provider:, modifications:)
+          Events::Record.record_teacher_training_period_withdrawn_event!(training_period:, teacher:, lead_provider:, modifications:)
 
           expect(Event.sole).to have_attributes(
             training_period:,
@@ -1719,7 +1709,7 @@ RSpec.describe Events::Record do
 
       it "records an event with the correct values" do
         freeze_time do
-          Events::Record.record_teacher_training_period_withdrawn_event!(author:, training_period:, teacher:, lead_provider:, modifications:)
+          Events::Record.record_teacher_training_period_withdrawn_event!(training_period:, teacher:, lead_provider:, modifications:)
 
           expect(Event.sole).to have_attributes(
             training_period:,
@@ -1758,7 +1748,7 @@ RSpec.describe Events::Record do
 
       it "records an event with the correct values" do
         freeze_time do
-          Events::Record.record_teacher_training_period_deferred_event!(author:, training_period:, teacher:, lead_provider:, modifications:)
+          Events::Record.record_teacher_training_period_deferred_event!(training_period:, teacher:, lead_provider:, modifications:)
 
           expect(Event.sole).to have_attributes(
             training_period:,
@@ -1781,7 +1771,7 @@ RSpec.describe Events::Record do
 
       it "records an event with the correct values" do
         freeze_time do
-          Events::Record.record_teacher_training_period_deferred_event!(author:, training_period:, teacher:, lead_provider:, modifications:)
+          Events::Record.record_teacher_training_period_deferred_event!(training_period:, teacher:, lead_provider:, modifications:)
 
           expect(Event.sole).to have_attributes(
             training_period:,
@@ -1812,7 +1802,7 @@ RSpec.describe Events::Record do
 
       it "records an event with the correct values" do
         freeze_time do
-          Events::Record.record_teacher_training_period_resumed_event!(author:, training_period:, teacher:, lead_provider:, metadata:)
+          Events::Record.record_teacher_training_period_resumed_event!(training_period:, teacher:, lead_provider:, metadata:)
 
           expect(Event.sole).to have_attributes(
             training_period:,
@@ -1834,7 +1824,7 @@ RSpec.describe Events::Record do
 
       it "records an event with the correct values" do
         freeze_time do
-          Events::Record.record_teacher_training_period_resumed_event!(author:, training_period:, teacher:, lead_provider:, metadata:)
+          Events::Record.record_teacher_training_period_resumed_event!(training_period:, teacher:, lead_provider:, metadata:)
 
           expect(Event.sole).to have_attributes(
             training_period:,
@@ -1872,7 +1862,7 @@ RSpec.describe Events::Record do
 
       it "records an event with the correct values" do
         freeze_time do
-          Events::Record.record_teacher_schedule_changed_event!(author:, original_training_period:, original_schedule:, new_training_period:, teacher:, lead_provider:)
+          Events::Record.record_teacher_schedule_changed_event!(original_training_period:, original_schedule:, new_training_period:, teacher:, lead_provider:)
 
           expect(Event.sole).to have_attributes(
             training_period: original_training_period,
@@ -1898,7 +1888,7 @@ RSpec.describe Events::Record do
 
       it "records an event with the correct values" do
         freeze_time do
-          Events::Record.record_teacher_schedule_changed_event!(author:, original_training_period:, original_schedule:, new_training_period:, teacher:, lead_provider:)
+          Events::Record.record_teacher_schedule_changed_event!(original_training_period:, original_schedule:, new_training_period:, teacher:, lead_provider:)
 
           expect(Event.sole).to have_attributes(
             training_period: original_training_period,
@@ -1970,7 +1960,6 @@ RSpec.describe Events::Record do
       it "records an event with the correct values" do
         freeze_time do
           Events::Record.record_teacher_contract_period_changed_event!(
-            author:,
             original_training_period:,
             new_training_period:,
             teacher:,
@@ -2001,7 +1990,7 @@ RSpec.describe Events::Record do
 
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.record_bulk_upload_started_event!(author:, batch:)
+        Events::Record.record_bulk_upload_started_event!(batch:)
 
         expect(Event.sole).to have_attributes(
           heading: "Burns Slant Drilling Co. started a bulk action",
@@ -2026,7 +2015,7 @@ RSpec.describe Events::Record do
 
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.record_bulk_upload_completed_event!(author:, batch:)
+        Events::Record.record_bulk_upload_completed_event!(batch:)
 
         expect(Event.sole).to have_attributes(
           heading: "Burns Slant Drilling Co. completed a bulk claim",
@@ -2045,7 +2034,7 @@ RSpec.describe Events::Record do
 
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.record_lead_provider_api_token_created_event!(author:, api_token:)
+        Events::Record.record_lead_provider_api_token_created_event!(api_token:)
 
         expect(Event.sole).to have_attributes(
           heading: "An API token was created for lead provider: #{api_token.lead_provider.name}",
@@ -2064,7 +2053,7 @@ RSpec.describe Events::Record do
 
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.record_lead_provider_api_token_revoked_event!(author:, api_token:)
+        Events::Record.record_lead_provider_api_token_revoked_event!(api_token:)
 
         expect(Event.sole).to have_attributes(
           heading: "An API token was revoked for lead provider: #{api_token.lead_provider.name}",
@@ -2083,7 +2072,7 @@ RSpec.describe Events::Record do
 
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.record_oauth_authorization_created_event!(author:, authorization:)
+        Events::Record.record_oauth_authorization_created_event!(authorization:)
 
         expect(Event.sole).to have_attributes(
           heading: "#{authorization.client.name} was authorised by Burns Slant Drilling Co.",
@@ -2103,7 +2092,7 @@ RSpec.describe Events::Record do
 
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.record_api_oauth_authorization_code_exchanged_event!(author:, authorization:)
+        Events::Record.record_api_oauth_authorization_code_exchanged_event!(authorization:)
 
         expect(Event.sole).to have_attributes(
           heading: "Authorization code exchanged by client '#{authorization.client.name}' for '#{authorization.appropriate_body_period.name}'",
@@ -2122,7 +2111,7 @@ RSpec.describe Events::Record do
 
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.record_api_oauth_access_token_revoked_event!(author:, authorization:)
+        Events::Record.record_api_oauth_access_token_revoked_event!(authorization:)
 
         expect(Event.sole).to have_attributes(
           heading: "Access token revoked by client '#{authorization.client.name}' for '#{authorization.appropriate_body_period.name}'",
@@ -2142,7 +2131,7 @@ RSpec.describe Events::Record do
     it "records an event with the correct values" do
       freeze_time do
         modifications = { "name" => [nil, "Alpha Induction Platform"] }
-        Events::Record.record_api_client_created_event!(author:, client:, modifications:)
+        Events::Record.record_api_client_created_event!(client:, modifications:)
 
         expect(Event.sole).to have_attributes(
           heading: "API client 'Alpha Induction Platform' added",
@@ -2163,7 +2152,7 @@ RSpec.describe Events::Record do
     it "records an event with the correct values" do
       freeze_time do
         modifications = { "name" => ["Beta Induction Platform", "Alpha Induction Platform"] }
-        Events::Record.record_api_client_updated_event!(author:, client:, modifications:)
+        Events::Record.record_api_client_updated_event!(client:, modifications:)
 
         expect(Event.sole).to have_attributes(
           heading: "API client 'Alpha Induction Platform' updated",
@@ -2183,7 +2172,7 @@ RSpec.describe Events::Record do
 
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.record_api_client_secret_rotated_event!(author:, client:)
+        Events::Record.record_api_client_secret_rotated_event!(client:)
 
         expect(Event.sole).to have_attributes(
           heading: "API client 'Alpha Induction Platform' secret rotated",
@@ -2202,7 +2191,7 @@ RSpec.describe Events::Record do
 
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.record_statement_adjustment_added_event!(author:, statement_adjustment:)
+        Events::Record.record_statement_adjustment_added_event!(statement_adjustment:)
         metadata = {
           payment_type: statement_adjustment.payment_type,
           amount: statement_adjustment.amount,
@@ -2233,7 +2222,7 @@ RSpec.describe Events::Record do
 
       it "records an event with the correct values" do
         freeze_time do
-          Events::Record.record_school_partnership_created_event!(author:, school_partnership:)
+          Events::Record.record_school_partnership_created_event!(school_partnership:)
           metadata = {
             contract_period_year: school_partnership.contract_period.year,
           }
@@ -2263,7 +2252,7 @@ RSpec.describe Events::Record do
         freeze_time do
           previous_delivery_partner = school_partnership.delivery_partner
           school_partnership.update!(lead_provider_delivery_partnership: FactoryBot.create(:lead_provider_delivery_partnership))
-          Events::Record.record_school_partnership_updated_event!(author:, school_partnership:, previous_delivery_partner:, modifications: school_partnership.saved_changes)
+          Events::Record.record_school_partnership_updated_event!(school_partnership:, previous_delivery_partner:, modifications: school_partnership.saved_changes)
           metadata = {
             contract_period_year: school_partnership.contract_period.year,
           }
@@ -2277,7 +2266,7 @@ RSpec.describe Events::Record do
             event_type: "school_partnership_updated",
             happened_at: Time.zone.now,
             metadata: metadata.as_json,
-            modifications: [/Lead provider delivery partnership changed from '\d+' to '\d+'/],
+            modifications: array_including([/Lead provider delivery partnership changed from '\d+' to '\d+'/]),
             **author_params
           )
         end
@@ -2292,7 +2281,7 @@ RSpec.describe Events::Record do
     it "records an event with the correct values" do
       freeze_time do
         Events::Record.record_school_partnership_reused_event!(
-          author:, school_partnership:,
+          school_partnership:,
           previous_school_partnership_id: previous_school_partnership.id
         )
 
@@ -2318,7 +2307,7 @@ RSpec.describe Events::Record do
     it "raises NotPersistedRecord if school_partnership is unsaved" do
       expect {
         Events::Record.record_school_partnership_reused_event!(
-          author:, school_partnership: FactoryBot.build(:school_partnership),
+          school_partnership: FactoryBot.build(:school_partnership),
           previous_school_partnership_id: previous_school_partnership.id
         )
       }.to raise_error(Events::NotPersistedRecord, "school_partnership")
@@ -2340,7 +2329,7 @@ RSpec.describe Events::Record do
     it "records an event with the correct values" do
       freeze_time do
         Events::Record.record_school_partnership_recreated_event!(
-          author:, old_school_partnership:, new_school_partnership:
+          old_school_partnership:, new_school_partnership:
         )
 
         heading = "School partnership with LP and DP in 2025 at Old School was recreated at New School."
@@ -2369,7 +2358,7 @@ RSpec.describe Events::Record do
 
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.record_statement_adjustment_updated_event!(author:, statement_adjustment:)
+        Events::Record.record_statement_adjustment_updated_event!(statement_adjustment:)
         metadata = {
           payment_type: statement_adjustment.payment_type,
           amount: statement_adjustment.amount,
@@ -2396,7 +2385,7 @@ RSpec.describe Events::Record do
 
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.record_statement_adjustment_deleted_event!(author:, statement_adjustment:)
+        Events::Record.record_statement_adjustment_deleted_event!(statement_adjustment:)
         metadata = {
           payment_type: statement_adjustment.payment_type,
           amount: statement_adjustment.amount,
@@ -2424,7 +2413,6 @@ RSpec.describe Events::Record do
         statement.update!(marked_as_paid_at: Time.zone.now)
 
         Events::Record.record_statement_authorised_for_payment_event!(
-          author:,
           statement:,
           happened_at: statement.marked_as_paid_at
         )
@@ -2451,7 +2439,6 @@ RSpec.describe Events::Record do
     it "records an event with the correct values" do
       freeze_time do
         Events::Record.record_statement_marked_payable!(
-          author:,
           statement:
         )
 
@@ -2483,7 +2470,6 @@ RSpec.describe Events::Record do
     it "records an event with the correct values" do
       freeze_time do
         Events::Record.record_lead_provider_delivery_partnership_added_event!(
-          author:,
           delivery_partner:,
           lead_provider:,
           contract_period:,
@@ -2511,7 +2497,6 @@ RSpec.describe Events::Record do
     it "records an event with the correct values" do
       freeze_time do
         Events::Record.record_lead_provider_delivery_partnership_removed_event!(
-          author:,
           delivery_partner:,
           lead_provider:,
           contract_period:
@@ -2536,7 +2521,7 @@ RSpec.describe Events::Record do
 
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.record_framework_agreement_created_event!(author:, framework_agreement:)
+        Events::Record.record_framework_agreement_created_event!(framework_agreement:)
 
         expect(Event.sole).to have_attributes(
           framework_agreement:,
@@ -2556,7 +2541,7 @@ RSpec.describe Events::Record do
 
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.record_framework_agreement_deleted_event!(author:, lead_provider:, contract_period:)
+        Events::Record.record_framework_agreement_deleted_event!(lead_provider:, contract_period:)
 
         expect(Event.sole).to have_attributes(
           lead_provider:,
@@ -2657,7 +2642,7 @@ RSpec.describe Events::Record do
 
       it "records an event with ongoing period message" do
         freeze_time do
-          Events::Record.record_teacher_training_periods_merged!(author:, teacher:, periods:, successor_period:, original_period_associations:)
+          Events::Record.record_teacher_training_periods_merged!(teacher:, periods:, successor_period:, original_period_associations:)
 
           expect(Event.sole).to have_attributes(
             event_type: "teacher_training_periods_merged",
@@ -2678,7 +2663,7 @@ RSpec.describe Events::Record do
     context "when the successor period is finished" do
       it "records an event with between two dates message" do
         freeze_time do
-          Events::Record.record_teacher_training_periods_merged!(author:, teacher:, periods:, successor_period:, original_period_associations:)
+          Events::Record.record_teacher_training_periods_merged!(teacher:, periods:, successor_period:, original_period_associations:)
 
           expect(Event.sole).to have_attributes(
             event_type: "teacher_training_periods_merged",
@@ -2758,7 +2743,7 @@ RSpec.describe Events::Record do
 
       it "records an event with school-led message" do
         freeze_time do
-          Events::Record.record_teacher_training_periods_merged!(author:, teacher:, periods:, successor_period:, original_period_associations:)
+          Events::Record.record_teacher_training_periods_merged!(teacher:, periods:, successor_period:, original_period_associations:)
 
           expect(Event.sole).to have_attributes(
             event_type: "teacher_training_periods_merged",
@@ -2807,7 +2792,7 @@ RSpec.describe Events::Record do
 
       it "records an event with an expression of interest message" do
         freeze_time do
-          Events::Record.record_teacher_training_periods_merged!(author:, teacher:, periods:, successor_period:, original_period_associations:)
+          Events::Record.record_teacher_training_periods_merged!(teacher:, periods:, successor_period:, original_period_associations:)
 
           expect(Event.sole).to have_attributes(
             event_type: "teacher_training_periods_merged",
@@ -2885,7 +2870,7 @@ RSpec.describe Events::Record do
               id: second_period.id }
           ]
 
-          Events::Record.record_teacher_mentorship_periods_merged!(author:, teacher:, periods:, successor_period:)
+          Events::Record.record_teacher_mentorship_periods_merged!(teacher:, periods:, successor_period:)
 
           expect(Event.sole).to have_attributes(
             event_type: "teacher_mentorship_periods_merged",
@@ -2908,7 +2893,7 @@ RSpec.describe Events::Record do
 
       it "records an event with between two dates message" do
         freeze_time do
-          Events::Record.record_teacher_mentorship_periods_merged!(author:, teacher:, periods:, successor_period:)
+          Events::Record.record_teacher_mentorship_periods_merged!(teacher:, periods:, successor_period:)
 
           formatted_periods = [
             { finished_on: Date.new(2025, 6, 30),
@@ -2964,7 +2949,6 @@ RSpec.describe Events::Record do
 
       it "records an event with the correct values" do
         Events::Record.record_teacher_schedule_assigned_to_training_period!(
-          author:,
           training_period:,
           teacher:,
           schedule: training_period.schedule
@@ -2999,7 +2983,6 @@ RSpec.describe Events::Record do
 
       it "records an event with the correct values" do
         Events::Record.record_teacher_schedule_assigned_to_training_period!(
-          author:,
           training_period:,
           teacher:,
           schedule: training_period.schedule
@@ -3049,7 +3032,6 @@ RSpec.describe Events::Record do
       it "records an event with the correct values" do
         freeze_time do
           Events::Record.record_training_period_assigned_to_school_partnership_event!(
-            author:,
             school_partnership:,
             training_period:,
             ect_at_school_period:,
@@ -3102,7 +3084,6 @@ RSpec.describe Events::Record do
       it "records an event with the correct values" do
         freeze_time do
           Events::Record.record_training_period_assigned_to_school_partnership_event!(
-            author:,
             school_partnership:,
             training_period:,
             mentor_at_school_period:,
@@ -3134,7 +3115,7 @@ RSpec.describe Events::Record do
   describe ".record_dfe_user_created_event!" do
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.record_dfe_user_created_event!(author:, user: another_dfe_user, modifications: another_dfe_user.changes)
+        Events::Record.record_dfe_user_created_event!(user: another_dfe_user, modifications: another_dfe_user.changes)
 
         expect(Event.sole).to have_attributes(
           user: another_dfe_user,
@@ -3152,7 +3133,7 @@ RSpec.describe Events::Record do
     it "records an event with the correct values" do
       freeze_time do
         another_dfe_user.name = "Ian William Richardson"
-        Events::Record.record_dfe_user_updated_event!(author:, user: another_dfe_user, modifications: another_dfe_user.changes)
+        Events::Record.record_dfe_user_updated_event!(user: another_dfe_user, modifications: another_dfe_user.changes)
 
         expect(Event.sole).to have_attributes(
           user: another_dfe_user,
@@ -3170,7 +3151,6 @@ RSpec.describe Events::Record do
     it "records an event with a snapshot of the deleted user" do
       freeze_time do
         Events::Record.record_dfe_user_deleted_event!(
-          author:,
           user_name: another_dfe_user.name,
           user_email: another_dfe_user.email,
           user_role: another_dfe_user.role
@@ -3192,6 +3172,7 @@ RSpec.describe Events::Record do
   end
 
   describe ".record_otp_account_locked_event!" do
+    let(:author) { Events::SystemAuthor.new }
     let(:author_params) { { author_type: "system" } }
 
     it "records an event with the correct values" do
@@ -3223,7 +3204,7 @@ RSpec.describe Events::Record do
           "otp_locked_at" => [1.hour.ago, nil],
         }
 
-        Events::Record.record_otp_account_unlocked_event!(author:, user: another_dfe_user, modifications: raw_modifications)
+        Events::Record.record_otp_account_unlocked_event!(user: another_dfe_user, modifications: raw_modifications)
 
         expect(Event.sole).to have_attributes(
           user: another_dfe_user,
@@ -3245,7 +3226,6 @@ RSpec.describe Events::Record do
 
       it "records an event with the correct values" do
         Events::Record.record_admin_data_fix_event!(
-          author:,
           body: "A test reason for the change",
           zendesk_ticket_id: "123456",
           modifications: { "corrected_name" => ["Test", "Test Person"] },
@@ -3282,7 +3262,6 @@ RSpec.describe Events::Record do
 
       it "records an event with the correct values" do
         Events::Record.record_admin_data_fix_event!(
-          author:,
           body: "A test reason for the change",
           zendesk_ticket_id: "123456",
           modifications: { "started_on" => [Date.yesterday, Date.current] },
@@ -3318,7 +3297,6 @@ RSpec.describe Events::Record do
 
       it "records an event with the correct values" do
         Events::Record.record_admin_data_fix_event!(
-          author:,
           body: "A test reason for the change",
           zendesk_ticket_id: "123456",
           modifications: { "name" => ["Test Provider", "Provider A"] },
@@ -3354,7 +3332,6 @@ RSpec.describe Events::Record do
 
       it "records an event with the correct values" do
         Events::Record.record_admin_data_fix_event!(
-          author:,
           body: "A test reason for the change",
           zendesk_ticket_id: "123456",
           modifications: { "vat_rate" => [0.2, 0.125] },
@@ -3391,7 +3368,6 @@ RSpec.describe Events::Record do
 
       it "records an event with the correct values" do
         Events::Record.record_admin_data_fix_event!(
-          author:,
           body: "A test reason for the change",
           zendesk_ticket_id: "123456",
           modifications: {},
@@ -3428,7 +3404,6 @@ RSpec.describe Events::Record do
 
       it "records an event with the correct values" do
         Events::Record.record_admin_data_fix_event!(
-          author:,
           body: "A test reason for the change",
           zendesk_ticket_id: "123456",
           modifications: {},
@@ -3465,7 +3440,7 @@ RSpec.describe Events::Record do
         teacher.mentor_first_became_eligible_for_training_at = Time.zone.now
         raw_modifications = teacher.changes
 
-        Events::Record.record_teacher_set_funding_eligibility_event!(author:, teacher:, teacher_type: "Mentor", happened_at:, modifications: raw_modifications)
+        Events::Record.record_teacher_set_funding_eligibility_event!(teacher:, teacher_type: "Mentor", happened_at:, modifications: raw_modifications)
 
         expect(Event.sole).to have_attributes(
           **author_params,
@@ -3491,7 +3466,7 @@ RSpec.describe Events::Record do
         teacher.mentor_became_ineligible_for_funding_reason = "completed_declaration_received"
         raw_modifications = teacher.changes
 
-        Events::Record.record_mentor_completion_status_change!(author:, teacher:, training_period:, declaration:, modifications: raw_modifications, happened_at:)
+        Events::Record.record_mentor_completion_status_change!(teacher:, training_period:, declaration:, modifications: raw_modifications, happened_at:)
 
         expect(Event.sole).to have_attributes(
           **author_params,
@@ -3524,7 +3499,6 @@ RSpec.describe Events::Record do
       freeze_time
 
       Events::Record.record_teacher_declaration_voided!(
-        author:,
         teacher:,
         training_period:,
         declaration:
@@ -3557,7 +3531,6 @@ RSpec.describe Events::Record do
       freeze_time
 
       Events::Record.record_teacher_declaration_awaiting_clawback!(
-        author:,
         teacher:,
         training_period:,
         declaration:
@@ -3590,7 +3563,6 @@ RSpec.describe Events::Record do
       freeze_time
 
       Events::Record.record_teacher_declaration_eligible!(
-        author:,
         teacher:,
         training_period:,
         declaration:
@@ -3616,7 +3588,7 @@ RSpec.describe Events::Record do
 
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.record_school_induction_tutor_confirmed_event!(author:, school:, name:, email:, contract_period_year:)
+        Events::Record.record_school_induction_tutor_confirmed_event!(school:, name:, email:, contract_period_year:)
 
         expect(Event.sole).to have_attributes(
           school:,
@@ -3638,7 +3610,7 @@ RSpec.describe Events::Record do
 
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.record_school_induction_tutor_updated_event!(author:, school:, old_name:, new_name:, new_email:, contract_period_year:)
+        Events::Record.record_school_induction_tutor_updated_event!(school:, old_name:, new_name:, new_email:, contract_period_year:)
 
         expect(Event.sole).to have_attributes(
           school:,
@@ -3653,6 +3625,7 @@ RSpec.describe Events::Record do
   end
 
   describe ".record_school_eligibility_changed_event!" do
+    let(:author) { Events::SystemAuthor.new }
     let(:gias_school) { FactoryBot.create(:gias_school, name: "New School") }
     let(:school) { FactoryBot.create(:school, urn: gias_school.urn, gias_school:) }
     let(:modifications) do
@@ -3665,7 +3638,6 @@ RSpec.describe Events::Record do
     it "records an event with the correct values" do
       freeze_time do
         Events::Record.record_school_eligibility_changed_event!(
-          author: Events::SystemAuthor.new,
           school:,
           school_name: school.name,
           eligibility: true,
@@ -3696,7 +3668,7 @@ RSpec.describe Events::Record do
 
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.record_declaration_created_event!(author:, teacher:, lead_provider:, declaration:)
+        Events::Record.record_declaration_created_event!(teacher:, lead_provider:, declaration:)
 
         expect(Event.sole).to have_attributes(
           **author_params,
@@ -3726,7 +3698,6 @@ RSpec.describe Events::Record do
       freeze_time
 
       Events::Record.record_teacher_declaration_payable!(
-        author:,
         teacher:,
         training_period:,
         declaration:
@@ -3757,7 +3728,6 @@ RSpec.describe Events::Record do
       teacher_full_name = "#{teacher.trs_first_name} #{teacher.trs_last_name}"
 
       Events::Record.record_teacher_declaration_paid!(
-        author:,
         teacher:,
         training_period:,
         declaration:
@@ -3788,7 +3758,6 @@ RSpec.describe Events::Record do
       teacher_full_name = "#{teacher.trs_first_name} #{teacher.trs_last_name}"
 
       Events::Record.record_teacher_declaration_clawed_back!(
-        author:,
         teacher:,
         training_period:,
         declaration:
@@ -3816,8 +3785,7 @@ RSpec.describe Events::Record do
         Events::Record.record_teacher_appropriate_body_changed!(
           ect_at_school_period:,
           old_appropriate_body_period:,
-          new_appropriate_body_period:,
-          author:
+          new_appropriate_body_period:
         )
 
         expect(Event.sole).to have_attributes(
@@ -3840,8 +3808,7 @@ RSpec.describe Events::Record do
           Events::Record.record_teacher_appropriate_body_changed!(
             ect_at_school_period:,
             old_appropriate_body_period:,
-            new_appropriate_body_period:,
-            author:
+            new_appropriate_body_period:
           )
 
           expect(Event.sole).to have_attributes(
@@ -3870,11 +3837,12 @@ RSpec.describe Events::Record do
         dfe_sign_in_roles: %w[SchoolUser]
       )
     end
+    let(:author) { school_user }
     let(:school_author_params) { { author_email: school_user.email, author_name: school_user.name, author_type: "school_user" } }
 
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.record_school_user_signs_in_event!(author: school_user, school:)
+        Events::Record.record_school_user_signs_in_event!(school:)
 
         expect(Event.sole).to have_attributes(
           school:,
@@ -3892,7 +3860,7 @@ RSpec.describe Events::Record do
 
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.record_delivery_partner_created_event!(author:, delivery_partner:)
+        Events::Record.record_delivery_partner_created_event!(delivery_partner:)
 
         expect(Event.sole).to have_attributes(
           delivery_partner:,
@@ -3911,7 +3879,6 @@ RSpec.describe Events::Record do
     it "records an event with the correct values" do
       freeze_time do
         Events::Record.record_delivery_partner_name_changed_event!(
-          author:,
           delivery_partner:,
           from: "Alpha",
           to: "Beta"
@@ -3937,7 +3904,6 @@ RSpec.describe Events::Record do
       freeze_time
 
       Events::Record.record_contract_period_added_event!(
-        author:,
         contract_period:
       )
 
@@ -3972,7 +3938,6 @@ RSpec.describe Events::Record do
       raw_modifications = contract_period.changes
 
       Events::Record.record_contract_period_updated_event!(
-        author:,
         contract_period:,
         modifications: raw_modifications
       )
@@ -3996,7 +3961,7 @@ RSpec.describe Events::Record do
 
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.record_statement_created_event!(author:, statement:)
+        Events::Record.record_statement_created_event!(statement:)
 
         expect(Event.sole).to have_attributes(
           heading: "Statement created: #{Statements::Period.for(statement)} #{statement.fee_type} for #{statement.framework_agreement.lead_provider.name}",
@@ -4019,7 +3984,7 @@ RSpec.describe Events::Record do
         statement.month = statement.month == 12 ? 1 : statement.month + 1
         raw_modifications = statement.changes
 
-        Events::Record.record_statement_updated_event!(author:, statement:, modifications: raw_modifications)
+        Events::Record.record_statement_updated_event!(statement:, modifications: raw_modifications)
 
         expect(Event.sole).to have_attributes(
           heading: "Statement updated: #{Statements::Period.for(statement)} #{statement.fee_type} for #{statement.framework_agreement.lead_provider.name}",
@@ -4044,7 +4009,6 @@ RSpec.describe Events::Record do
         modifications = statement.attributes.transform_values { |value| [value, nil] }
 
         Events::Record.record_statement_deleted_event!(
-          author:,
           framework_agreement:,
           modifications:,
           heading: "Statement deleted"
@@ -4068,7 +4032,7 @@ RSpec.describe Events::Record do
 
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.record_schedule_added_event!(author:, schedule:)
+        Events::Record.record_schedule_added_event!(schedule:)
 
         expect(Event.sole).to have_attributes(
           contract_period:,
@@ -4087,7 +4051,7 @@ RSpec.describe Events::Record do
 
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.record_schedule_deleted_event!(author:, schedule:)
+        Events::Record.record_schedule_deleted_event!(schedule:)
 
         expect(Event.sole).to have_attributes(
           contract_period:,
@@ -4107,7 +4071,7 @@ RSpec.describe Events::Record do
 
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.record_milestone_added_event!(author:, milestone:)
+        Events::Record.record_milestone_added_event!(milestone:)
 
         expect(Event.sole).to have_attributes(
           contract_period:,
@@ -4127,7 +4091,7 @@ RSpec.describe Events::Record do
 
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.record_milestone_deleted_event!(author:, milestone:)
+        Events::Record.record_milestone_deleted_event!(milestone:)
 
         expect(Event.sole).to have_attributes(
           contract_period:,
@@ -4148,7 +4112,7 @@ RSpec.describe Events::Record do
 
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.record_school_opened_event!(author:, school:, gias_school:)
+        Events::Record.record_school_opened_event!(school:, gias_school:)
 
         metadata = {
           gias_school_name: "Springfield Elementary",
@@ -4173,7 +4137,7 @@ RSpec.describe Events::Record do
 
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.record_school_closed_event!(author:, school:, gias_school:)
+        Events::Record.record_school_closed_event!(school:, gias_school:)
         metadata = {
           gias_school_name: "Springfield Elementary",
           gias_school_urn: 123_456
@@ -4205,7 +4169,7 @@ RSpec.describe Events::Record do
           new_gias_school_urn: 123_456
         }
 
-        Events::Record.record_school_changed_event!(author:, school:, old_gias_school:, new_gias_school:)
+        Events::Record.record_school_changed_event!(school:, old_gias_school:, new_gias_school:)
 
         expect(Event.sole).to have_attributes(
           school:,
@@ -4234,7 +4198,7 @@ RSpec.describe Events::Record do
 
         }
 
-        Events::Record.record_school_merged_event!(author:, school:, predecessor_gias_school:, successor_gias_school:)
+        Events::Record.record_school_merged_event!(school:, predecessor_gias_school:, successor_gias_school:)
 
         expect(Event.sole).to have_attributes(
           school:,
@@ -4265,7 +4229,7 @@ RSpec.describe Events::Record do
     describe ".record_contract_created_event!" do
       it "records an event with the correct values" do
         freeze_time do
-          Events::Record.record_contract_created_event!(author:, contract:)
+          Events::Record.record_contract_created_event!(contract:)
 
           expect(Event.sole).to have_attributes(
             framework_agreement:,
@@ -4289,7 +4253,7 @@ RSpec.describe Events::Record do
 
       it "records an event with the correct values" do
         freeze_time do
-          Events::Record.record_contract_updated_event!(author:, contract:, modifications:)
+          Events::Record.record_contract_updated_event!(contract:, modifications:)
 
           expect(Event.sole).to have_attributes(
             framework_agreement:,
@@ -4311,7 +4275,7 @@ RSpec.describe Events::Record do
     describe ".record_contract_deleted_event!" do
       it "records an event with the correct values" do
         freeze_time do
-          Events::Record.record_contract_deleted_event!(author:, contract:, framework_agreement:)
+          Events::Record.record_contract_deleted_event!(contract:, framework_agreement:)
 
           expect(Event.sole).to have_attributes(
             framework_agreement:,
@@ -4331,7 +4295,7 @@ RSpec.describe Events::Record do
 
     it "records an event with the correct values" do
       freeze_time do
-        Events::Record.record_framework_agreement_band_added_event!(author:, band:)
+        Events::Record.record_framework_agreement_band_added_event!(band:)
 
         framework_agreement = band.framework_agreement
         lead_provider = framework_agreement.lead_provider
@@ -4364,7 +4328,7 @@ RSpec.describe Events::Record do
         contract_period = framework_agreement.contract_period
         heading = "Band #{band.letter} updated for #{lead_provider.name} for #{contract_period.year}"
 
-        Events::Record.record_framework_agreement_band_updated_event!(author:, band:, modifications: raw_modifications)
+        Events::Record.record_framework_agreement_band_updated_event!(band:, modifications: raw_modifications)
 
         expect(Event.sole).to have_attributes(
           heading:,
@@ -4390,7 +4354,6 @@ RSpec.describe Events::Record do
         heading = "Band C deleted for #{lead_provider.name} for #{contract_period.year}"
 
         Events::Record.record_framework_agreement_band_deleted_event!(
-          author:,
           framework_agreement:,
           band_letter: "C"
         )

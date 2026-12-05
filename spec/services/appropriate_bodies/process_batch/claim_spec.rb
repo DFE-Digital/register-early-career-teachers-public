@@ -1,6 +1,6 @@
 RSpec.describe AppropriateBodies::ProcessBatch::Claim do
   subject(:service) do
-    described_class.new(pending_induction_submission_batch:, author:)
+    described_class.new(pending_induction_submission_batch:)
   end
 
   let(:author) do
@@ -264,11 +264,9 @@ RSpec.describe AppropriateBodies::ProcessBatch::Claim do
 
     describe "#complete!" do
       it "enqueues a job to complete the submission" do
-        expect { service.complete! }.to have_enqueued_job(AppropriateBodies::ProcessBatch::RegisterECTJob).with(
-          submission.id,
-          author.email,
-          author.name
-        )
+        expect { service.complete! }
+          .to have_enqueued_job(AppropriateBodies::ProcessBatch::RegisterECTJob)
+          .with(submission.id)
       end
     end
   end

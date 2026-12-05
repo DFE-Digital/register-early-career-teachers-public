@@ -7,13 +7,12 @@ module Admin
           class ScheduleNotFoundError < StandardError; end
           class FrameworkAgreementNotFoundError < StandardError; end
 
-          attr_reader :training_period, :contract_period, :school_partnership, :author
+          attr_reader :training_period, :contract_period, :school_partnership
 
-          def initialize(training_period:, contract_period:, school_partnership:, author:)
+          def initialize(training_period:, contract_period:, school_partnership:)
             @training_period = training_period
             @contract_period = contract_period
             @school_partnership = school_partnership
-            @author = author
           end
 
           def change_contract_period!
@@ -62,14 +61,12 @@ module Admin
           def finish_training_period!
             if training_period.for_ect?
               ::TrainingPeriods::Finish.ect_training(
-                author:,
                 training_period:,
                 ect_at_school_period: training_period.at_school_period,
                 finished_on: Date.yesterday
               ).finish!
             elsif training_period.for_mentor?
               ::TrainingPeriods::Finish.mentor_training(
-                author:,
                 training_period:,
                 mentor_at_school_period: training_period.at_school_period,
                 finished_on: Date.yesterday
@@ -86,8 +83,7 @@ module Admin
               finished_on:,
               school_partnership: replacement_school_partnership,
               expression_of_interest: replacement_expression_of_interest,
-              schedule: equivalent_schedule,
-              author:
+              schedule: equivalent_schedule
             ).call
           end
 
@@ -114,7 +110,6 @@ module Admin
 
           def record_contract_period_changed_event!(new_training_period:)
             ::Events::Record.record_teacher_contract_period_changed_event!(
-              author:,
               original_training_period: training_period,
               new_training_period:,
               teacher: training_period.teacher,

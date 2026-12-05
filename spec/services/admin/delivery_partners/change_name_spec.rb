@@ -2,8 +2,7 @@ RSpec.describe Admin::DeliveryPartners::ChangeName do
   subject(:service) do
     described_class.new(
       delivery_partner:,
-      proposed_name:,
-      author:
+      proposed_name:
     )
   end
 

@@ -2,14 +2,11 @@ module Induction::Periods
   class CreateInductionPeriod
     attr_reader :induction_period,
                 :event,
-                :teacher,
-                :author
+                :teacher
 
-    # @param author [Sessions::User]
     # @param teacher [Teacher]
     # @param params [ActionController::Parameters]
-    def initialize(author:, teacher:, params:)
-      @author = author
+    def initialize(teacher:, params:)
       @teacher = teacher
       @induction_period = InductionPeriod.new(params.merge(teacher:))
     end
@@ -42,7 +39,6 @@ module Induction::Periods
       return false unless induction_period.persisted?
 
       Events::Record.record_induction_period_opened_event!(
-        author:,
         teacher:,
         appropriate_body_period: induction_period.appropriate_body_period,
         induction_period:,
@@ -60,10 +56,7 @@ module Induction::Periods
     end
 
     def set_eligibility_for_funding!
-      Teachers::SetECTFundingEligibility.new(
-        teacher:,
-        author:
-      ).set!
+      Teachers::SetECTFundingEligibility.new(teacher:).set!
     end
   end
 end

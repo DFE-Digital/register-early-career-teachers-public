@@ -29,7 +29,6 @@ module Admin::Finance
 
     def create
       @contract_period = ContractPeriods::Create.new(
-        author: current_user,
         params: contract_period_params
       ).create!
 
@@ -49,7 +48,6 @@ module Admin::Finance
 
     def update
       ContractPeriods::Update.new(
-        author: current_user,
         contract_period: @contract_period,
         params: contract_period_params
       ).update!

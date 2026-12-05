@@ -1,6 +1,6 @@
 describe Induction::Extensions::Manage do
   subject(:service) do
-    described_class.new(author:, teacher:, appropriate_body_period:)
+    described_class.new(teacher:, appropriate_body_period:)
   end
 
   let(:author) do

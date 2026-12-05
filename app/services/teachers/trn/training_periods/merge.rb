@@ -85,7 +85,6 @@ module Teachers
           return if original_school_partnership_id == school_partnership.id
 
           Events::Record.record_training_period_assigned_to_school_partnership_event!(
-            author:,
             training_period:,
             ect_at_school_period: training_period.ect_at_school_period,
             mentor_at_school_period: training_period.mentor_at_school_period,

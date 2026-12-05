@@ -5,8 +5,7 @@ module Admin
 
       def show
         register_ect = Admin::ImportECT::RegisterECT.new(
-          pending_induction_submission: @pending_induction_submission,
-          author: current_user
+          pending_induction_submission: @pending_induction_submission
         )
 
         if register_ect.register

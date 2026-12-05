@@ -1,5 +1,5 @@
 describe FrameworkAgreements::CascadeDelete do
-  subject(:service) { described_class.new(framework_agreement:, author:) }
+  subject(:service) { described_class.new(framework_agreement:) }
 
   let(:contract_period) { FactoryBot.create(:contract_period, :next) }
   let(:framework_agreement) { FactoryBot.create(:framework_agreement, contract_period:) }

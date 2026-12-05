@@ -3,8 +3,7 @@ RSpec.describe Schools::AssignMentor do
     described_class.new(
       ect_at_school_period: mentee,
       mentor_at_school_period: new_mentor,
-      mentor_is_transferring_schools:,
-      author:
+      mentor_is_transferring_schools:
     )
   end
 

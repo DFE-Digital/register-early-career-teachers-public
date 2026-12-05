@@ -5,8 +5,7 @@ RSpec.describe Schools::ECTs::TeacherLeavingWizard::ConfirmationStep do
     instance_double(
       Schools::ECTs::TeacherLeavingWizard::Wizard,
       store:,
-      ect_at_school_period:,
-      author:
+      ect_at_school_period:
     )
   end
 

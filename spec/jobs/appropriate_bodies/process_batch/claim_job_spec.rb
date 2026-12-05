@@ -1,11 +1,11 @@
 RSpec.describe AppropriateBodies::ProcessBatch::ClaimJob, type: :job do
+  include Testing::Authorable::AppropriateBody
+
   subject(:perform_claim_job) do
-    described_class.perform_now(pending_induction_submission_batch, author.email, author.name)
+    described_class.perform_now(pending_induction_submission_batch)
   end
 
   include_context "test TRS API returns a teacher"
-
-  let(:author) { FactoryBot.create(:user, name: "Barry Cryer", email: "barry.cryer@education.gov.uk") }
 
   let(:appropriate_body_period) { FactoryBot.create(:appropriate_body_period) }
   let(:pending_induction_submission_batch) do
@@ -35,15 +35,15 @@ RSpec.describe AppropriateBodies::ProcessBatch::ClaimJob, type: :job do
         ).from_channel(pending_induction_submission_batch).exactly(10).times
       end
     end
-  end
 
-  context "with invalid data" do
-    include_context "1 valid and 1 invalid claim"
+    context "with invalid data" do
+      include_context "1 valid and 1 invalid claim"
 
-    it "captures error messages" do
-      perform_claim_job
-      expect(submissions.without_errors.count).to eq(1)
-      expect(submissions.with_errors.count).to eq(1)
+      it "captures error messages" do
+        perform_claim_job
+        expect(submissions.without_errors.count).to eq(1)
+        expect(submissions.with_errors.count).to eq(1)
+      end
     end
   end
 end

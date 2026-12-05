@@ -3,7 +3,6 @@ RSpec.describe Admin::RevertClaim do
     described_class.new(
       appropriate_body_period:,
       teacher:,
-      author:,
       induction_period:
     )
   end

@@ -1,4 +1,6 @@
 RSpec.describe "Statements API", type: :request do
+  include Testing::Authorable::LeadProviderAPI
+
   let(:framework_agreement) { FactoryBot.create(:framework_agreement) }
   let(:lead_provider) { framework_agreement.lead_provider }
   let(:serializer) { API::V3::StatementSerializer }

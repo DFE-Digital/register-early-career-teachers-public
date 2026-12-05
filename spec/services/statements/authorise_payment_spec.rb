@@ -1,5 +1,5 @@
 RSpec.describe Statements::AuthorisePayment do
-  subject { described_class.new(statement:, author:) }
+  subject { described_class.new(statement:) }
 
   let(:user)      { FactoryBot.create(:user, :finance) }
   let(:author)    { Sessions::Users::DfEPersona.new(email: user.email) }
@@ -13,7 +13,7 @@ RSpec.describe Statements::AuthorisePayment do
       FactoryBot.create(:statement, :paid)
       instance = instance_double(described_class)
 
-      allow(described_class).to receive(:new).with(statement:, author: an_instance_of(Events::SystemAuthor)).and_return(instance)
+      allow(described_class).to receive(:new).with(statement:).and_return(instance)
       expect(instance).to receive(:report_invalid_declarations).once
 
       described_class.check_payable_statements_for_errors

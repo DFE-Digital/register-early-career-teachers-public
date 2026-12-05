@@ -8,8 +8,7 @@ RSpec.describe Admin::Teachers::TrainingPeriods::ChangeContractPeriodWizard::Che
       partnership_selection_step_required?: partnership_selection_step_required,
       training_period:,
       selected_contract_period:,
-      selected_school_partnership:,
-      author:
+      selected_school_partnership:
     )
   end
   let(:store) { FactoryBot.build(:session_repository) }
@@ -44,8 +43,7 @@ RSpec.describe Admin::Teachers::TrainingPeriods::ChangeContractPeriodWizard::Che
       allow(service_class).to receive(:new).with(
         training_period:,
         contract_period: selected_contract_period,
-        school_partnership: selected_school_partnership,
-        author:
+        school_partnership: selected_school_partnership
       ).and_return(change_service)
     end
 

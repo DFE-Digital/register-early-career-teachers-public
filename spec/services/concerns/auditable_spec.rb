@@ -17,16 +17,16 @@ RSpec.describe Auditable do
   context "without arguments" do
     subject(:service) { auditable_service.new }
 
+    let(:author) { nil }
+
     it do
       expect(service).to be_invalid
-      expect(service.errors.messages).to eq({ author: ["can't be blank"] })
+      expect(service.errors.messages).to eq({ base: ["Author must not be a system author"] })
     end
   end
 
   context "with author" do
-    subject(:service) do
-      auditable_service.new(author:)
-    end
+    subject(:service) { auditable_service.new }
 
     it "requires either a note or support ticket" do
       expect(service).to be_invalid
@@ -36,19 +36,18 @@ RSpec.describe Auditable do
 
   describe "#note" do
     subject(:service) do
-      auditable_service.new(author:, note: "Context message")
+      auditable_service.new(note: "Context message")
     end
 
     it "saves the note" do
       expect(service).to be_valid
-      expect(service.author).to eq(author)
       expect(service.note).to eq("Context message")
     end
   end
 
   describe "#zendesk_ticket_id" do
     subject(:service) do
-      auditable_service.new(author:, zendesk_ticket_id: "#123456")
+      auditable_service.new(zendesk_ticket_id: "#123456")
     end
 
     it "saves the normalized ticket number" do

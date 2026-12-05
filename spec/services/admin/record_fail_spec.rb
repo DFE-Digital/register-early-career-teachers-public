@@ -16,7 +16,6 @@ RSpec.describe Admin::RecordFail do
       described_class.new(
         teacher:,
         appropriate_body_period:,
-        author:,
         note:,
         zendesk_ticket_id: "#123456"
       )

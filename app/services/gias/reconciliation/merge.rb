@@ -67,8 +67,7 @@ module GIAS::Reconciliation
         school: successor_school,
         successor_gias_school: successor,
         predecessor_gias_school: gias_school,
-        happened_at: closed_on,
-        author:
+        happened_at: closed_on
       )
     end
 
@@ -76,8 +75,7 @@ module GIAS::Reconciliation
       Events::Record.record_school_opened_event!(
         school: successor.school,
         gias_school: successor,
-        happened_at: closed_on,
-        author:
+        happened_at: closed_on
       )
     end
 
@@ -86,7 +84,5 @@ module GIAS::Reconciliation
 
     delegate :school, :closed_on, :successor, to: :gias_school
     delegate :mentor_teachers, to: :school, prefix: false
-
-    def author = Events::SystemAuthor.new
   end
 end

@@ -1,11 +1,10 @@
 module ECTAtSchoolPeriods
   class Finish
-    attr_reader :ect_at_school_period, :finished_on, :author, :reported_by_school_id
+    attr_reader :ect_at_school_period, :finished_on, :reported_by_school_id
 
-    def initialize(ect_at_school_period:, finished_on:, author:, reported_by_school_id: nil, record_event: true)
+    def initialize(ect_at_school_period:, finished_on:, reported_by_school_id: nil, record_event: true)
       @ect_at_school_period = ect_at_school_period
       @finished_on = finished_on
-      @author = author
       @reported_by_school_id = reported_by_school_id
       @record_event = record_event
       @training_period = ect_at_school_period.current_or_next_training_period if unstarted_training_periods.none?
@@ -43,7 +42,6 @@ module ECTAtSchoolPeriods
       return unless record_event?
 
       Events::Record.record_teacher_left_school_as_ect!(
-        author:,
         ect_at_school_period:,
         happened_at: finished_on,
         **event_params
@@ -66,7 +64,7 @@ module ECTAtSchoolPeriods
 
       return if mentorship_period.finished_on.present? && mentorship_period.finished_on <= finished_on
 
-      MentorshipPeriods::Finish.new(author:, mentorship_period:, finished_on:, record_event: record_event?).finish!
+      MentorshipPeriods::Finish.new(mentorship_period:, finished_on:, record_event: record_event?).finish!
     end
 
     def finish_training_period!
@@ -79,7 +77,7 @@ module ECTAtSchoolPeriods
 
       return if training_period.finished_on.present? && training_period.finished_on <= finished_on
 
-      TrainingPeriods::Finish.ect_training(author:, training_period:, ect_at_school_period:, finished_on:, record_event: record_event?).finish!
+      TrainingPeriods::Finish.ect_training(training_period:, ect_at_school_period:, finished_on:, record_event: record_event?).finish!
     end
 
     def destroy_unstarted_training_periods!

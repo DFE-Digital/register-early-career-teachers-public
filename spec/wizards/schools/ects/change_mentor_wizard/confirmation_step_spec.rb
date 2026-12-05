@@ -5,7 +5,6 @@ describe Schools::ECTs::ChangeMentorWizard::ConfirmationStep, type: :model do
     Schools::ECTs::ChangeMentorWizard::Wizard.new(
       current_step: :confirmation,
       step_params: ActionController::Parameters.new(confirmation: params),
-      author:,
       store:,
       ect_at_school_period:
     )

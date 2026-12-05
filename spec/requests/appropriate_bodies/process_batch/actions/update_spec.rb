@@ -1,4 +1,6 @@
 RSpec.describe "Appropriate Body bulk actions confirmation", type: :request do
+  include Testing::Authorable::AppropriateBody
+
   let(:appropriate_body_period) { FactoryBot.create(:appropriate_body_period) }
   let!(:user) { sign_in_as(:appropriate_body_user, appropriate_body: appropriate_body_period) }
   let(:batch) do
@@ -15,9 +17,10 @@ RSpec.describe "Appropriate Body bulk actions confirmation", type: :request do
       include_context "2 valid actions"
 
       it "enqueues a job" do
-        expect {
-          put ab_batch_action_path(batch)
-        }.to have_enqueued_job(AppropriateBodies::ProcessBatch::ActionJob).with(batch, user.email, user.name).exactly(1).times
+        expect { put ab_batch_action_path(batch) }
+          .to have_enqueued_job(AppropriateBodies::ProcessBatch::ActionJob)
+          .with(batch)
+          .exactly(1).times
       end
 
       it "records an upload completed event" do
@@ -35,13 +38,13 @@ RSpec.describe "Appropriate Body bulk actions confirmation", type: :request do
       end
 
       it "prevents duplicates" do
-        expect {
-          put ab_batch_action_path(batch)
-        }.to have_enqueued_job(AppropriateBodies::ProcessBatch::ActionJob).with(batch, user.email, user.name)
+        expect { put ab_batch_action_path(batch) }
+          .to have_enqueued_job(AppropriateBodies::ProcessBatch::ActionJob)
+          .with(batch)
+          .exactly(1).times
 
-        expect {
-          put ab_batch_action_path(batch)
-        }.not_to have_enqueued_job(AppropriateBodies::ProcessBatch::ActionJob)
+        expect { put ab_batch_action_path(batch) }
+          .not_to have_enqueued_job(AppropriateBodies::ProcessBatch::ActionJob)
       end
     end
   end

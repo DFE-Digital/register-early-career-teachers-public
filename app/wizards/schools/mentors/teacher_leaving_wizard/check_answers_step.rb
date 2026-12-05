@@ -57,7 +57,6 @@ module Schools
           MentorAtSchoolPeriods::Finish.new(
             teacher: mentor_at_school_period.teacher,
             finished_on:,
-            author:,
             reported_by_school_id: mentor_at_school_period.school_id
           ).finish_periods_at_reported_school!
         end

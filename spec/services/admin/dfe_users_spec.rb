@@ -1,6 +1,6 @@
 RSpec.describe Admin::DfEUsers do
   describe "#remove_user" do
-    subject(:remove_user) { described_class.new(author:).remove_user(user.id) }
+    subject(:remove_user) { described_class.new.remove_user(user.id) }
 
     let!(:author_user) { FactoryBot.create(:user, :user_manager) }
     let(:author) { Sessions::Users::DfEPersona.new(email: author_user.email) }
@@ -31,7 +31,6 @@ RSpec.describe Admin::DfEUsers do
       expect(Events::Record)
         .to have_received(:record_dfe_user_deleted_event!)
         .with(
-          author:,
           user_name: user.name,
           user_email: user.email,
           user_role: user.role

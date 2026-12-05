@@ -24,7 +24,6 @@ module Admin::DataFixesWizard
       end
     end
 
-    delegate :author, to: :wizard
     delegate :processed_changes, to: :store
 
   private
@@ -32,7 +31,6 @@ module Admin::DataFixesWizard
     def record_event!(result)
       saved_change = result.saved_change
       Events::Record.record_admin_data_fix_event!(
-        author:,
         body: note,
         zendesk_ticket_id:,
         modifications: saved_change&.fetch(:changes),

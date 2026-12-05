@@ -1,4 +1,6 @@
 RSpec.describe GIAS::Reconciliation::Close do
+  include Testing::Authorable::System
+
   describe "#close" do
     subject(:service) { described_class.new(gias_school).close! }
 

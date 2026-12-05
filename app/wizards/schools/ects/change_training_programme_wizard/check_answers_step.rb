@@ -42,23 +42,18 @@ module Schools
         def switch_training_programme_to_provider_led!
           ECTAtSchoolPeriods::SwitchTraining.to_provider_led(
             ect_at_school_period,
-            author:,
             lead_provider:
           )
         end
 
         def switch_training_programme_to_school_led!
-          ECTAtSchoolPeriods::SwitchTraining.to_school_led(
-            ect_at_school_period,
-            author:
-          )
+          ECTAtSchoolPeriods::SwitchTraining.to_school_led(ect_at_school_period)
         end
 
         def record_training_programme_updated_event!(old_training_programme:)
           Events::Record.record_teacher_training_programme_updated_event!(
             old_training_programme:,
             new_training_programme:,
-            author:,
             ect_at_school_period:,
             school: ect_at_school_period.school,
             teacher: ect_at_school_period.teacher,

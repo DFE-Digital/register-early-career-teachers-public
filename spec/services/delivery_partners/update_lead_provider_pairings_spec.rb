@@ -16,8 +16,7 @@ RSpec.describe DeliveryPartners::UpdateLeadProviderPairings do
     described_class.new(
       delivery_partner:,
       contract_period:,
-      framework_agreement_ids: new_framework_agreement_ids,
-      author:
+      framework_agreement_ids: new_framework_agreement_ids
     )
   end
 

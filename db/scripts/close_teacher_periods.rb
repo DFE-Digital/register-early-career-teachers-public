@@ -2,18 +2,18 @@
 #
 def close_teacher_periods(trns:, author_email:, finished_on: Date.current)
   ActiveRecord::Base.transaction do
-    author = Sessions::Users::DfEUser.new(email: author_email)
+    Current.set(author: Sessions::Users::DfEUser.new(email: author_email)) do
+      trns.each do |trn|
+        teacher = Teacher.find_by!(trn:)
 
-    trns.each do |trn|
-      teacher = Teacher.find_by!(trn:)
+        # ect_at_school_periods + associated periods
+        teacher.ect_at_school_periods.unfinished.each do |period|
+          ECTAtSchoolPeriods::Finish.new(ect_at_school_period: period, finished_on:).finish!
+        end
 
-      # ect_at_school_periods + associated periods
-      teacher.ect_at_school_periods.unfinished.each do |period|
-        ECTAtSchoolPeriods::Finish.new(ect_at_school_period: period, finished_on:, author:).finish!
+        # mentor_at_school_periods + associated periods
+        MentorAtSchoolPeriods::Finish.new(teacher:, finished_on:).finish_periods_at_all_schools!
       end
-
-      # mentor_at_school_periods + associated periods
-      MentorAtSchoolPeriods::Finish.new(teacher:, finished_on:, author:).finish_periods_at_all_schools!
     end
   end
 end

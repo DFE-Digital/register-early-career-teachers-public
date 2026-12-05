@@ -58,7 +58,6 @@ module Statements
 
     def record_declaration_payable_event!(declaration)
       Events::Record.record_teacher_declaration_payable!(
-        author: Events::SystemAuthor.new,
         teacher: declaration.training_period.teacher,
         training_period: declaration.training_period,
         declaration:
@@ -66,10 +65,7 @@ module Statements
     end
 
     def record_statement_payable_event!
-      Events::Record.record_statement_marked_payable!(
-        author: Events::SystemAuthor.new,
-        statement:
-      )
+      Events::Record.record_statement_marked_payable!(statement:)
     end
   end
 end

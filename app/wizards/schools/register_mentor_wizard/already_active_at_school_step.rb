@@ -11,8 +11,7 @@ module Schools
         mentor.update!(already_active_at_school: true)
         AssignMentor.new(
           ect_at_school_period: ect,
-          mentor_at_school_period: mentor.active_record_at_school,
-          author:
+          mentor_at_school_period: mentor.active_record_at_school
         ).assign!
       end
     end

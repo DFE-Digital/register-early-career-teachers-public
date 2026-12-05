@@ -20,8 +20,7 @@ RSpec.describe Schools::AssignExistingMentorWizard::ReviewMentorEligibilityStep 
   let(:wizard) do
     instance_double(
       Schools::AssignExistingMentorWizard::Wizard,
-      context:,
-      author:
+      context:
     )
   end
 
@@ -38,7 +37,6 @@ RSpec.describe Schools::AssignExistingMentorWizard::ReviewMentorEligibilityStep 
       instance_double(
         Schools::AssignExistingMentorWizard::Wizard,
         context:,
-        author:,
         store:,
         valid_step?: true
       )

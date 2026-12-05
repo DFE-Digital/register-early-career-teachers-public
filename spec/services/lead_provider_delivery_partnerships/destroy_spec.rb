@@ -1,5 +1,5 @@
 describe LeadProviderDeliveryPartnerships::Destroy do
-  subject(:service) { described_class.new(author:, lead_provider_delivery_partnership:) }
+  subject(:service) { described_class.new(lead_provider_delivery_partnership:) }
 
   let(:user) { FactoryBot.create(:user, :admin) }
   let(:author) { Sessions::Users::DfEPersona.new(email: user.email) }

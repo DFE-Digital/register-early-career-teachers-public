@@ -2,10 +2,9 @@ module LeadProviderDeliveryPartnerships
   class Destroy
     class DeletionError < StandardError; end
 
-    attr_reader :lead_provider_delivery_partnership, :author
+    attr_reader :lead_provider_delivery_partnership
 
-    def initialize(author:, lead_provider_delivery_partnership:)
-      @author = author
+    def initialize(lead_provider_delivery_partnership:)
       @lead_provider_delivery_partnership = lead_provider_delivery_partnership
     end
 
@@ -20,7 +19,6 @@ module LeadProviderDeliveryPartnerships
         lead_provider_delivery_partnership.destroy!
 
         Events::Record.record_lead_provider_delivery_partnership_removed_event!(
-          author:,
           delivery_partner:,
           lead_provider:,
           contract_period:

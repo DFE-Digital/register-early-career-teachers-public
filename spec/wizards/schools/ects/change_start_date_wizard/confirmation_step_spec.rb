@@ -8,7 +8,6 @@ RSpec.describe Schools::ECTs::ChangeStartDateWizard::ConfirmationStep,
       step_params: ActionController::Parameters.new(
         confirmation: {}
       ),
-      author:,
       store:,
       ect_at_school_period:
     )

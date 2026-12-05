@@ -5,8 +5,7 @@ RSpec.describe SchoolPartnerships::AssignTrainingPeriods do
         school_partnership:,
         school:,
         lead_provider:,
-        contract_period:,
-        author:
+        contract_period:
       )
     end
 

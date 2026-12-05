@@ -1,5 +1,5 @@
 describe LeadProviderDeliveryPartnerships::Create do
-  subject(:service) { described_class.new(author:, framework_agreement:, params:) }
+  subject(:service) { described_class.new(framework_agreement:, params:) }
 
   let(:user) { FactoryBot.create(:user, :admin) }
   let(:author) { Sessions::Users::DfEPersona.new(email: user.email) }

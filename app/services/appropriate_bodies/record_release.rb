@@ -16,7 +16,6 @@ module AppropriateBodies
 
     def update_event_history
       Events::Record.record_induction_period_closed_event!(
-        author:,
         teacher:,
         appropriate_body_period:,
         induction_period: ongoing_induction_period

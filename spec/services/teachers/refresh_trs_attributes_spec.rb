@@ -1,4 +1,5 @@
 describe Teachers::RefreshTRSAttributes do
+  include Testing::Authorable::System # or DfE, or AppropriateBody
   subject(:service) { Teachers::RefreshTRSAttributes.new(teacher) }
 
   let(:teacher) do
@@ -62,7 +63,6 @@ describe Teachers::RefreshTRSAttributes do
         allow(Teachers::Manage).to receive(:new).with(
           hash_including(
             teacher:,
-            author: an_instance_of(Events::SystemAuthor),
             appropriate_body_period: nil
           )
         ).and_return(fake_manage)

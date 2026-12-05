@@ -1,12 +1,11 @@
 module DeliveryPartners
   class AddLeadProviderPairings
-    attr_reader :delivery_partner, :contract_period, :framework_agreement_ids, :author
+    attr_reader :delivery_partner, :contract_period, :framework_agreement_ids
 
-    def initialize(delivery_partner:, contract_period:, framework_agreement_ids:, author:)
+    def initialize(delivery_partner:, contract_period:, framework_agreement_ids:)
       @delivery_partner = delivery_partner
       @contract_period = contract_period
       @framework_agreement_ids = framework_agreement_ids
-      @author = author
     end
 
     def add!
@@ -42,7 +41,6 @@ module DeliveryPartners
         .where(id: ids_to_add)
         .find_each do |framework_agreement|
           LeadProviderDeliveryPartnerships::Create.new(
-            author:,
             framework_agreement:,
             params: { delivery_partner_id: delivery_partner.id }
           ).call

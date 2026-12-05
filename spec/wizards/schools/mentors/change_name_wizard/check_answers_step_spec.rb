@@ -9,7 +9,6 @@ RSpec.describe Schools::Mentors::ChangeNameWizard::CheckAnswersStep, type: :mode
   let(:wizard) do
     FactoryBot.build(:change_mentor_name_wizard,
                      current_step: :check_answers,
-                     author:,
                      store:,
                      mentor_at_school_period:)
   end

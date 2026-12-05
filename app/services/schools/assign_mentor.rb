@@ -1,11 +1,10 @@
 module Schools
   class AssignMentor
-    attr_reader :ect_at_school_period, :mentor_at_school_period, :mentorship_period, :author
+    attr_reader :ect_at_school_period, :mentor_at_school_period, :mentorship_period
 
-    def initialize(ect_at_school_period:, mentor_at_school_period:, author:, mentor_is_transferring_schools: false)
+    def initialize(ect_at_school_period:, mentor_at_school_period:, mentor_is_transferring_schools: false)
       @ect_at_school_period = ect_at_school_period
       @mentor_at_school_period = mentor_at_school_period
-      @author = author
       @mentor_is_transferring_schools = mentor_is_transferring_schools
     end
 
@@ -74,16 +73,14 @@ module Schools
         mentee: ect_at_school_period.teacher,
         mentor: mentor_at_school_period.teacher,
         ect_at_school_period:,
-        mentorship_period:,
-        author:
+        mentorship_period:
       )
       Events::Record.record_teacher_starts_mentoring_event!(
         school: mentor_at_school_period.school,
         mentee: ect_at_school_period.teacher,
         mentor: mentor_at_school_period.teacher,
         mentor_at_school_period:,
-        mentorship_period:,
-        author:
+        mentorship_period:
       )
     end
   end

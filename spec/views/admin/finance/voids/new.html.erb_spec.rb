@@ -23,7 +23,7 @@ RSpec.describe "admin/finance/voids/new.html.erb", type: :view do
       )
     end
   end
-  let(:void_declaration_form) { Admin::Finance::VoidDeclarationForm.new(declaration:, author: nil) }
+  let(:void_declaration_form) { Admin::Finance::VoidDeclarationForm.new(declaration:) }
 
   before do
     assign(:declaration, declaration)
@@ -84,7 +84,7 @@ RSpec.describe "admin/finance/voids/new.html.erb", type: :view do
 
     context "when there is an error" do
       before do
-        form_with_errors = Admin::Finance::VoidDeclarationForm.new(declaration:, author: nil, confirmed: "0")
+        form_with_errors = Admin::Finance::VoidDeclarationForm.new(declaration:, confirmed: "0")
         form_with_errors.valid?
         assign(:void_declaration_form, form_with_errors)
         render

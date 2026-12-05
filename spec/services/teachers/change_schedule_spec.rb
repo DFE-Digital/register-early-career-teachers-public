@@ -10,7 +10,6 @@ RSpec.describe Teachers::ChangeSchedule do
 
   let(:service) do
     described_class.new(
-      author:,
       lead_provider:,
       teacher:,
       training_period:,

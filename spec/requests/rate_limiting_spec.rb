@@ -45,6 +45,7 @@ RSpec.describe "Rack::Attack" do
       set_api_token(API::TokenManager.create_lead_provider_api_token!(lead_provider:).token)
     end
 
+    let(:author) { Events::LeadProviderAPIAuthor.new(lead_provider:) }
     let(:path) { api_v3_statements_path }
 
     it_behaves_like "a rate limited endpoint", "API requests by auth token" do

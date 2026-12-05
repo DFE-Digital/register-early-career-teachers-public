@@ -5,8 +5,7 @@ module Admin
       def new
         @record_fail = RecordFail.new(
           teacher: @teacher,
-          appropriate_body_period:,
-          author: current_user
+          appropriate_body_period:
         )
 
         super
@@ -17,7 +16,6 @@ module Admin
           @record_fail = RecordFail.new(
             teacher: @teacher,
             appropriate_body_period:,
-            author: current_user,
             **auditable_params
           )
 

@@ -4,13 +4,11 @@ module AppropriateBodies
       include ::Teachers::Manageable
 
       attr_reader :appropriate_body_period,
-                  :pending_induction_submission,
-                  :author
+                  :pending_induction_submission
 
-      def initialize(appropriate_body_period:, pending_induction_submission:, author:)
+      def initialize(appropriate_body_period:, pending_induction_submission:)
         @appropriate_body_period = appropriate_body_period
         @pending_induction_submission = pending_induction_submission
-        @author = author
       end
 
       # @param pending_induction_submission_params [ActionController::Parameters]
@@ -43,7 +41,7 @@ module AppropriateBodies
           trn: pending_induction_submission.trn,
           trs_first_name: pending_induction_submission.trs_first_name,
           trs_last_name: pending_induction_submission.trs_last_name,
-          event_metadata: Events::Metadata.with_author_and_appropriate_body(author:, appropriate_body_period:)
+          appropriate_body_period:
         )
       end
 
@@ -62,7 +60,6 @@ module AppropriateBodies
       # @return [Boolean]
       def create_induction_period
         Induction::Periods::CreateInductionPeriod.new(
-          author:,
           teacher:,
           params: {
             appropriate_body_period:,

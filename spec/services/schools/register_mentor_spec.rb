@@ -8,8 +8,7 @@ RSpec.describe Schools::RegisterMentor do
                         email:,
                         lead_provider:,
                         mentoring_at_new_school_only:,
-                        started_on:,
-                        author:)
+                        started_on:)
   end
 
   include_context "safe_schedules"
@@ -280,8 +279,7 @@ RSpec.describe Schools::RegisterMentor do
                               corrected_name:,
                               trn:,
                               school_urn: school.urn,
-                              email:,
-                              author:)
+                              email:)
         end
 
         it "current date is assigned" do
@@ -308,7 +306,7 @@ RSpec.describe Schools::RegisterMentor do
 
         service.register!
 
-        expect(Teachers::SetMentorFundingEligibility).to have_received(:new).with(teacher:, author:).at_least(:once)
+        expect(Teachers::SetMentorFundingEligibility).to have_received(:new).with(teacher:).at_least(:once)
       end
     end
 

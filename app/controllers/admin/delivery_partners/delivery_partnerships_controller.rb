@@ -31,8 +31,7 @@ module Admin
         Admin::DeliveryPartners::AddLeadProviders.new(
           delivery_partner_id: params[:delivery_partner_id],
           year: params[:year],
-          lead_provider_ids: params[:lead_provider_ids],
-          author: current_user
+          lead_provider_ids: params[:lead_provider_ids]
         ).call
 
         redirect_to admin_delivery_partner_path(

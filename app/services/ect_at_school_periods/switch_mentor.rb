@@ -4,10 +4,9 @@ module ECTAtSchoolPeriods
 
     def self.switch(...) = new(...).switch
 
-    def initialize(ect_at_school_period, to:, author:, lead_provider:)
+    def initialize(ect_at_school_period, to:, lead_provider:)
       @ect_at_school_period = ect_at_school_period
       @mentor_at_school_period = to
-      @author = author
       @lead_provider = lead_provider
     end
 
@@ -26,14 +25,12 @@ module ECTAtSchoolPeriods
 
     attr_reader :mentor_at_school_period,
                 :ect_at_school_period,
-                :lead_provider,
-                :author
+                :lead_provider
 
     def assign_mentor!
       Schools::AssignMentor.new(
         ect_at_school_period:,
-        mentor_at_school_period:,
-        author:
+        mentor_at_school_period:
       ).assign!
     end
 
@@ -43,14 +40,12 @@ module ECTAtSchoolPeriods
         started_on: earliest_possible_start_date,
         school_partnership: earliest_matching_school_partnership,
         expression_of_interest:,
-        author:,
         mentee: ect_at_school_period
       ).call
     end
 
     def record_training_period_event!(training_period)
       Events::Record.record_teacher_starts_training_period_event!(
-        author:,
         teacher: mentor_at_school_period.teacher,
         school: mentor_at_school_period.school,
         training_period:,

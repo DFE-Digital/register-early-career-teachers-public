@@ -5,7 +5,6 @@ describe Schools::ECTs::ChangeAppropriateBodyWizard::EditStep do
     Schools::ECTs::ChangeAppropriateBodyWizard::Wizard.new(
       current_step: :edit,
       step_params: ActionController::Parameters.new(edit: params),
-      author:,
       store:,
       ect_at_school_period:
     )

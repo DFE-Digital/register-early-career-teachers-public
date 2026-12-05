@@ -1,9 +1,8 @@
 module Declarations
   class MentorCompletion
-    attr_reader :author, :declaration
+    attr_reader :declaration
 
-    def initialize(author:, declaration:)
-      @author = author
+    def initialize(declaration:)
       @declaration = declaration
     end
 
@@ -41,8 +40,7 @@ module Declarations
         finished_on: period.finished_on,
         school_partnership: latest_training_period.school_partnership,
         expression_of_interest: nil,
-        schedule: latest_training_period.schedule,
-        author:
+        schedule: latest_training_period.schedule
       ).call
     end
 
@@ -50,8 +48,7 @@ module Declarations
       TrainingPeriods::Finish.mentor_training(
         training_period: latest_training_period,
         mentor_at_school_period: latest_training_period.mentor_at_school_period,
-        finished_on:,
-        author:
+        finished_on:
       ).finish!
     end
 
@@ -102,7 +99,6 @@ module Declarations
       return unless teacher.saved_changes?
 
       Events::Record.record_mentor_completion_status_change!(
-        author:,
         teacher:,
         training_period:,
         declaration:,

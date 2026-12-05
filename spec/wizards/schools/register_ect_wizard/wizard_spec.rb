@@ -2,7 +2,7 @@ RSpec.describe Schools::RegisterECTWizard::Wizard do
   let(:school) { FactoryBot.create(:school, :state_funded, create_contract_period: false) }
   let(:user) { FactoryBot.create(:user) }
   let(:store) { SessionRepository.new(session: {}, form_key: :register_ect_wizard) }
-  let(:wizard) { described_class.new(current_step: :find_ect, author: user, step_params: {}, store:, school:) }
+  let(:wizard) { described_class.new(current_step: :find_ect, step_params: {}, store:, school:) }
 
   describe "#allowed_steps" do
     context "when ECT is already registered" do

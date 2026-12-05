@@ -35,8 +35,7 @@ module GIAS::Reconciliation
           if successor_school_partnership.previously_new_record?
             Events::Record.record_school_partnership_recreated_event!(
               old_school_partnership: predecessor_school_partnership,
-              new_school_partnership: successor_school_partnership,
-              author:
+              new_school_partnership: successor_school_partnership
             )
           end
 
@@ -47,8 +46,6 @@ module GIAS::Reconciliation
       def predecessor_school = predecessor_school_partnership.school
 
       delegate :lead_provider_delivery_partnership, to: :predecessor_school_partnership
-
-      def author = Events::SystemAuthor.new
     end
   end
 end

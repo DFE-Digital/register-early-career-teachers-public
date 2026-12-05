@@ -2,7 +2,7 @@ module Admin
   module Schools
     module AddPartnershipWizard
       class Wizard < ApplicationWizard
-        attr_accessor :store, :school_urn, :author
+        attr_accessor :store, :school_urn
 
         steps do
           [{

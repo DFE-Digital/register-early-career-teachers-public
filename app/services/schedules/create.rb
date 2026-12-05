@@ -1,10 +1,8 @@
 module Schedules
   class Create
-    attr_reader :author,
-                :schedule
+    attr_reader :schedule
 
-    def initialize(author:, contract_period_year:, identifier:)
-      @author = author
+    def initialize(contract_period_year:, identifier:)
       @schedule = Schedule.new(contract_period_year:, identifier:)
     end
 
@@ -20,7 +18,7 @@ module Schedules
   private
 
     def record_event!
-      Events::Record.record_schedule_added_event!(author:, schedule:)
+      Events::Record.record_schedule_added_event!(schedule:)
     end
   end
 end

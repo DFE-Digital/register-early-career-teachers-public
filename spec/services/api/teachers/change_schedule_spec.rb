@@ -234,8 +234,7 @@ RSpec.describe API::Teachers::ChangeSchedule, type: :model do
             let(:service) { instance_double(Teachers::ChangeSchedule) }
 
             before do
-              author = an_instance_of(Events::LeadProviderAPIAuthor)
-              allow(Teachers::ChangeSchedule).to receive(:new).with(lead_provider:, teacher:, training_period:, schedule:, school_partnership:, author:).and_return(service)
+              allow(Teachers::ChangeSchedule).to receive(:new).with(lead_provider:, teacher:, training_period:, schedule:, school_partnership:).and_return(service)
               allow(service).to receive(:change_schedule)
             end
 

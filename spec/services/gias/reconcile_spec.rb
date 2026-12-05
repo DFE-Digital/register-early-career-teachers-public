@@ -1,4 +1,6 @@
 RSpec.describe GIAS::Reconcile, type: :service do
+  include Testing::Authorable::System
+
   let(:service) { described_class.new(urns).call }
 
   before do

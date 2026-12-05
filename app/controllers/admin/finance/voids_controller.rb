@@ -32,7 +32,6 @@ module Admin
       def set_void_declaration_form
         @void_declaration_form = VoidDeclarationForm.new(
           declaration: @declaration,
-          author: current_user,
           **void_declaration_form_params
         )
       end

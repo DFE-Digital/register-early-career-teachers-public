@@ -188,11 +188,10 @@ describe "Data Corrections tasks" do
         it "calls the MarkDeclarationsEligible service on no_payment declarations" do
           expect(teacher.ect_declarations).to contain_exactly(declaration, voided_declaration)
 
-          expect(Declarations::Actions::MarkDeclarationsEligible).to receive(:new)
-          .with(
-            declarations: [declaration],
-            author: anything
-          ).and_call_original
+          expect(Declarations::Actions::MarkDeclarationsEligible)
+            .to receive(:new)
+            .with(declarations: [declaration])
+            .and_call_original
 
           run_task
         end
@@ -321,11 +320,10 @@ describe "Data Corrections tasks" do
         it "calls the MarkDeclarationsEligible service on no_payment declarations" do
           expect(teacher.mentor_declarations).to contain_exactly(declaration, voided_declaration)
 
-          expect(Declarations::Actions::MarkDeclarationsEligible).to receive(:new)
-          .with(
-            declarations: [declaration],
-            author: anything
-          ).and_call_original
+          expect(Declarations::Actions::MarkDeclarationsEligible)
+            .to receive(:new)
+            .with(declarations: [declaration])
+            .and_call_original
 
           run_task
         end
@@ -440,12 +438,14 @@ describe "Data Corrections tasks" do
 
       context "when several errors are raised during processing" do
         before do
-          allow(Declarations::Actions::MarkDeclarationsEligible).to receive(:new)
-          .with(declarations: [declaration], author: anything)
-          .and_call_original
-          allow(Declarations::Actions::MarkDeclarationsEligible).to receive(:new)
-          .with(declarations: [other_declaration], author: anything)
-          .and_return(service_dummy)
+          allow(Declarations::Actions::MarkDeclarationsEligible)
+            .to receive(:new)
+            .with(declarations: [declaration])
+            .and_call_original
+          allow(Declarations::Actions::MarkDeclarationsEligible)
+            .to receive(:new)
+            .with(declarations: [other_declaration])
+            .and_return(service_dummy)
 
           allow(service_dummy).to receive(:mark).and_raise(Declarations::Actions::MarkDeclarationsEligible::MissingPaymentStatementError)
 

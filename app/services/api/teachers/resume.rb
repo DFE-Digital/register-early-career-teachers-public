@@ -4,7 +4,6 @@ module API::Teachers
     include ActiveModel::Attributes
 
     include API::FindLeadProvider
-    include API::LeadProviderAuthor
     include API::FindTeacher
     include API::FindLatestTrainingPeriod
 
@@ -19,7 +18,6 @@ module API::Teachers
       return false unless valid?
 
       Teachers::Resume.new(
-        author:,
         lead_provider:,
         teacher:,
         training_period:

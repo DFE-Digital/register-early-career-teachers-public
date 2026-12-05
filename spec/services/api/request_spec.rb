@@ -1,4 +1,6 @@
 RSpec.describe API::Request do
+  include Testing::Authorable::LeadProviderAPI
+
   let(:lead_provider) { FactoryBot.create(:lead_provider) }
   let(:token) { API::TokenManager.create_lead_provider_api_token!(lead_provider:).token }
 

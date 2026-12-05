@@ -96,7 +96,6 @@ namespace :support do
     abort "Undo cancelled." unless $stdin.gets&.strip == teacher.id.to_s
 
     Teachers::UndoRegistration.new(
-      author: Events::SystemAuthor.new,
       at_school_period:,
       reason: :registered_in_error
     ).undo!

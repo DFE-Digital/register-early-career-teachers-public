@@ -1,4 +1,6 @@
 RSpec.describe GIAS::Reconciliation::Open do
+  include Testing::Authorable::System
+
   describe "#open!" do
     subject(:service) { described_class.new(gias_school).open! }
 

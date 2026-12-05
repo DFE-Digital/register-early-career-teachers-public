@@ -1,5 +1,5 @@
 describe FrameworkAgreements::Bands::Create do
-  subject(:service) { described_class.new(author:, framework_agreement:, capacity:) }
+  subject(:service) { described_class.new(framework_agreement:, capacity:) }
 
   let(:contract_period) { FactoryBot.create(:contract_period, :next) }
   let(:framework_agreement) { FactoryBot.create(:framework_agreement, contract_period:) }

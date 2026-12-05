@@ -1,7 +1,7 @@
 module Schools
   module AssignExistingMentorWizard
     class Wizard < DfE::Wizard::Base
-      attr_accessor :store, :ect_id, :mentor_period_id, :author
+      attr_accessor :store, :ect_id, :mentor_period_id
 
       steps do
         [{

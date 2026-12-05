@@ -20,7 +20,7 @@ module Schools
         return redirect_to assign_existing_mentor_wizard_start_path
       end
 
-      if @mentor_form.save(author: current_user)
+      if @mentor_form.save
         redirect_to confirmation_schools_ect_mentorship_path(@ect_at_school_period)
       else
         render :new

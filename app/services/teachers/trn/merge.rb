@@ -1,10 +1,9 @@
 module Teachers
   module TRN
     class Merge
-      def initialize(teacher:, new_trn: nil, author: nil)
+      def initialize(teacher:, new_trn: nil)
         @teacher = teacher
         @new_trn = new_trn
-        @author = author || Events::SystemAuthor.new
       end
 
       def merge!
@@ -33,7 +32,7 @@ module Teachers
 
     private
 
-      attr_reader :teacher, :author
+      attr_reader :teacher
 
       delegate :new_trn, to: :resolver
 
@@ -138,7 +137,7 @@ module Teachers
       end
 
       def record_merge_event
-        Events::Record.record_teacher_trn_merged_event!(author:, source: teacher, destination:)
+        Events::Record.record_teacher_trn_merged_event!(source: teacher, destination:)
       end
     end
   end

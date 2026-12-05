@@ -1,9 +1,8 @@
 module FrameworkAgreements::Bands
   class Create
-    attr_reader :author, :band
+    attr_reader :band
 
-    def initialize(author:, framework_agreement:, capacity:)
-      @author = author
+    def initialize(framework_agreement:, capacity:)
       @band = FrameworkAgreement::Band.new(framework_agreement:, capacity:)
     end
 
@@ -11,7 +10,7 @@ module FrameworkAgreements::Bands
       ActiveRecord::Base.transaction do
         band.save!
 
-        Events::Record.record_framework_agreement_band_added_event!(author:, band:)
+        Events::Record.record_framework_agreement_band_added_event!(band:)
       end
 
       band

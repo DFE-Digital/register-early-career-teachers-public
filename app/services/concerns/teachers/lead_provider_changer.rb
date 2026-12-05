@@ -18,20 +18,17 @@ module Teachers
                   :mentor_at_school_period,
                   :ect_at_school_period,
                   :new_lead_provider,
-                  :old_lead_provider,
-                  :author
+                  :old_lead_provider
 
       private :period,
               :old_lead_provider,
-              :new_lead_provider,
-              :author
+              :new_lead_provider
     end
 
-    def initialize(period, new_lead_provider:, old_lead_provider:, author:)
+    def initialize(period, new_lead_provider:, old_lead_provider:)
       @period = period
       @new_lead_provider = new_lead_provider
       @old_lead_provider = old_lead_provider
-      @author = author
     end
 
     def call
@@ -60,8 +57,7 @@ module Teachers
         finished_on: period.finished_on,
         school_partnership:,
         expression_of_interest:,
-        schedule:,
-        author:
+        schedule:
       ).call
     end
 
@@ -69,7 +65,6 @@ module Teachers
       Events::Record.record_teacher_training_lead_provider_updated_event!(
         old_lead_provider_name: old_lead_provider.name,
         new_lead_provider_name: new_lead_provider.name,
-        author:,
         ect_at_school_period:,
         mentor_at_school_period:,
         school:,

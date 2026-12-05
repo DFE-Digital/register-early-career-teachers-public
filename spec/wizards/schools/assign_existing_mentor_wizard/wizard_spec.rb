@@ -15,8 +15,7 @@ RSpec.describe Schools::AssignExistingMentorWizard::Wizard do
         current_step: :review_mentor_eligibility,
         store: instance_double(SessionRepository),
         mentor_period_id: 1,
-        ect_id: 2,
-        author: instance_double(User)
+        ect_id: 2
       )
     end
 

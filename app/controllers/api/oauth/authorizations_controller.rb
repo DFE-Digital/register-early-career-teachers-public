@@ -18,7 +18,7 @@ module API
       end
 
       def create
-        @authorization = Authorizations::Create.new(authorization_request: @authorization_request, author: current_user).call
+        @authorization = Authorizations::Create.new(authorization_request: @authorization_request).call
 
         if @authorization.persisted?
           AuthorizationRequest.clear_from(session)

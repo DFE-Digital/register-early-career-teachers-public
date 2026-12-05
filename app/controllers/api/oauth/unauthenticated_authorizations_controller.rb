@@ -2,6 +2,7 @@ module API::OAuth
   class UnauthenticatedAuthorizationsController < ::ApplicationController
     before_action :build_authorization_request, only: :new
     before_action :resume_authorization_request, only: %i[create destroy]
+    before_action :set_current_author
     before_action :stop_unless_redirectable
 
     def new
@@ -17,7 +18,7 @@ module API::OAuth
     end
 
     def create
-      @authorization = Authorizations::Create.new(authorization_request: @authorization_request, author:).call
+      @authorization = Authorizations::Create.new(authorization_request: @authorization_request).call
 
       if @authorization.persisted?
         AuthorizationRequest.clear_from(session)
@@ -48,18 +49,6 @@ module API::OAuth
 
   private
 
-    def author
-      # As we don't have a current_user we extend the AB author
-      # to hold the user details required by the Create service.
-      Events::AppropriateBodyAPIAuthor.new(
-        appropriate_body_period: @appropriate_body,
-        oauth_client: @authorization_request.client
-      ).tap do |author|
-        def author.name = appropriate_body_period.display_name
-        def author.dfe_sign_in_user_id = nil
-      end
-    end
-
     def build_authorization_request
       @appropriate_body = AppropriateBodyPeriod.with_display_names.find_by(external_id: params[:appropriate_body_id])
       @authorization_request = AuthorizationRequest.build(authorization_request_params)
@@ -74,6 +63,15 @@ module API::OAuth
 
     def stop_unless_redirectable
       render("api/oauth/authorizations/invalid_request", status: :bad_request) unless @authorization_request&.redirectable?
+    end
+
+    def set_current_author
+      # Since these requests are unauthenticated (i.e we don't have a
+      # current_user), we set the author explicitly.
+      Current.author = Events::AppropriateBodyAPIAuthor.new(
+        appropriate_body_period: @appropriate_body,
+        oauth_client: @authorization_request.client
+      )
     end
 
     def authorization_request_params

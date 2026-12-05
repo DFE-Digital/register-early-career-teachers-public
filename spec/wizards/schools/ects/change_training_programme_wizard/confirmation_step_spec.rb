@@ -5,7 +5,6 @@ describe Schools::ECTs::ChangeTrainingProgrammeWizard::ConfirmationStep do
     Schools::ECTs::ChangeTrainingProgrammeWizard::Wizard.new(
       current_step: :confirmation,
       step_params: ActionController::Parameters.new(confirmation: params),
-      author:,
       store:,
       ect_at_school_period:
     )

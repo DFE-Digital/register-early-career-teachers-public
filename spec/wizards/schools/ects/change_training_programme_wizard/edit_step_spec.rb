@@ -5,7 +5,6 @@ describe Schools::ECTs::ChangeTrainingProgrammeWizard::EditStep do
     Schools::ECTs::ChangeTrainingProgrammeWizard::Wizard.new(
       current_step: :edit,
       step_params: ActionController::Parameters.new(edit: params),
-      author:,
       store:,
       ect_at_school_period:
     )

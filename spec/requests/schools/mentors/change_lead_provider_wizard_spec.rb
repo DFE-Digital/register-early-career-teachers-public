@@ -125,8 +125,7 @@ describe "Schools::Mentors::ChangeLeadProviderWizard Requests" do
             .with(
               mentor_at_school_period,
               new_lead_provider:,
-              old_lead_provider:,
-              author: an_instance_of(Sessions::Users::SchoolPersona)
+              old_lead_provider:
             )
         end
 

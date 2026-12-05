@@ -1,5 +1,5 @@
 describe Statements::Destroy do
-  subject { described_class.new(author:, statement:) }
+  subject { described_class.new(statement:) }
 
   let(:user) { FactoryBot.create(:user, name: "Christopher Biggins", email: "christopher.biggins@education.gov.uk") }
   let(:author) { Sessions::Users::DfEPersona.new(email: user.email) }

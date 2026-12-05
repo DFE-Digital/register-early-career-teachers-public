@@ -25,7 +25,6 @@ module Admin::Finance
 
     def create
       @framework_agreement = ::FrameworkAgreements::Create.new(
-        author: current_user,
         contract_period: @contract_period,
         lead_provider_id: framework_agreement_params[:lead_provider_id]
       ).call
@@ -46,7 +45,7 @@ module Admin::Finance
     def destroy
       framework_agreement = @contract_period.framework_agreements.find(params.expect(:id))
       lead_provider_name = framework_agreement.lead_provider.name
-      ::FrameworkAgreements::CascadeDelete.new(framework_agreement:, author: current_user).call
+      ::FrameworkAgreements::CascadeDelete.new(framework_agreement:).call
       flash[:notice] = "#{lead_provider_name} removed"
       redirect_to admin_contract_period_framework_agreements_path(@contract_period)
     rescue ::FrameworkAgreements::CascadeDelete::CascadeDeleteError => e

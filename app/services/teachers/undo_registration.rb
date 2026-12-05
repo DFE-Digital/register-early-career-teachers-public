@@ -2,12 +2,11 @@ module Teachers
   class UndoRegistration
     class ConfirmationMismatchError < StandardError; end
 
-    attr_reader :author, :at_school_period, :reason, :teacher
+    attr_reader :at_school_period, :reason, :teacher
 
     delegate :training_periods, :mentorship_periods, to: :at_school_period
 
-    def initialize(author:, at_school_period:, reason:)
-      @author = author
+    def initialize(at_school_period:, reason:)
       @at_school_period = at_school_period
       @reason = reason
       @teacher = at_school_period.teacher
@@ -115,7 +114,6 @@ module Teachers
 
     def record_undo_registration_event!
       Events::Record.record_undo_registration_event!(
-        author:,
         teacher:,
         reason:
       )

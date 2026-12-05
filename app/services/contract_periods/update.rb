@@ -2,12 +2,11 @@ module ContractPeriods
   class Update
     class NotEditable < StandardError; end
 
-    attr_reader :contract_period, :author, :params
+    attr_reader :contract_period, :params
 
-    def initialize(author:, contract_period:, params:)
+    def initialize(contract_period:, params:)
       @params = params
       @contract_period = contract_period
-      @author = author
     end
 
     # @raise [NotEditable]
@@ -31,8 +30,7 @@ module ContractPeriods
   private
 
     def record_event!(modifications)
-      Events::Record.record_contract_period_updated_event!(author:,
-                                                           contract_period:,
+      Events::Record.record_contract_period_updated_event!(contract_period:,
                                                            modifications:)
     end
   end

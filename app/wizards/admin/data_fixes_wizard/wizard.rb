@@ -14,7 +14,7 @@ module Admin
 
       def self.step?(step_name) = Array(steps).first[step_name].present?
 
-      attr_accessor :store, :author
+      attr_accessor :store
 
       delegate :save!, to: :current_step
       delegate :reset, to: :store

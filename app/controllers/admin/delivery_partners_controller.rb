@@ -34,7 +34,7 @@ module Admin
       @delivery_partner = DeliveryPartner.new(name: params.dig(:delivery_partner, :name))
 
       if @delivery_partner.valid?
-        delivery_partner = Admin::DeliveryPartners::Create.new(name: @delivery_partner.name, author: current_user).create!
+        delivery_partner = Admin::DeliveryPartners::Create.new(name: @delivery_partner.name).create!
         redirect_to admin_delivery_partner_path(delivery_partner, page: @page, q: @q),
                     alert: { heading: "Delivery partner added", body: "You can now add lead providers working with them." }
       else
@@ -83,8 +83,7 @@ module Admin
     def change_name_service
       Admin::DeliveryPartners::ChangeName.new(
         delivery_partner: @delivery_partner,
-        proposed_name: params.dig(:delivery_partner, :name),
-        author: current_user
+        proposed_name: params.dig(:delivery_partner, :name)
       )
     end
   end

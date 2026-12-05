@@ -1,6 +1,6 @@
 RSpec.describe Admin::ReopenInductionPeriod do
   subject(:service) do
-    described_class.new(author:, induction_period:, note:, zendesk_ticket_id:)
+    described_class.new(induction_period:, note:, zendesk_ticket_id:)
   end
 
   let(:author) { FactoryBot.create(:dfe_user, email: "dfe_user@education.gov.uk") }

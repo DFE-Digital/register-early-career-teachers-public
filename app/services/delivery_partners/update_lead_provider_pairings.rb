@@ -1,12 +1,11 @@
 module DeliveryPartners
   class UpdateLeadProviderPairings
-    attr_reader :delivery_partner, :contract_period, :framework_agreement_ids, :author
+    attr_reader :delivery_partner, :contract_period, :framework_agreement_ids
 
-    def initialize(delivery_partner:, contract_period:, framework_agreement_ids:, author:)
+    def initialize(delivery_partner:, contract_period:, framework_agreement_ids:)
       @delivery_partner = delivery_partner
       @contract_period = contract_period
       @framework_agreement_ids = framework_agreement_ids
-      @author = author
     end
 
     def update!
@@ -47,7 +46,6 @@ module DeliveryPartners
       ids_to_add.each do |framework_agreement_id|
         framework_agreement = FrameworkAgreement.find(framework_agreement_id)
         LeadProviderDeliveryPartnerships::Create.new(
-          author:,
           framework_agreement:,
           params: { delivery_partner_id: delivery_partner.id }
         ).call
@@ -70,8 +68,7 @@ module DeliveryPartners
       Events::Record.record_lead_provider_delivery_partnership_removed_event!(
         delivery_partner:,
         lead_provider: framework_agreement.lead_provider,
-        contract_period:,
-        author:
+        contract_period:
       )
     end
   end

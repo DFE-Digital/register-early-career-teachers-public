@@ -2,9 +2,8 @@ module Teachers
   class ImportEarlyRolloutMentor
     EARLY_ROLLOUT_INELIGIBLE_ON = Date.new(2021, 4, 19).freeze
 
-    def initialize(trn:, author: Events::SystemAuthor.new)
+    def initialize(trn:)
       @trn = trn.to_s.strip
-      @author = author
     end
 
     def call
@@ -27,7 +26,7 @@ module Teachers
 
   private
 
-    attr_reader :trn, :author
+    attr_reader :trn
 
     def validate_trn!
       raise ArgumentError, "TRN must be 7 digits" unless trn.match?(Teacher::TRN_FORMAT)
@@ -42,7 +41,6 @@ module Teachers
 
     def record_event(teacher, is_new_teacher:)
       Events::Record.teacher_imported_from_dqt_event!(
-        author:,
         teacher:,
         body: early_rollout_event_body(is_new_teacher:)
       )

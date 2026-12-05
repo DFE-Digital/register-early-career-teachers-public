@@ -88,7 +88,6 @@ module Periods
         teacher:,
         successor_period:,
         periods:,
-        author:,
         **event_options
       )
     end
@@ -100,7 +99,5 @@ module Periods
     def event_name
       "record_teacher_#{period_type.to_s.pluralize}_merged!"
     end
-
-    def author = Events::SystemAuthor.new
   end
 end

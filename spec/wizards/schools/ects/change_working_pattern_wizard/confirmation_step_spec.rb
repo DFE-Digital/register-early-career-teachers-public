@@ -5,7 +5,6 @@ describe Schools::ECTs::ChangeWorkingPatternWizard::ConfirmationStep, type: :mod
     Schools::ECTs::ChangeWorkingPatternWizard::Wizard.new(
       current_step: :confirmation,
       step_params: ActionController::Parameters.new(confirmation: params),
-      author:,
       store:,
       ect_at_school_period:
     )

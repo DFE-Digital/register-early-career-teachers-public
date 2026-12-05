@@ -10,7 +10,6 @@ module Admin
 
     def update_event_history
       Events::Record.record_teacher_fails_induction_event!(
-        author:,
         teacher:,
         appropriate_body_period:,
         induction_period: ongoing_induction_period,

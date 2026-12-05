@@ -5,7 +5,7 @@ module Admin
       include ActiveModel::Attributes
 
       attribute :declaration
-      attribute :author
+
       attribute :confirmed, :boolean
 
       validates :confirmed, acceptance: { message: "Confirm you want to void this declaration", allow_nil: false }
@@ -50,10 +50,7 @@ module Admin
       end
 
       def service_attributes
-        {
-          author:,
-          declaration:
-        }
+        { declaration: }
       end
     end
   end

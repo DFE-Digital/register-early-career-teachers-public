@@ -1,4 +1,6 @@
 RSpec.describe BeginECTInductionJob, type: :job do
+  include Testing::Authorable::DfE # or AppropriateBody
+
   let(:teacher) { FactoryBot.create(:teacher) }
   let(:trn) { teacher.trn }
   let(:start_date) { "2024-01-13" }

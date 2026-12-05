@@ -12,10 +12,10 @@ module Admin
         @school_partnership ||= available_partnerships.find { |sp| sp.id == school_partnership_id.to_i }
       end
 
-      def save(author:)
+      def save
         return false unless valid?
 
-        ::TrainingPeriods::ChangePartnership.new(training_period:, school_partnership:, author:).call
+        ::TrainingPeriods::ChangePartnership.new(training_period:, school_partnership:).call
         true
       rescue ActiveRecord::RecordInvalid => e
         errors.add(:base, e.record.errors.full_messages.to_sentence)

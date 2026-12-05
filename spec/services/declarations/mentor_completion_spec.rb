@@ -1,17 +1,12 @@
 RSpec.describe Declarations::MentorCompletion, :with_metadata do
+  let(:service) { described_class.new(declaration:) }
+
   let(:author) { Events::LeadProviderAPIAuthor.new(lead_provider:) }
   let(:lead_provider) { FactoryBot.create(:lead_provider) }
 
   let(:teacher) { FactoryBot.create(:teacher) }
   let(:mentor_at_school_period) { FactoryBot.create(:mentor_at_school_period, teacher:, started_on: 1.month.ago, finished_on: nil) }
   let(:training_period) { FactoryBot.create(:training_period, :for_mentor, mentor_at_school_period:, started_on: 1.month.ago, finished_on: nil) }
-
-  let(:service) do
-    described_class.new(
-      author:,
-      declaration:
-    )
-  end
 
   describe "#perform" do
     context "when declaration is billable or changeable" do

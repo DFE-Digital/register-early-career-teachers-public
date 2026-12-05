@@ -1,5 +1,5 @@
 RSpec.describe Admin::DeliveryPartners::Create do
-  subject(:service) { described_class.new(name:, author:) }
+  subject(:service) { described_class.new(name:) }
 
   let(:user)   { FactoryBot.create(:user, :admin) }
   let(:author) { Sessions::Users::DfEPersona.new(email: user.email) }

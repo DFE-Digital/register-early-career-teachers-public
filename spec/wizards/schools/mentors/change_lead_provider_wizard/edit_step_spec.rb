@@ -5,7 +5,6 @@ describe Schools::Mentors::ChangeLeadProviderWizard::EditStep, type: :model do
     Schools::Mentors::ChangeLeadProviderWizard::Wizard.new(
       current_step: :edit,
       step_params: ActionController::Parameters.new(edit: params),
-      author:,
       store:,
       mentor_at_school_period:
     )

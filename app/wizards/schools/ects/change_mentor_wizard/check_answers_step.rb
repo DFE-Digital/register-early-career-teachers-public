@@ -18,7 +18,6 @@ module Schools
           ECTAtSchoolPeriods::SwitchMentor.switch(
             ect_at_school_period,
             to: selected_mentor_at_school_period,
-            author:,
             lead_provider: selected_lead_provider
           )
 

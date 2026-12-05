@@ -8,7 +8,7 @@ RSpec.describe "appropriate_bodies/teachers/record_failed_induction/new.html.erb
   end
 
   let(:record_fail) do
-    AppropriateBodies::RecordFail.new(teacher:, appropriate_body_period:, author:)
+    AppropriateBodies::RecordFail.new(teacher:, appropriate_body_period:)
   end
 
   before do

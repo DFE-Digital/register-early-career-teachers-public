@@ -48,8 +48,7 @@ module Schools
         ActiveRecord::Base.transaction do
           AssignMentor.new(
             ect_at_school_period: ect,
-            mentor_at_school_period: mentor.register!(author:),
-            author:,
+            mentor_at_school_period: mentor.register!,
             mentor_is_transferring_schools: mentoring_at_new_school_only?
           ).assign!
         end

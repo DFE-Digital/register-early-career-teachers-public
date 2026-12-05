@@ -1,4 +1,6 @@
 RSpec.describe GIAS::Reconciliation::Eligibility do
+  include Testing::Authorable::System
+
   subject(:eligibility) { described_class.new(gias_school) }
 
   describe "#can_be_closed?" do

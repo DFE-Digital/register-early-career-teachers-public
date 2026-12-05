@@ -57,7 +57,7 @@ module Schools
       # lead_provider_name
       delegate :name, to: :lead_provider, prefix: true, allow_nil: true
 
-      def register!(school, author:)
+      def register!(school)
         Schools::RegisterECT.new(school_reported_appropriate_body: appropriate_body,
                                  corrected_name:,
                                  email:,
@@ -69,7 +69,6 @@ module Schools
                                  trs_first_name:,
                                  trs_last_name:,
                                  working_pattern:,
-                                 author:,
                                  store: self)
                             .register!
       end

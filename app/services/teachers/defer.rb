@@ -1,9 +1,8 @@
 module Teachers
   class Defer
-    attr_reader :author, :lead_provider, :reason, :teacher, :training_period
+    attr_reader :lead_provider, :reason, :teacher, :training_period
 
-    def initialize(author:, lead_provider:, reason:, teacher:, training_period:)
-      @author = author
+    def initialize(lead_provider:, reason:, teacher:, training_period:)
       @lead_provider = lead_provider
       @reason = reason
       @teacher = teacher
@@ -29,7 +28,6 @@ module Teachers
       return unless training_period.saved_changes?
 
       Events::Record.record_teacher_training_period_deferred_event!(
-        author:,
         training_period:,
         teacher:,
         lead_provider:,

@@ -9,11 +9,14 @@ class Events::AppropriateBodyAPIAuthor
   def event_author_params
     {
       author_type: :appropriate_body_api,
-      author_name: appropriate_body_period.display_name,
+      author_name: name,
       oauth_client:,
     }.compact
   end
 
   def dfe_user? = false
   def appropriate_body_user? = true
+
+  def name = appropriate_body_period.display_name
+  def dfe_sign_in_user_id = nil
 end

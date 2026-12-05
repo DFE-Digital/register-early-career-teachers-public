@@ -2,10 +2,9 @@ module Statements
   class Destroy
     class DeletionError < StandardError; end
 
-    attr_reader :statement, :author
+    attr_reader :statement
 
-    def initialize(author:, statement:)
-      @author = author
+    def initialize(statement:)
       @statement = statement
     end
 
@@ -20,7 +19,6 @@ module Statements
       ActiveRecord::Base.transaction do
         statement.destroy!
         Events::Record.record_statement_deleted_event!(
-          author:,
           framework_agreement:,
           modifications:,
           heading:

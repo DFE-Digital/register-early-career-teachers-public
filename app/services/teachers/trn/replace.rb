@@ -1,10 +1,9 @@
 module Teachers
   module TRN
     class Replace
-      def initialize(teacher:, new_trn: nil, author: nil)
+      def initialize(teacher:, new_trn: nil)
         @teacher = teacher
         @new_trn = new_trn
-        @author = author || Events::SystemAuthor.new
       end
 
       def replace!
@@ -22,7 +21,6 @@ module Teachers
 
           Events::Record.record_teacher_trn_replaced_event!(
             teacher:,
-            author:,
             old_trn:,
             new_trn: replacement_trn
           )
@@ -33,7 +31,7 @@ module Teachers
 
     private
 
-      attr_reader :teacher, :author
+      attr_reader :teacher
 
       delegate :new_trn, to: :resolver
 

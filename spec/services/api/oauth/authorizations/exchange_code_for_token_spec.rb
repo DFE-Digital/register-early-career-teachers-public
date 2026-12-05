@@ -7,7 +7,12 @@ describe API::OAuth::Authorizations::ExchangeCodeForToken do
 
   let(:code_verifier) { "code-verifier" }
   let(:authorization) { FactoryBot.create(:api_oauth_authorization, appropriate_body_period:, client:, code_verifier:, redirect_uri:) }
-  let(:author) { Events::AppropriateBodyAPIAuthor.new(appropriate_body_period:) }
+  let(:author) do
+    Events::AppropriateBodyAPIAuthor.new(
+      appropriate_body_period:,
+      oauth_client: client
+    )
+  end
 
   context "when valid" do
     it "returns an authorization with a token and emits an event" do

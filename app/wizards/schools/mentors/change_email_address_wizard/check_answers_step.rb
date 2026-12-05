@@ -15,7 +15,6 @@ module Schools
             Events::Record.record_teacher_email_updated_event!(
               old_email:,
               new_email:,
-              author:,
               mentor_at_school_period:,
               school: mentor_at_school_period.school,
               teacher: mentor_at_school_period.teacher,

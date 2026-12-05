@@ -5,7 +5,6 @@ describe Schools::Mentors::ChangeLeadProviderWizard::CheckAnswersStep, type: :mo
     Schools::Mentors::ChangeLeadProviderWizard::Wizard.new(
       current_step: :check_answers,
       step_params: ActionController::Parameters.new(check_answers: params),
-      author:,
       store:,
       mentor_at_school_period:
     )
@@ -69,8 +68,7 @@ describe Schools::Mentors::ChangeLeadProviderWizard::CheckAnswersStep, type: :mo
           .with(
             mentor_at_school_period,
             new_lead_provider:,
-            old_lead_provider:,
-            author: wizard.author
+            old_lead_provider:
           )
       end
 

@@ -2,6 +2,8 @@ describe API::TokenManager do
   describe ".create_lead_provider_api_token!" do
     subject(:create_token) { described_class.create_lead_provider_api_token!(lead_provider:, token:, description:) }
 
+    let(:author) { Events::SystemAuthor.new }
+
     let(:description) { "A token used for test purposes" }
     let(:lead_provider) { FactoryBot.create(:lead_provider) }
     let(:token) { "a-token" }
@@ -33,6 +35,8 @@ describe API::TokenManager do
 
   describe ".revoke_lead_provider_api_token!" do
     subject(:revoke_token) { described_class.revoke_lead_provider_api_token!(api_token:) }
+
+    let(:author) { Events::SystemAuthor.new }
 
     let!(:api_token) { FactoryBot.create(:api_token) }
 

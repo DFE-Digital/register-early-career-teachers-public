@@ -1,6 +1,6 @@
 RSpec.describe AppropriateBodies::ProcessBatch::Action do
   subject(:service) do
-    described_class.new(pending_induction_submission_batch:, author:)
+    described_class.new(pending_induction_submission_batch:)
   end
 
   include_context "test TRS API returns a teacher"
@@ -390,11 +390,10 @@ RSpec.describe AppropriateBodies::ProcessBatch::Action do
           let(:outcome) { "pass" }
 
           it "enqueues a job to complete the submission" do
-            expect { service.complete! }.to have_enqueued_job(AppropriateBodies::ProcessBatch::RecordPassJob).with(
-              submission.id,
-              author.email,
-              author.name
-            ).and have_enqueued_job(AnalyticsBatchJob)
+            expect { service.complete! }
+              .to have_enqueued_job(AppropriateBodies::ProcessBatch::RecordPassJob)
+              .with(submission.id)
+              .and have_enqueued_job(AnalyticsBatchJob)
           end
         end
 
@@ -402,11 +401,10 @@ RSpec.describe AppropriateBodies::ProcessBatch::Action do
           let(:outcome) { "release" }
 
           it "enqueues a job to complete the submission" do
-            expect { service.complete! }.to have_enqueued_job(AppropriateBodies::ProcessBatch::RecordReleaseJob).with(
-              submission.id,
-              author.email,
-              author.name
-            ).and have_enqueued_job(AnalyticsBatchJob)
+            expect { service.complete! }
+              .to have_enqueued_job(AppropriateBodies::ProcessBatch::RecordReleaseJob)
+              .with(submission.id)
+              .and have_enqueued_job(AnalyticsBatchJob)
           end
         end
       end

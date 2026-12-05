@@ -5,7 +5,6 @@ describe Schools::Mentors::ChangeEmailAddressWizard::ConfirmationStep, type: :mo
     Schools::Mentors::ChangeEmailAddressWizard::Wizard.new(
       current_step: :confirmation,
       step_params: ActionController::Parameters.new(confirmation: params),
-      author:,
       store:,
       mentor_at_school_period:
     )

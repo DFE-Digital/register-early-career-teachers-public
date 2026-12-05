@@ -62,7 +62,10 @@ module Sessions
       modifications = user.changes
 
       user.save!
-      Events::Record.record_otp_account_locked_event!(user:, modifications:) if attributes.key?(:otp_locked_at)
+
+      Current.set(author: Events::SystemAuthor.new) do
+        Events::Record.record_otp_account_locked_event!(user:, modifications:) if attributes.key?(:otp_locked_at)
+      end
     end
   end
 end

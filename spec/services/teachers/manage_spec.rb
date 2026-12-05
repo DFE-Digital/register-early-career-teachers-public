@@ -4,7 +4,7 @@ RSpec.describe Teachers::Manage do
       trn: teacher.trn,
       trs_first_name: teacher.trs_first_name,
       trs_last_name: teacher.trs_last_name,
-      event_metadata: Events::Metadata.with_author_and_appropriate_body(author:, appropriate_body_period:)
+      appropriate_body_period:
     )
   end
 
@@ -24,8 +24,7 @@ RSpec.describe Teachers::Manage do
   let(:appropriate_body_period) { FactoryBot.create(:appropriate_body_period) }
 
   describe "#initialize" do
-    it "sets the author, teacher, and appropriate_body" do
-      expect(service.author).to eq(author)
+    it "sets the teacher, and appropriate_body" do
       expect(service.teacher).to eq(teacher)
       expect(service.appropriate_body_period).to eq(appropriate_body_period)
     end
@@ -34,8 +33,7 @@ RSpec.describe Teachers::Manage do
   describe ".system_update" do
     subject(:service) { described_class.system_update(teacher:) }
 
-    it "uses a system user as the author" do
-      expect(service.author).to be_a(Events::SystemAuthor)
+    it "doesn't set the appropriate body" do
       expect(service.appropriate_body_period).to be_nil
     end
   end

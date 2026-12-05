@@ -1,5 +1,5 @@
 RSpec.describe Sessions::UnlockOTPAccount do
-  subject(:service) { described_class.new(author:, user: locked_user) }
+  subject(:service) { described_class.new(user: locked_user) }
 
   let(:author_user) { FactoryBot.create(:user, email: "unlocker@education.gov.uk") }
   let(:author) { Sessions::Users::DfEUser.new(email: author_user.email) }

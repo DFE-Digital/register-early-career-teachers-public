@@ -11,7 +11,7 @@ RSpec.describe Schools::RegisterECT do
                         trs_first_name:,
                         trs_last_name:,
                         working_pattern:,
-                        author:,
+
                         store:)
   end
 
@@ -134,7 +134,7 @@ RSpec.describe Schools::RegisterECT do
 
           service.register!
 
-          expect(Teachers::SetECTFundingEligibility).to have_received(:new).with(teacher:, author:)
+          expect(Teachers::SetECTFundingEligibility).to have_received(:new).with(teacher:)
         end
 
         context "when a Teacher has no ECT periods" do
@@ -1053,8 +1053,7 @@ RSpec.describe Schools::RegisterECT do
       it "closes the ongoing ECT period at the previous school" do
         expect(ECTAtSchoolPeriods::Finish).to receive(:new).with(
           ect_at_school_period: existing_period,
-          finished_on: expected_finished_on,
-          author:
+          finished_on: expected_finished_on
         ).and_call_original
 
         service.register!
@@ -1088,8 +1087,7 @@ RSpec.describe Schools::RegisterECT do
         it "closes ongoing periods that started on or before today" do
           expect(ECTAtSchoolPeriods::Finish).to receive(:new).with(
             ect_at_school_period: existing_period,
-            finished_on: expected_finished_on,
-            author:
+            finished_on: expected_finished_on
           ).and_call_original
 
           service.register!
@@ -1114,8 +1112,7 @@ RSpec.describe Schools::RegisterECT do
         it "closes the existing period that started before today when new period starts today" do
           expect(ECTAtSchoolPeriods::Finish).to receive(:new).with(
             ect_at_school_period: existing_period,
-            finished_on: expected_finished_on,
-            author:
+            finished_on: expected_finished_on
           ).and_call_original
 
           service.register!
@@ -1152,8 +1149,7 @@ RSpec.describe Schools::RegisterECT do
       it "finishes the previous ECT period using ECTAtSchoolPeriods::Finish" do
         expect(ECTAtSchoolPeriods::Finish).to receive(:new).with(
           ect_at_school_period: existing_period,
-          finished_on: expected_finished_on,
-          author:
+          finished_on: expected_finished_on
         ).and_call_original
 
         service.register!

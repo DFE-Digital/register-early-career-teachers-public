@@ -20,8 +20,7 @@ module ECTAtSchoolPeriods
       TrainingPeriods::Finish.ect_training(
         training_period:,
         ect_at_school_period:,
-        finished_on: Date.yesterday,
-        author:
+        finished_on: Date.yesterday
       ).finish!
     end
 

@@ -1,9 +1,8 @@
 module Milestones
   class Destroy
-    attr_reader :milestone, :author
+    attr_reader :milestone
 
-    def initialize(author:, milestone:)
-      @author = author
+    def initialize(milestone:)
       @milestone = milestone
     end
 
@@ -17,7 +16,7 @@ module Milestones
   private
 
     def record_event!
-      Events::Record.record_milestone_deleted_event!(author:, milestone:)
+      Events::Record.record_milestone_deleted_event!(milestone:)
     end
   end
 end

@@ -1,9 +1,8 @@
 module Statements
   class Create
-    attr_reader :statement, :author
+    attr_reader :statement
 
-    def initialize(author:, params:)
-      @author = author
+    def initialize(params:)
       @statement = Statement.new(params)
     end
 
@@ -12,7 +11,7 @@ module Statements
 
       ActiveRecord::Base.transaction do
         statement.save!
-        Events::Record.record_statement_created_event!(author:, statement:)
+        Events::Record.record_statement_created_event!(statement:)
       end
 
       statement

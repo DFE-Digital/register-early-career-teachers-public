@@ -1,10 +1,5 @@
 RSpec.describe Admin::DestroyInductionPeriod do
-  subject(:service) do
-    described_class.new(
-      author:,
-      induction_period:
-    )
-  end
+  subject(:service) { described_class.new(induction_period:) }
 
   include_context "test TRS API returns a teacher"
 

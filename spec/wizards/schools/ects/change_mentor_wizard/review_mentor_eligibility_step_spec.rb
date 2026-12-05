@@ -5,7 +5,6 @@ describe Schools::ECTs::ChangeMentorWizard::ReviewMentorEligibilityStep do
     Schools::ECTs::ChangeMentorWizard::Wizard.new(
       current_step: :review_mentor_eligibility,
       step_params: ActionController::Parameters.new(review_mentor_eligibility: params),
-      author:,
       store:,
       ect_at_school_period:
     )

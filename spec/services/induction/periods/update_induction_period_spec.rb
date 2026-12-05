@@ -1,5 +1,5 @@
 describe Induction::Periods::UpdateInductionPeriod do
-  subject(:service) { described_class.new(author:, induction_period:, params:) }
+  subject(:service) { described_class.new(induction_period:, params:) }
 
   let(:user) { FactoryBot.create(:user, email: "user@education.gov.uk") }
   let(:author) { Sessions::Users::DfEPersona.new(email: user.email) }

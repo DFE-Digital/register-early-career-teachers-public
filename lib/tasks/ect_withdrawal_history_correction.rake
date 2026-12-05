@@ -48,7 +48,6 @@ namespace :support do
     )
 
     teacher = ect_at_school_period.teacher
-    author = Events::SystemAuthor.new
 
     puts "WARNING: This task corrects an ECT's historical withdrawal records."
     puts
@@ -106,8 +105,7 @@ namespace :support do
     Support::ECTWithdrawalHistoryCorrection.new(
       original_training_period:,
       erroneous_withdrawn_training_period:,
-      corrected_end_date:,
-      author:
+      corrected_end_date:
     ).correct!
 
     puts

@@ -55,14 +55,13 @@ module Schools
       delegate :school_partnership?, to: :ect_training_service
       delegate :delivery_partner_name, to: :ect_training_service, prefix: :ect
 
-      def register!(author:)
+      def register!
         Schools::RegisterMentor.new(trs_first_name:,
                                     trs_last_name:,
                                     corrected_name:,
                                     trn:,
                                     school_urn:,
                                     email:,
-                                    author:,
                                     started_on:,
                                     mentoring_at_new_school_only: mentoring_at_new_school_only?,
                                     lead_provider:,

@@ -1,6 +1,8 @@
 RSpec.describe AppropriateBodies::ProcessBatch::RecordPassJob, type: :job do
+  include Testing::Authorable::AppropriateBody
+
   subject(:perform_record_pass_job) do
-    described_class.perform_now(pending_induction_submission.id, author_email, author_name)
+    described_class.perform_now(pending_induction_submission.id)
   end
 
   include_context "test TRS API returns a teacher"
@@ -8,7 +10,6 @@ RSpec.describe AppropriateBodies::ProcessBatch::RecordPassJob, type: :job do
   let(:pending_induction_submission_batch) do
     FactoryBot.create(:pending_induction_submission_batch, :action, appropriate_body_period:)
   end
-
   let(:pending_induction_submission) do
     FactoryBot.create(:pending_induction_submission,
                       pending_induction_submission_batch:,
@@ -18,8 +19,6 @@ RSpec.describe AppropriateBodies::ProcessBatch::RecordPassJob, type: :job do
   end
 
   let(:appropriate_body_period) { FactoryBot.create(:appropriate_body_period) }
-  let(:author_email) { "barry@not-a-clue.co.uk" }
-  let(:author_name) { "Barry Cryer" }
   let(:teacher) { pending_induction_submission.teacher }
   let(:induction_period) { teacher.induction_periods.first }
   let(:ect_at_school_period) { FactoryBot.create(:ect_at_school_period, teacher:, started_on: induction_period.started_on) }
@@ -50,7 +49,9 @@ RSpec.describe AppropriateBodies::ProcessBatch::RecordPassJob, type: :job do
       induction_period_id: induction_period.id,
       ect_at_school_period_id: expected_ect_at_school_period_id,
       mentorship_period_id: nil,
-      training_period_id: nil
+      training_period_id: nil,
+      author_email: author.email,
+      author_name: author.name
     )
   end
 end

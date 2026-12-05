@@ -4,7 +4,6 @@ module API::Teachers
     include ActiveModel::Attributes
 
     include API::FindLeadProvider
-    include API::LeadProviderAuthor
     include API::FindTeacher
     include API::FindLatestTrainingPeriod
 
@@ -27,7 +26,6 @@ module API::Teachers
       return false if invalid?
 
       Teachers::Defer.new(
-        author:,
         lead_provider:,
         reason:,
         teacher:,

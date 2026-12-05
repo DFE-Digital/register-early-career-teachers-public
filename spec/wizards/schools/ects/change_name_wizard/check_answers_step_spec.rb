@@ -9,7 +9,6 @@ RSpec.describe Schools::ECTs::ChangeNameWizard::CheckAnswersStep, type: :model d
   let(:wizard) do
     FactoryBot.build(:change_ect_name_wizard,
                      current_step: :check_answers,
-                     author:,
                      store:,
                      ect_at_school_period:)
   end

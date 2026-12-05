@@ -3,8 +3,7 @@ RSpec.describe Support::ECTWithdrawalHistoryCorrection do
     described_class.new(
       original_training_period:,
       erroneous_withdrawn_training_period:,
-      corrected_end_date:,
-      author:
+      corrected_end_date:
     ).correct!
   end
 
@@ -124,8 +123,7 @@ RSpec.describe Support::ECTWithdrawalHistoryCorrection do
           original_training_period:,
           erroneous_withdrawn_training_period:
             original_training_period,
-          corrected_end_date:,
-          author:
+          corrected_end_date:
         ).correct!
       end
 

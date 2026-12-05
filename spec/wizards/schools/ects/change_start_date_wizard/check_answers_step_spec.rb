@@ -8,7 +8,6 @@ RSpec.describe Schools::ECTs::ChangeStartDateWizard::CheckAnswersStep,
       step_params: ActionController::Parameters.new(
         check_answers: params
       ),
-      author:,
       store:,
       ect_at_school_period:
     )
@@ -80,11 +79,7 @@ RSpec.describe Schools::ECTs::ChangeStartDateWizard::CheckAnswersStep,
     it "changes the ECT's school start date" do
       expect(ECTAtSchoolPeriods::ChangeStartDate)
         .to receive(:change)
-        .with(
-          ect_at_school_period,
-          started_on: Date.new(2024, 9, 1),
-          author:
-        )
+        .with(ect_at_school_period, started_on: Date.new(2024, 9, 1))
 
       current_step.save!
     end

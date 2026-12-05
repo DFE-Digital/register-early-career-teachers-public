@@ -31,7 +31,6 @@ module Admin::Finance
 
     def create
       @schedule = Schedules::Create.new(
-        author: current_user,
         contract_period_year: @contract_period.year,
         identifier: schedule_params[:identifier]
       ).create!
@@ -49,7 +48,6 @@ module Admin::Finance
 
     def destroy
       Schedules::Destroy.new(
-        author: current_user,
         schedule: @schedule
       ).destroy!
 

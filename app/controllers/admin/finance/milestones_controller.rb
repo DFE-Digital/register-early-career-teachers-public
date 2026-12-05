@@ -11,7 +11,6 @@ module Admin::Finance
 
     def create
       @milestone = Milestones::Create.new(
-        author: current_user,
         schedule: @schedule,
         params: milestone_params
       ).create!
@@ -25,7 +24,6 @@ module Admin::Finance
 
     def destroy
       Milestones::Destroy.new(
-        author: current_user,
         milestone: @milestone
       ).destroy!
 

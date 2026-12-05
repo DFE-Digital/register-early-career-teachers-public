@@ -1,5 +1,5 @@
 RSpec.describe AppropriateBodies::ClaimAnECT::RegisterECT do
-  subject { described_class.new(appropriate_body_period:, pending_induction_submission:, author:) }
+  subject { described_class.new(appropriate_body_period:, pending_induction_submission:) }
 
   include_context "test TRS API returns a teacher"
 

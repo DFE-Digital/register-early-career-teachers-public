@@ -14,8 +14,7 @@ module MentorAtSchoolPeriods
       TrainingPeriods::Finish.mentor_training(
         training_period:,
         mentor_at_school_period:,
-        finished_on: Date.yesterday,
-        author:
+        finished_on: Date.yesterday
       ).finish!
     end
   end

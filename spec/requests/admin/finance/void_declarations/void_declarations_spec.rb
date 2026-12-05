@@ -55,7 +55,7 @@ RSpec.describe "Admin finance void declarations", type: :request do
     context "when signed in as a finance DfE user" do
       include_context "sign in as finance DfE user"
 
-      let(:form) { Admin::Finance::VoidDeclarationForm.new(declaration:, author: user, confirmed: "1") }
+      let(:form) { Admin::Finance::VoidDeclarationForm.new(declaration:, confirmed: "1") }
 
       before do
         allow(Admin::Finance::VoidDeclarationForm).to receive(:new).and_return(form)

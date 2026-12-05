@@ -8,6 +8,12 @@ RSpec.describe API::OAuth::AccessTokenRequest, type: :model do
     )
   end
 
+  let(:author) do
+    Events::AppropriateBodyAPIAuthor.new(
+      appropriate_body_period: authorization.appropriate_body_period
+    )
+  end
+
   let(:client) { FactoryBot.create(:api_oauth_client, client_secret_digest:) }
   let(:client_secret) { "client-secret" }
   let(:client_secret_digest) { Digest::SHA256.hexdigest(client_secret) }

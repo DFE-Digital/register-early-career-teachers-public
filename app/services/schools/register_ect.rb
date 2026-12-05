@@ -14,7 +14,6 @@ module Schools
                 :trs_first_name,
                 :trs_last_name,
                 :working_pattern,
-                :author,
                 :ect_at_school_period,
                 :training_period
 
@@ -29,7 +28,6 @@ module Schools
                    trs_first_name:,
                    trs_last_name:,
                    working_pattern:,
-                   author:,
                    store: nil)
       @school_reported_appropriate_body = school_reported_appropriate_body
       @corrected_name = corrected_name
@@ -42,7 +40,6 @@ module Schools
       @trs_first_name = trs_first_name
       @trs_last_name = trs_last_name
       @working_pattern = working_pattern
-      @author = author
       @store = store
     end
 
@@ -99,8 +96,7 @@ module Schools
             school_partnership:,
             expression_of_interest:,
             contract_period: preserved_contract_period,
-            schedule:,
-            author:
+            schedule:
           ).call
         end
     end
@@ -150,16 +146,12 @@ module Schools
     def finish_period(period)
       ECTAtSchoolPeriods::Finish.new(
         ect_at_school_period: period,
-        finished_on: started_on.yesterday,
-        author:
+        finished_on: started_on.yesterday
       ).finish!
     end
 
     def set_eligibility_for_funding!
-      Teachers::SetECTFundingEligibility.new(
-        teacher:,
-        author:
-      ).set!
+      Teachers::SetECTFundingEligibility.new(teacher:).set!
     end
 
     def send_confirmation_email!
@@ -174,11 +166,11 @@ module Schools
     end
 
     def record_event!
-      Events::Record.record_teacher_registered_as_ect_event!(author:, ect_at_school_period:, teacher:, school:, training_period:)
+      Events::Record.record_teacher_registered_as_ect_event!(ect_at_school_period:, teacher:, school:, training_period:)
 
       if corrected_name.present?
         old_name = Teachers::Name.new(teacher).full_name_in_trs
-        Events::Record.teacher_name_updated_by_user_event!(old_name:, new_name: corrected_name, author:, teacher:)
+        Events::Record.teacher_name_updated_by_user_event!(old_name:, new_name: corrected_name, teacher:)
       end
     end
 
@@ -191,7 +183,6 @@ module Schools
         .new.call(
           previous_school_partnership_id: previous_id,
           school:,
-          author:,
           current_contract_period_year: contract_period.year
         )
     end

@@ -1,5 +1,5 @@
 RSpec.describe Milestones::Destroy do
-  subject(:service) { described_class.new(author:, milestone:) }
+  subject(:service) { described_class.new(milestone:) }
 
   let(:author) { Events::SystemAuthor.new }
   let(:contract_period) { FactoryBot.create(:contract_period, :next) }

@@ -15,8 +15,7 @@ RSpec.describe Admin::DeliveryPartners::AddLeadProviders do
     described_class.new(
       delivery_partner_id: delivery_partner.id,
       year:,
-      lead_provider_ids:,
-      author:
+      lead_provider_ids:
     )
   end
 
@@ -38,8 +37,7 @@ RSpec.describe Admin::DeliveryPartners::AddLeadProviders do
         expect(DeliveryPartners::AddLeadProviderPairings).to receive(:new).with(
           delivery_partner:,
           contract_period:,
-          framework_agreement_ids: [framework_agreement_1.id, framework_agreement_2.id],
-          author:
+          framework_agreement_ids: [framework_agreement_1.id, framework_agreement_2.id]
         ).and_call_original
 
         service.call
@@ -54,8 +52,7 @@ RSpec.describe Admin::DeliveryPartners::AddLeadProviders do
         expect(DeliveryPartners::UpdateLeadProviderPairings).to receive(:new).with(
           delivery_partner:,
           contract_period:,
-          framework_agreement_ids: [framework_agreement_1.id, framework_agreement_2.id],
-          author:
+          framework_agreement_ids: [framework_agreement_1.id, framework_agreement_2.id]
         ).and_call_original
 
         service.call

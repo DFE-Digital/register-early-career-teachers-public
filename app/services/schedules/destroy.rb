@@ -1,9 +1,8 @@
 module Schedules
   class Destroy
-    attr_reader :schedule, :author
+    attr_reader :schedule
 
-    def initialize(author:, schedule:)
-      @author = author
+    def initialize(schedule:)
       @schedule = schedule
     end
 
@@ -17,7 +16,7 @@ module Schedules
   private
 
     def record_event!
-      Events::Record.record_schedule_deleted_event!(author:, schedule:)
+      Events::Record.record_schedule_deleted_event!(schedule:)
     end
   end
 end

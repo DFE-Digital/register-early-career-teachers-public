@@ -1,5 +1,5 @@
 RSpec.describe Admin::ImportECT::RegisterECT do
-  subject { described_class.new(pending_induction_submission:, author:) }
+  subject { described_class.new(pending_induction_submission:) }
 
   include_context "test TRS API returns a teacher"
 
@@ -11,15 +11,12 @@ RSpec.describe Admin::ImportECT::RegisterECT do
   let(:pending_induction_submission) { FactoryBot.create(:pending_induction_submission, appropriate_body_period: nil) }
   let(:admin_user) { FactoryBot.create(:user, :admin) }
   let(:author) do
-    Sessions::Users::DfEUser.new(
-      email: admin_user.email
-    )
+    Sessions::Users::DfEUser.new(email: admin_user.email)
   end
 
   describe "#initialize" do
-    it "assigns the provided pending induction submission and author" do
+    it "assigns the provided pending induction submission" do
       expect(subject.pending_induction_submission).to eq(pending_induction_submission)
-      expect(subject.author).to eq(author)
     end
   end
 

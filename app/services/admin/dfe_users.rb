@@ -2,11 +2,7 @@ module Admin
   class DfEUsers
     class CannotRemoveSelfError < StandardError; end
 
-    attr_reader :author, :user
-
-    def initialize(author:)
-      @author = author
-    end
+    attr_reader :user
 
     def create_user(params)
       @user = User.new(params)
@@ -16,7 +12,7 @@ module Admin
 
         raise ActiveRecord::Rollback unless user.save
 
-        Events::Record.record_dfe_user_created_event!(author:, user:, modifications:)
+        Events::Record.record_dfe_user_created_event!(user:, modifications:)
       end
     end
 
@@ -29,20 +25,19 @@ module Admin
 
         raise ActiveRecord::Rollback unless user.save
 
-        Events::Record.record_dfe_user_updated_event!(author:, user:, modifications:)
+        Events::Record.record_dfe_user_updated_event!(user:, modifications:)
       end
     end
 
     def remove_user(id)
       @user = User.find(id)
 
-      raise CannotRemoveSelfError if user.id == author.id
+      raise CannotRemoveSelfError if user.id == Current.author.id
 
       User.transaction do
         user.destroy!
 
         Events::Record.record_dfe_user_deleted_event!(
-          author:,
           user_name: user.name,
           user_email: user.email,
           user_role: user.role

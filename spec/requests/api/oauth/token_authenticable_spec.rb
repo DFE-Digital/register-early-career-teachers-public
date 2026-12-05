@@ -55,7 +55,9 @@ RSpec.describe API::OAuth::TokenAuthenticable, type: :request do
         it "rejects a revoked token" do
           api_token = FactoryBot.create(:api_token)
           token = api_token.token
-          API::TokenManager.revoke_lead_provider_api_token!(api_token:)
+          Current.set(author: Events::SystemAuthor.new) do
+            API::TokenManager.revoke_lead_provider_api_token!(api_token:)
+          end
 
           process(route.verb, route.path, headers: api_headers(token:), as: :json)
 

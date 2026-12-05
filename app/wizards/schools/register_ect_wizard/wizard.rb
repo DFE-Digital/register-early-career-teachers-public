@@ -1,7 +1,7 @@
 module Schools
   module RegisterECTWizard
     class Wizard < ApplicationWizard
-      attr_accessor :store, :school, :author
+      attr_accessor :store, :school
 
       steps do
         [
@@ -70,7 +70,6 @@ module Schools
       def step_for(step_name)
         self.class.new(
           current_step: step_name,
-          author:,
           step_params: ActionController::Parameters.new,
           store:,
           school:

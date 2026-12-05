@@ -1,11 +1,10 @@
 module TrainingPeriods
   class ChangePartnership
-    attr_reader :training_period, :school_partnership, :author
+    attr_reader :training_period, :school_partnership
 
-    def initialize(training_period:, school_partnership:, author:)
+    def initialize(training_period:, school_partnership:)
       @training_period = training_period
       @school_partnership = school_partnership
-      @author = author
     end
 
     def call
@@ -42,15 +41,13 @@ module TrainingPeriods
         TrainingPeriods::Finish.ect_training(
           training_period:,
           ect_at_school_period: training_period.ect_at_school_period,
-          finished_on: Date.yesterday,
-          author:
+          finished_on: Date.yesterday
         ).finish!
       else
         TrainingPeriods::Finish.mentor_training(
           training_period:,
           mentor_at_school_period: training_period.mentor_at_school_period,
-          finished_on: Date.yesterday,
-          author:
+          finished_on: Date.yesterday
         ).finish!
       end
     end
@@ -61,14 +58,12 @@ module TrainingPeriods
         started_on: Date.current,
         school_partnership:,
         expression_of_interest: nil,
-        schedule: training_period.schedule,
-        author:
+        schedule: training_period.schedule
       ).call
     end
 
     def record_partnership_assignment_event!(period)
       Events::Record.record_training_period_assigned_to_school_partnership_event!(
-        author:,
         training_period: period,
         ect_at_school_period: period.ect_at_school_period,
         mentor_at_school_period: period.mentor_at_school_period,

@@ -1,4 +1,6 @@
 describe Induction::ScenarioBuilder do
+  include Testing::Authorable::System
+
   let(:builder) { described_class.new }
   let(:credentials) { nil }
   let(:credentials_json) { credentials&.to_json }

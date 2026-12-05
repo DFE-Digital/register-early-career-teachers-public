@@ -107,9 +107,8 @@ RSpec.describe API::Teachers::Resume, type: :model do
 
             it "resumes the training period via resume service" do
               resume_service = double("Teachers::Resume")
-              author = an_instance_of(Events::LeadProviderAPIAuthor)
 
-              allow(Teachers::Resume).to receive(:new).with(author:, lead_provider:, teacher:, training_period:).and_return(resume_service)
+              allow(Teachers::Resume).to receive(:new).with(lead_provider:, teacher:, training_period:).and_return(resume_service)
               allow(resume_service).to receive(:resume)
 
               instance.resume

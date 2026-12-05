@@ -1,4 +1,6 @@
 RSpec.describe GIAS::SchoolRow do
+  include Testing::Authorable::System
+
   let(:school_row) { described_class.new(data) }
   let(:data) { {} }
 

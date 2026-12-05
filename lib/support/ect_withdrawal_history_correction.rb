@@ -11,22 +11,19 @@ module Support
 
     attr_reader :original_training_period,
                 :erroneous_withdrawn_training_period,
-                :corrected_end_date,
-                :author
+                :corrected_end_date
 
     delegate :ect_at_school_period, to: :original_training_period
 
     def initialize(
       original_training_period:,
       erroneous_withdrawn_training_period:,
-      corrected_end_date:,
-      author:
+      corrected_end_date:
     )
       @original_training_period = original_training_period
       @erroneous_withdrawn_training_period =
         erroneous_withdrawn_training_period
       @corrected_end_date = corrected_end_date
-      @author = author
     end
 
     def correct!
@@ -38,7 +35,6 @@ module Support
         ECTAtSchoolPeriods::Finish.new(
           ect_at_school_period:,
           finished_on: corrected_end_date,
-          author:,
           record_event: false
         ).finish!
       end

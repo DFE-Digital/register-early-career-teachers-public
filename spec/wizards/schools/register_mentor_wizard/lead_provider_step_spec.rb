@@ -4,7 +4,7 @@ RSpec.describe Schools::RegisterMentorWizard::LeadProviderStep, type: :model do
   let(:ect_at_school_period) { FactoryBot.create(:ect_at_school_period, :unfinished) }
   let(:store) { FactoryBot.build(:session_repository) }
   let(:author) { FactoryBot.create(:school_user, school_urn: ect_at_school_period.school.urn) }
-  let(:wizard) { FactoryBot.build(:register_mentor_wizard, current_step: :lead_provider, store:, author:, ect_id: ect_at_school_period.id) }
+  let(:wizard) { FactoryBot.build(:register_mentor_wizard, current_step: :lead_provider, store:, ect_id: ect_at_school_period.id) }
 
   describe "steps" do
     describe "#next_step" do

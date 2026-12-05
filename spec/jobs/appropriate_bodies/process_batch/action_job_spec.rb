@@ -1,14 +1,13 @@
 RSpec.describe AppropriateBodies::ProcessBatch::ActionJob, type: :job do
+  include Testing::Authorable::AppropriateBody
+
   subject(:perform_action_job) do
-    described_class.perform_now(pending_induction_submission_batch, author.email, author.name)
+    described_class.perform_now(pending_induction_submission_batch)
   end
 
   include_context "test TRS API returns a teacher"
 
-  let(:author) { FactoryBot.create(:user, name: "Barry Cryer", email: "barry.cryer@education.gov.uk") }
-
   let(:appropriate_body_period) { FactoryBot.create(:appropriate_body_period) }
-
   let(:pending_induction_submission_batch) do
     FactoryBot.create(:pending_induction_submission_batch, :action, :processing,
                       appropriate_body_period:,

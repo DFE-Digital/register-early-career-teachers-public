@@ -208,7 +208,7 @@ describe Schools::RegisterMentorWizard::RegistrationStore do
     it "creates a new teacher registered at the given school" do
       expect(Teacher.find_by_trn(registration_store.trn)).to be_nil
 
-      registration_store.register!(author:)
+      registration_store.register!
 
       expect(teacher.trn).to eq(registration_store.trn)
 
@@ -221,7 +221,7 @@ describe Schools::RegisterMentorWizard::RegistrationStore do
 
       it "creates a mentor_at_school_period with the given start date" do
         store.started_on = started_at_new_school
-        registration_store.register!(author:)
+        registration_store.register!
 
         expect(mentor_at_school_period.started_on).to eq(started_at_new_school)
       end
@@ -268,7 +268,7 @@ describe Schools::RegisterMentorWizard::RegistrationStore do
           .with(hash_including(mentee:))
           .and_call_original
 
-        registration_store.register!(author:)
+        registration_store.register!
 
         new_training_period = teacher.mentor_training_periods.last
         expect(new_training_period.schedule.identifier).to eq("ecf-replacement-january")

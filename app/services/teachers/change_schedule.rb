@@ -1,14 +1,13 @@
 module Teachers
   class ChangeSchedule
-    attr_reader :lead_provider, :teacher, :training_period, :schedule, :school_partnership, :author, :original_schedule
+    attr_reader :lead_provider, :teacher, :training_period, :schedule, :school_partnership, :original_schedule
 
-    def initialize(author:, lead_provider:, teacher:, training_period:, schedule:, school_partnership:)
+    def initialize(lead_provider:, teacher:, training_period:, schedule:, school_partnership:)
       @lead_provider = lead_provider
       @teacher = teacher
       @training_period = training_period
       @schedule = schedule
       @school_partnership = school_partnership
-      @author = author
       @original_schedule = training_period&.schedule
     end
 
@@ -75,14 +74,12 @@ module Teachers
 
       if training_period.for_ect?
         TrainingPeriods::Finish.ect_training(
-          author:,
           training_period:,
           ect_at_school_period: training_period.at_school_period,
           finished_on:
         ).finish!
       elsif training_period.for_mentor?
         TrainingPeriods::Finish.mentor_training(
-          author:,
           training_period:,
           mentor_at_school_period: training_period.at_school_period,
           finished_on:
@@ -97,14 +94,12 @@ module Teachers
         finished_on:,
         school_partnership:,
         expression_of_interest: nil,
-        schedule:,
-        author:
+        schedule:
       ).call
     end
 
     def record_change_schedule_event!(original_training_period:, original_schedule:, new_training_period:)
       Events::Record.record_teacher_schedule_changed_event!(
-        author:,
         original_training_period:,
         original_schedule:,
         new_training_period:,

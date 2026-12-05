@@ -8,7 +8,7 @@ RSpec.describe Admin::Teachers::ChangeTRNWizard::Wizard do
   let(:author) { FactoryBot.create(:dfe_user, role: "user_manager") }
   let(:store) { FactoryBot.build(:session_repository) }
   let(:wizard) do
-    described_class.new(teacher_id: teacher.id, author:, store:, current_step: :confirm)
+    described_class.new(teacher_id: teacher.id, store:, current_step: :confirm)
   end
 
   shared_examples "it does not change the TRN" do
@@ -123,7 +123,7 @@ RSpec.describe Admin::Teachers::ChangeTRNWizard::Wizard do
       before do
         service = instance_double(Teachers::TRN::Replace)
         allow(Teachers::TRN::Replace).to receive(:new)
-          .with(teacher: wizard.teacher, new_trn: store.trn, author:).and_return(service)
+          .with(teacher: wizard.teacher, new_trn: store.trn).and_return(service)
         allow(service).to receive(:replace!).and_raise(ActiveRecord::RecordInvalid)
       end
 
@@ -163,7 +163,7 @@ RSpec.describe Admin::Teachers::ChangeTRNWizard::Wizard do
 
       before do
         wizard.teacher
-        Teachers::TRN::Replace.new(teacher:, new_trn: store.trn, author:).replace!
+        Teachers::TRN::Replace.new(teacher:, new_trn: store.trn).replace!
         clear_enqueued_jobs
       end
 
@@ -195,7 +195,6 @@ RSpec.describe Admin::Teachers::ChangeTRNWizard::Wizard do
     it "preserves the source teacher’s timeline events on the destination" do
       Events::Record.record_teacher_trn_replaced_event!(
         teacher:,
-        author:,
         old_trn: "1234567",
         new_trn: teacher.trn
       )
@@ -310,7 +309,7 @@ RSpec.describe Admin::Teachers::ChangeTRNWizard::Wizard do
       before do
         service = instance_double(Teachers::TRN::Merge)
         allow(Teachers::TRN::Merge).to receive(:new)
-          .with(teacher: wizard.teacher, new_trn: store.trn, author:).and_return(service)
+          .with(teacher: wizard.teacher, new_trn: store.trn).and_return(service)
         allow(service).to receive(:merge!).and_raise(ActiveRecord::RecordInvalid)
       end
 
@@ -323,7 +322,7 @@ RSpec.describe Admin::Teachers::ChangeTRNWizard::Wizard do
       before do
         service = instance_double(Teachers::TRN::Merge)
         allow(Teachers::TRN::Merge).to receive(:new)
-          .with(teacher: wizard.teacher, new_trn: store.trn, author:).and_return(service)
+          .with(teacher: wizard.teacher, new_trn: store.trn).and_return(service)
         allow(service).to receive(:merge!).and_raise(
           Teachers::TRN::TrainingPeriods::Merge::CannotMergePeriods
         )
@@ -338,7 +337,7 @@ RSpec.describe Admin::Teachers::ChangeTRNWizard::Wizard do
       before do
         service = instance_double(Teachers::TRN::Merge)
         allow(Teachers::TRN::Merge).to receive(:new)
-          .with(teacher: wizard.teacher, new_trn: store.trn, author:).and_return(service)
+          .with(teacher: wizard.teacher, new_trn: store.trn).and_return(service)
         allow(service).to receive(:merge!).and_raise(
           Teachers::TRN::MentorshipPeriods::Merge::CannotMergePeriods
         )
@@ -355,7 +354,7 @@ RSpec.describe Admin::Teachers::ChangeTRNWizard::Wizard do
 
       before do
         allow(Teachers::TRN::Merge).to receive(:new)
-          .with(teacher: wizard.teacher, new_trn: store.trn, author:).and_return(service)
+          .with(teacher: wizard.teacher, new_trn: store.trn).and_return(service)
         allow(service).to receive(:merge!) do
           ect_at_school_period.update!(teacher: destination)
           raise ActiveRecord::InvalidForeignKey

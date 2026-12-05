@@ -1,4 +1,6 @@
 describe TeacherHistories::MentorAtSchoolPeriodBuilder do
+  include Testing::Authorable::System
+
   let(:trn) { "1122334" }
   let(:trs_first_name) { "Clark" }
   let(:trs_last_name) { "Gable" }

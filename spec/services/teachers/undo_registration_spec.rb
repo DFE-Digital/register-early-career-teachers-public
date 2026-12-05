@@ -2,7 +2,6 @@ RSpec.describe Teachers::UndoRegistration do
   let(:author) { Events::SystemAuthor.new }
   let(:undo_registration_service) do
     described_class.new(
-      author:,
       at_school_period:,
       reason: :registered_in_error
     )
@@ -344,7 +343,6 @@ RSpec.describe Teachers::UndoRegistration do
             .and_call_original
 
           stale_undo_registration_service = described_class.new(
-            author:,
             at_school_period: ect_at_school_period.class.find(ect_at_school_period.id),
             reason: :registered_in_error
           )
@@ -646,7 +644,6 @@ RSpec.describe Teachers::UndoRegistration do
     let(:at_school_period) { FactoryBot.build(:ect_at_school_period) }
     let(:undo_registration_service) do
       described_class.new(
-        author:,
         at_school_period:,
         reason: :registered_in_error
       )
@@ -671,7 +668,6 @@ RSpec.describe Teachers::UndoRegistration do
     let(:at_school_period) { FactoryBot.create(:ect_at_school_period) }
     let(:undo_registration_service) do
       described_class.new(
-        author:,
         at_school_period:,
         reason: :registered_in_error
       )

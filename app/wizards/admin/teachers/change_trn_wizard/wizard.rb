@@ -9,7 +9,7 @@ module Admin
         class ProposedTRNChangedError < StandardError; end
         class MergeDestinationChangedError < StandardError; end
 
-        attr_accessor :store, :teacher_id, :author
+        attr_accessor :store, :teacher_id
 
         steps do
           [{
@@ -134,13 +134,13 @@ module Admin
         end
 
         def merge!
-          ::Teachers::TRN::Merge.new(teacher:, new_trn: store.trn, author:).merge!
+          ::Teachers::TRN::Merge.new(teacher:, new_trn: store.trn).merge!
 
           store.records_processed = "merged"
         end
 
         def replace!
-          ::Teachers::TRN::Replace.new(teacher:, new_trn: store.trn, author:).replace!
+          ::Teachers::TRN::Replace.new(teacher:, new_trn: store.trn).replace!
 
           store.records_processed = "replaced"
         end

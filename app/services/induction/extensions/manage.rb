@@ -1,13 +1,11 @@
-# Perform InductionExtension edits on behalf of an author and track change events:
+# Perform InductionExtension edits and track change events:
 #
 class Induction::Extensions::Manage
-  attr_reader :author,
-              :teacher,
+  attr_reader :teacher,
               :appropriate_body_period,
               :induction_extension
 
-  def initialize(author:, teacher:, appropriate_body_period:)
-    @author = author
+  def initialize(teacher:, appropriate_body_period:)
     @teacher = teacher
     @appropriate_body_period = appropriate_body_period
   end
@@ -50,7 +48,6 @@ private
 
   def record_delete_event!(number_of_terms:)
     Events::Record.record_induction_extension_deleted_event!(
-      author:,
       appropriate_body_period:,
       teacher:,
       number_of_terms:
@@ -59,7 +56,6 @@ private
 
   def event_params
     {
-      author:,
       appropriate_body_period:,
       teacher:,
       induction_extension:,

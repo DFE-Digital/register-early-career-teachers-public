@@ -53,7 +53,6 @@ module Schools
       def set_wizard
         @wizard = wizard_class.new(
           current_step: @current_step,
-          author: current_user,
           step_params: params,
           store: @store,
           wizard_record_name => instance_variable_get("@#{wizard_record_name}")

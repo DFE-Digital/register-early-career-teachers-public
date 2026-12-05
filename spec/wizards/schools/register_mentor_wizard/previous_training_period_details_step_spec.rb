@@ -4,7 +4,7 @@ RSpec.describe Schools::RegisterMentorWizard::PreviousTrainingPeriodDetailsStep,
   let(:ect_at_school_period) { FactoryBot.create(:ect_at_school_period, :unfinished) }
   let(:store) { FactoryBot.build(:session_repository) }
   let(:author) { FactoryBot.create(:school_user, school_urn: ect_at_school_period.school.urn) }
-  let(:wizard) { FactoryBot.build(:register_mentor_wizard, current_step: :previous_training_period_details, store:, author:, ect_id: ect_at_school_period.id) }
+  let(:wizard) { FactoryBot.build(:register_mentor_wizard, current_step: :previous_training_period_details, store:, ect_id: ect_at_school_period.id) }
 
   describe "#next_step" do
     context "when ect lead provider is invalid and mentor has no lead provider set" do

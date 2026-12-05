@@ -51,7 +51,6 @@ module Admin
           current_step:,
           step_params: params,
           teacher_id: params[:teacher_id],
-          author: current_user,
           store:
         )
       end

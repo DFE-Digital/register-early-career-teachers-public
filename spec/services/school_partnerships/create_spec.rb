@@ -11,7 +11,6 @@ RSpec.describe SchoolPartnerships::Create do
 
   let(:service) do
     described_class.new(
-      author:,
       school:,
       lead_provider_delivery_partnership:
     )
@@ -70,7 +69,6 @@ RSpec.describe SchoolPartnerships::Create do
 
       allow(SchoolPartnerships::AssignTrainingPeriods).to receive(:new)
         .with(
-          author: an_instance_of(Events::LeadProviderAPIAuthor),
           school_partnership: an_instance_of(SchoolPartnership),
           school:,
           lead_provider:,

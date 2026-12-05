@@ -11,15 +11,9 @@ module API::OAuth::Authorizations
 
       ActiveRecord::Base.transaction do
         authorization.revoke!
-        Events::Record.record_api_oauth_access_token_revoked_event!(author:, authorization:)
+        Events::Record.record_api_oauth_access_token_revoked_event!(authorization:)
         authorization
       end
-    end
-
-  private
-
-    def author
-      @author ||= Events::AppropriateBodyAPIAuthor.new(appropriate_body_period: authorization.appropriate_body_period)
     end
   end
 end

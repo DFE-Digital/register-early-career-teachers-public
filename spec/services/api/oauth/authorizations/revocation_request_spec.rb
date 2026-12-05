@@ -1,12 +1,23 @@
 describe API::OAuth::Authorizations::RevocationRequest do
   subject(:service) { described_class.new(authorization:) }
 
+  let(:appropriate_body_period) { FactoryBot.create(:appropriate_body_period) }
   let(:client) { FactoryBot.create(:api_oauth_client) }
-  let!(:authorization) do
-    FactoryBot.create(:api_oauth_authorization, :with_token, client:)
+  let(:author) do
+    Events::AppropriateBodyAPIAuthor.new(
+      appropriate_body_period:,
+      oauth_client: client
+    )
   end
 
-  let(:appropriate_body_period) { authorization.appropriate_body_period }
+  let!(:authorization) do
+    FactoryBot.create(
+      :api_oauth_authorization,
+      :with_token,
+      client:,
+      appropriate_body_period:
+    )
+  end
 
   describe "#revoke!" do
     it "revokes the authorization" do
