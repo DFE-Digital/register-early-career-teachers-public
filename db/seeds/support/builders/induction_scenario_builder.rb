@@ -264,6 +264,9 @@ module Induction
         > as the response is the same.
       NOTE
 
+      first_trns = entries.map { |entry| entry.fetch(:scenario_args).pick(:trn) }.compact.uniq
+      teachers_by_trn = Teacher.where(trn: first_trns).includes(induction_periods: :appropriate_body_period).index_by(&:trn)
+
       entries.each do |entry|
         scenario = entry.fetch(:scenario)
         # there is one scenario_args entry for each teacher seeded in this scenario
@@ -271,8 +274,7 @@ module Induction
 
         trns = scenario_args.pluck(:trn)
         trn_range = trns.minmax.uniq.join(" - ")
-
-        teacher = Teacher.where(trn: trns.first).includes(induction_periods: :appropriate_body_period).first
+        teacher = teachers_by_trn[trns.first]
 
         ab_name = teacher.induction_periods.unfinished.first&.appropriate_body_period&.display_name || "none"
 
