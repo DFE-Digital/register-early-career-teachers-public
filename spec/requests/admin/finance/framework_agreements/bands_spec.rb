@@ -152,6 +152,19 @@ RSpec.describe "Admin finance framework agreement bands", type: :request do
           expect(flash[:notice]).to eq "Band A added"
         end
       end
+
+      context "when payments are frozen" do
+        let(:contract_period) { FactoryBot.create(:contract_period, :with_payments_frozen) }
+
+        it "does not create the band and redirects to the index" do
+          expect {
+            post index_path, params: { framework_agreement_band: params }
+          }.not_to change(FrameworkAgreement::Band, :count)
+
+          expect(response).to redirect_to(index_path)
+          expect(flash[:error]).to eq "Bands cannot be added or changed once payments have been frozen for the contract period"
+        end
+      end
     end
   end
 
@@ -240,6 +253,18 @@ RSpec.describe "Admin finance framework agreement bands", type: :request do
 
           expect(response).to redirect_to(index_path)
           expect(flash[:error]).to eq "Only the last band can be modified"
+        end
+      end
+
+      context "when payments are frozen" do
+        let(:contract_period) { FactoryBot.create(:contract_period, :with_payments_frozen) }
+
+        it "does not update the band and redirects to the index" do
+          patch band_path, params: { framework_agreement_band: { capacity: 750 } }
+
+          expect(band.reload.capacity).not_to eq 750
+          expect(response).to redirect_to(index_path)
+          expect(flash[:error]).to eq "Bands cannot be added or changed once payments have been frozen for the contract period"
         end
       end
     end
