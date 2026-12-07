@@ -34,37 +34,53 @@ RSpec.describe "admin/finance/framework_agreements/bands/index.html.erb" do
   end
 
   context "when the contract period has not started" do
-    it "shows a delete button and an add band link" do
-      render
+    before { render }
 
+    it "shows a delete button" do
       expect(rendered).to have_button("Delete Band B")
+    end
+
+    it "shows an add band link" do
       expect(rendered).to have_link("Add band")
     end
   end
 
   context "when the contract period has started" do
-    it "still offers the add band link but hides the delete button" do
+    it "shows the add band link but hides the delete button" do
       travel_to contract_period.started_on do
         render
 
-        expect(rendered).to have_no_button("Delete Band B")
         expect(rendered).to have_link(
           "Add band",
           href: new_admin_contract_period_framework_agreement_band_path(contract_period, framework_agreement)
         )
+        expect(rendered).to have_no_button("Delete Band B")
       end
+    end
+  end
+
+  context "when payments are frozen" do
+    let(:contract_period) { FactoryBot.create(:contract_period, :with_payments_frozen) }
+
+    before { render }
+
+    it "hides the add band link" do
+      expect(rendered).to have_no_link("Add band")
     end
   end
 
   context "when the provider has a contract" do
     before do
       FactoryBot.create(:contract, framework_agreement:)
+
+      render
     end
 
-    it "still offers the add band link but hides the delete button" do
-      render
-
+    it "hides the delete button" do
       expect(rendered).to have_no_button("Delete Band B")
+    end
+
+    it "shows an add band link" do
       expect(rendered).to have_link(
         "Add band",
         href: new_admin_contract_period_framework_agreement_band_path(contract_period, framework_agreement)
