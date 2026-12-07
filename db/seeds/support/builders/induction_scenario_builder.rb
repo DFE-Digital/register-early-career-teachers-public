@@ -257,11 +257,14 @@ module Induction
       sections << <<~NOTE
         > [!NOTE]
         >
-        > For sandbox testing any date can be used in place of an actual date-of-birth in the API endpoints as it is not validated
-        > against the teacher data.
+        > The sandbox environment does not connect to the Teacher Records Service (TRS). It uses a dummy service to
+        > replicate the TRS API and preserve state. This is not visible outside the induction API.
         >
-        > If you wish to test error handling when not finding a matching teacher, use the TRN 9999999 instead
-        > as the response is the same.
+        > When testing in Sandbox, you can use any date as the date of birth. The sandbox environment does not
+        > validate the date of birth against teacher data.
+        >
+        > To test how your service handles a teacher not being found, use the TRN `9999999`. The API returns the same
+        > response as it would when no matching teacher is found.
       NOTE
 
       first_trns = entries.map { |entry| entry.fetch(:scenario_args).pick(:trn) }.compact.uniq
@@ -301,3 +304,13 @@ module Induction
     end
   end
 end
+
+Sandbox does not communicate with TRS it uses a dummy service to replicate the calls and preserve the state. This is not
+externally visible outside of the induction API itself.
+
+For testing, any date can be used in place of an actual date-of-birth in the API endpoints as it is not validated
+against the teacher data.
+
+If you wish to test error handling when not finding a matching teacher, use the TRN 9999999 instead
+as the response is the same.
+
