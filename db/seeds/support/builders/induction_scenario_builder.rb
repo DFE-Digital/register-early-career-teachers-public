@@ -140,14 +140,14 @@ module Induction
       @seeded_scenarios << label
     end
 
-    def document(file)
-      @document_path = Rails.root.join(file)
+    def document_sandbox(file)
+      @document_path = Rails.root.join("documentation/sandbox_seed_data", file)
     end
 
     def write_document
       return unless @document_path
 
-      ScenarioDocumentor.new(
+      SandboxScenarioDocumentor.new(
         client_name: @name,
         entries: @documentation_entries
       ).write(path: @document_path)
@@ -269,7 +269,7 @@ module Induction
     end
   end
 
-  class ScenarioDocumentor
+  class SandboxScenarioDocumentor
     attr_reader :client_name, :entries
 
     def initialize(client_name:, entries:)
@@ -278,6 +278,7 @@ module Induction
     end
 
     def write(path:)
+      seed_count = sandbox_seed_count
       sections = ["# #{client_name} induction scenarios"]
       teacher_rows = []
 
@@ -303,7 +304,7 @@ module Induction
         scenario_args = entry.fetch(:scenario_args)
 
         trns = scenario_args.pluck(:trn)
-        trn_range = trns.minmax.uniq.join(" - ")
+        trn_range = [trns.first, (trns.first.to_i + seed_count - 1).to_s].uniq.join(" - ")
         teacher = teachers_by_trn[trns.first]
 
         ab_name = teacher.induction_periods.unfinished.first&.appropriate_body_period&.display_name || "none"
@@ -318,6 +319,14 @@ module Induction
     end
 
   private
+
+    def sandbox_seed_count
+      configuration = YAML.load_file(Rails.root.join("config/terraform/application/config/sandbox.yml"))
+      count = configuration.fetch("INDUCTION_SCENARIO_SEED_COUNT", 1)
+      raise ArgumentError, "Invalid sandbox seed count: #{count}" unless count.is_a?(Integer) && (1..1000).cover?(count)
+
+      count
+    end
 
     def generate_table(headers, rows)
       [

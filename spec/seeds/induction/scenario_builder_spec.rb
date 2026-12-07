@@ -7,7 +7,6 @@ describe Induction::ScenarioBuilder do
 
   before do
     allow(Rails.application.config).to receive(:oauth_api_client_seed_credentials) { credentials_json }
-    allow(Rails.application.config).to receive(:induction_scenario_seed_count).and_return(1)
   end
 
   describe ".define" do
@@ -396,9 +395,7 @@ describe Induction::ScenarioBuilder do
       end
 
       context "when document options are specified" do
-        let(:generated_file) { Pathname.new(@tmpdir).join("test.md") } # rubocop:disable RSpec/InstanceVariable
-
-        let(:documentor) { Induction::ScenarioDocumentor.new(client_name: "Acme Inc.", entries:).write(path: generated_file) }
+        let(:documentor) { Induction::SandboxScenarioDocumentor.new(client_name: "Acme Inc.", entries:) }
         let(:entries) do
           [
             {
@@ -413,41 +410,68 @@ describe Induction::ScenarioBuilder do
         end
         let(:appropriate_body_period) { FactoryBot.create(:appropriate_body_period, name: "Fake AB") }
 
-        around do |example|
+        before do
+          %w[9004000 9004001 9004002].each do |trn|
+            FactoryBot.create(:teacher, trn:).tap do |teacher|
+              teacher
+                .induction_periods
+                .create!(appropriate_body_period:, started_on: 1.year.ago.to_date, training_programme: "provider_led")
+            end
+          end
+
+          builder.scenario :new_ect, id: 5, description:, expectation: do |trn:, name:, **|
+            teacher(trn, name) {}
+          end
+        end
+
+        def with_generated_file
           Dir.mktmpdir do |tmpdir|
-            @tmpdir = tmpdir
+            generated_file = Pathname.new(tmpdir).join("test.md")
+            documentor.write(path: generated_file)
 
-            %w[9004000 9004001 9004002].each do |trn|
-              FactoryBot.create(:teacher, trn:).tap do |teacher|
-                teacher
-                  .induction_periods
-                  .create!(appropriate_body_period:, started_on: 1.year.ago.to_date, training_programme: "provider_led")
-              end
-            end
-
-            builder.scenario :new_ect, id: 5, description:, expectation: do |trn:, name:, **|
-              teacher(trn, name) {}
-            end
-
-            documentor
-
-            example.run
+            yield generated_file
           end
         end
 
         it "generates a documentation file" do
-          expect(generated_file.exist?).to be true
+          with_generated_file do |generated_file|
+            expect(generated_file).to exist
+          end
         end
 
         it "has a title with the client name" do
-          expect(generated_file.read).to include "# Acme Inc. induction scenarios"
+          with_generated_file do |generated_file|
+            expect(generated_file.read).to include "# Acme Inc. induction scenarios"
+          end
         end
 
         it "has a table with the TRNs and scenario details" do
-          content = generated_file.read
+          with_generated_file do |generated_file|
+            content = generated_file.read
 
-          expect(content).to include "| TRN | Description | Expectation | Currently claimed by |\n"
-          expect(content).to include "| 9004000 - 9004002 | New ECT | ECT can be claimed | Fake AB |\n"
+            expect(content).to include "| TRN | Description | Expectation | Currently claimed by |\n"
+            expect(content).to include "| 9004000 - 9004249 | New ECT | ECT can be claimed | Fake AB |\n"
+            expect(content).to include "The sandbox environment does not connect to the Teacher Records Service"
+          end
+        end
+
+        it "uses the sandbox's configured seed count" do
+          with_generated_file do |generated_file|
+            expect(generated_file.read).to include "9004000 - 9004249"
+          end
+        end
+
+        it "writes to the sandbox documentation folder" do
+          client_builder = Induction::ClientBuilder.new("Acme Inc.", trn_prefix: "90", scenarios: {})
+          writer = instance_double(Induction::SandboxScenarioDocumentor)
+          allow(Induction::SandboxScenarioDocumentor).to receive(:new)
+            .with(client_name: "Acme Inc.", entries: [])
+            .and_return(writer)
+          expect(writer).to receive(:write)
+            .with(path: Rails.root.join("documentation/sandbox_seed_data/test.md"))
+
+          client_builder.document_sandbox("test.md")
+          client_builder.write_document
         end
       end
 
@@ -525,9 +549,7 @@ describe Induction::ScenarioBuilder do
         end
 
         context "when the configured seed count is five" do
-          before do
-            allow(Rails.application.config).to receive(:induction_scenario_seed_count).and_return(5)
-          end
+          before { allow(Rails.application.config).to receive(:induction_scenario_seed_count).and_return(5) }
 
           it "seeds five examples of each scenario with unique TRNs" do
             builder.client("ECT Manager", trn_prefix: "90") do
