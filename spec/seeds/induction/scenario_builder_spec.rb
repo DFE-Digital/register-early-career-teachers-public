@@ -338,7 +338,7 @@ describe Induction::ScenarioBuilder do
       end
 
       context "when document options are specified" do
-        let(:generated_file) { Rails.root.join("tmp/test.md") }
+        let(:generated_file) { Pathname.new(@tmpdir).join("test.md") } # rubocop:disable RSpec/InstanceVariable
 
         let(:documentor) { Induction::ScenarioDocumentor.new(client_name: "Acme Inc.", entries:).write(path: generated_file) }
         let(:entries) do
@@ -356,24 +356,25 @@ describe Induction::ScenarioBuilder do
         let(:appropriate_body_period) { FactoryBot.create(:appropriate_body_period, name: "Fake AB") }
 
         around do |example|
-          generated_file.delete if generated_file.exist?
+          Dir.mktmpdir do |tmpdir|
+            @tmpdir = tmpdir
 
-          %w[9004000 9004001 9004002].each do |trn|
-            FactoryBot.create(:teacher, trn:).tap do |teacher|
-              teacher
-                .induction_periods
-                .create!(appropriate_body_period:, started_on: 1.year.ago.to_date, training_programme: "provider_led")
+            %w[9004000 9004001 9004002].each do |trn|
+              FactoryBot.create(:teacher, trn:).tap do |teacher|
+                teacher
+                  .induction_periods
+                  .create!(appropriate_body_period:, started_on: 1.year.ago.to_date, training_programme: "provider_led")
+              end
             end
+
+            builder.scenario :new_ect, id: 5, description:, expectation: do |trn:, name:, **|
+              teacher(trn, name) {}
+            end
+
+            documentor
+
+            example.run
           end
-
-          builder.scenario :new_ect, id: 5, description:, expectation: do |trn:, name:, **|
-            teacher(trn, name) {}
-          end
-
-          documentor
-
-          example.run
-          generated_file.delete if generated_file.exist?
         end
 
         it "generates a documentation file" do

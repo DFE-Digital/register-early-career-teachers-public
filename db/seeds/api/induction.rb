@@ -203,14 +203,14 @@ Induction::ScenarioBuilder.define do
   end
 
   client "ECT Manager", trn_prefix: "90" do
-    document "documentation/ect_manager_api_scenarios.md"
+    document "documentation/induction_seed_data/ect_manager_api_scenarios.md"
     oauth_client
-    seed_all count: 5
+    seed_all
   end
 
   client "Mosaic", trn_prefix: "91" do
-    document "documentation/mosaic_api_scenarios.md"
+    document "documentation/induction_seed_data/mosaic_api_scenarios.md"
     oauth_client
-    seed_all count: 5
+    seed_all
   end
 end
