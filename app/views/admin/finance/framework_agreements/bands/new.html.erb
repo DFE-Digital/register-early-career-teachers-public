@@ -18,12 +18,14 @@
         These band terms are applied to every contract on this framework agreement.
       </p>
 
-      <%= f.govuk_number_field(:fee_per_declaration,
+      <%= f.govuk_text_field(:fee_per_declaration,
             label: { text: "Fee per declaration (£)" },
-            width: "one-quarter") %>
-      <%= f.govuk_number_field(:output_fee_percentage,
+            width: "one-quarter",
+            inputmode: "decimal") %>
+      <%= f.govuk_text_field(:output_fee_percentage,
             label: { text: "Output fee (%)" },
-            width: "one-quarter") %>
+            width: "one-quarter",
+            inputmode: "numeric") %>
 
       <%= f.govuk_submit "Add new band" %>
     <% end %>
