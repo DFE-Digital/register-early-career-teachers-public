@@ -28,6 +28,11 @@ production:
     queue: default
     schedule: every day at 00:01 UTC
 
+  emit_missing_mentorship_reaction_events_job:
+    class: EmitMissingMentorshipReactionEventsJob
+    queue: events
+    schedule: every day at 00:15 UTC
+
   check_statements_for_errors:
     class: Statements::CheckStatementsForErrorsJob
     queue: default
@@ -66,6 +71,11 @@ sandbox:
     queue: default
     schedule: every day at 00:01 UTC
 
+  emit_missing_mentorship_reaction_events_job:
+    class: EmitMissingMentorshipReactionEventsJob
+    queue: events
+    schedule: every day at 00:15 UTC
+
 staging:
   purge_pending_induction_submissions:
     class: PurgePendingInductionSubmissionsJob
@@ -86,6 +96,11 @@ staging:
     queue: default
     schedule: every day at 00:01 UTC
 
+  emit_missing_mentorship_reaction_events_job:
+    class: EmitMissingMentorshipReactionEventsJob
+    queue: events
+    schedule: every day at 00:15 UTC
+
 review:
   purge_pending_induction_submissions:
     class: PurgePendingInductionSubmissionsJob
@@ -101,3 +116,8 @@ review:
     class: TouchSchoolPartnershipForParticipantsCurrentlyTrainingJob
     queue: default
     schedule: every day at 00:01 UTC
+
+  emit_missing_mentorship_reaction_events_job:
+    class: EmitMissingMentorshipReactionEventsJob
+    queue: events
+    schedule: every day at 00:15 UTC
