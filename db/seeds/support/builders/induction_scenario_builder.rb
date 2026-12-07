@@ -304,13 +304,3 @@ module Induction
     end
   end
 end
-
-Sandbox does not communicate with TRS it uses a dummy service to replicate the calls and preserve the state. This is not
-externally visible outside of the induction API itself.
-
-For testing, any date can be used in place of an actual date-of-birth in the API endpoints as it is not validated
-against the teacher data.
-
-If you wish to test error handling when not finding a matching teacher, use the TRN 9999999 instead
-as the response is the same.
-
