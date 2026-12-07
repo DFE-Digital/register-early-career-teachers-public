@@ -77,7 +77,7 @@ Induction::ScenarioBuilder.define do
     end
   end
 
-  scenario :ongoing_school_led_ect_to_pass, id: 5, description: "ECT with ongoing provider-led training", expectation: "ECT ready to pass" do |trn:, name:, description:, **|
+  scenario :ongoing_school_led_ect_to_pass, id: 5, description: "ECT with ongoing school-led training", expectation: "ECT ready to pass" do |trn:, name:, description:, **|
     trs_responds_with(induction_status: "InProgress")
 
     teacher(trn, name) do
