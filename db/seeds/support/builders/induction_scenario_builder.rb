@@ -1,12 +1,12 @@
 # @example DSL for induction API scenario seeding
 #
 #   Induction::ScenarioBuilder.define do
-#     scenario :new_ect_provider_led, id: 1 do |trn:, name:, index:|
+#     scenario :new_ect_provider_led, id: 1, description: "ECT provider-led", expectation: "Can be claimed" do |trn:, name:, description:, index:|
 #       # build seed stuff using TeacherHistories DSL
 #       # ...
 #     end
 #
-#     scenario :new_ect_school_led, id: 2 do |trn:, name:, index:|
+#     scenario :new_ect_school_led, id: 2, description: "ECT school-led", expectation: "Can be claimed" do |trn:, name:, description:, index:|
 #       # build seed stuff using TeacherHistories DSL
 #       # ...
 #     end
@@ -98,9 +98,11 @@ module Induction
     # @param grant_type [Symbol] the OAuth grant type the client is allowed to use
     # @return [Api::Oauth::Client] the consumer's OAuth client
     def oauth_client(grant_type: :authorization_code, with_authorizations_for: [])
-      print_seed_info("🏢 Seeding induction client '#{@name}'", colour: :yellow)
+      if @client || (@client = API::OAuth::Client.find_by(name: @name))
+        return @client
+      end
 
-      return @client if @client
+      print_seed_info("🏢 Seeding induction client '#{@name}'", colour: :yellow)
 
       @client = API::OAuth::Client.create!(
         name: @name,

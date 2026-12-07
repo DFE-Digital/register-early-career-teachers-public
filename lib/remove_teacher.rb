@@ -15,7 +15,6 @@ class RemoveTeacher
       teacher.destroy! or raise(ActiveRecord::Rollback)
     end
 
-    debugger
     teacher
   rescue ActiveRecord::Rollback,
          ActiveRecord::InvalidForeignKey,

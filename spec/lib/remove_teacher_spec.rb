@@ -6,7 +6,6 @@ RSpec.describe RemoveTeacher, :aggregate_failures do
   let!(:training_period) { FactoryBot.create(:training_period, ect_at_school_period:) }
   let!(:declaration) { FactoryBot.create(:declaration, training_period:) }
 
-
   it "#has_many_associations" do
     expect(remove_teacher.has_many_associations).to eq(%i[
       appropriate_body_periods
