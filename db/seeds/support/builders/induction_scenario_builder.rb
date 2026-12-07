@@ -19,7 +19,7 @@
 #
 module Induction
   class ScenarioBuilder
-    Scenario = Data.define(:label, :id, :block)
+    Scenario = Data.define(:label, :id, :description, :expectation, :block)
 
     attr_reader :scenarios, :clients
 
@@ -49,13 +49,13 @@ module Induction
     # @yieldparam index [Integer]
     # @return [void]
     # @raise [ArgumentError]
-    def scenario(label, id:, &block)
+    def scenario(label, id:, description:, expectation:, &block)
       raise ArgumentError, "Invalid scenario ID: #{id}" unless (1..99).cover?(id) && id.is_a?(Integer)
       raise ArgumentError, "Duplicate scenario label: #{label}" if scenarios.key?(label)
       raise ArgumentError, "Duplicate scenario ID: #{id}" if scenarios.values.any? { |scenario| scenario.id == id }
       raise ArgumentError, "Missing scenario block: #{label}" unless block
 
-      scenarios[label] = Scenario.new(label:, id:, block:)
+      scenarios[label] = Scenario.new(label:, id:, description:, expectation:, block:)
     end
 
     # @param name [String] the name of the consumer
@@ -72,7 +72,9 @@ module Induction
       @trn_prefixes << trn_prefix
 
       builder = ClientBuilder.new(name, trn_prefix:, scenarios:)
+
       builder.instance_eval(&block) if block_given?
+      builder.write_document
 
       clients << builder.client if builder.client
     end
@@ -90,6 +92,7 @@ module Induction
       @trn_prefix = trn_prefix
       @scenarios = scenarios
       @seeded_scenarios = []
+      @documentation_entries = []
     end
 
     # @param grant_type [Symbol] the OAuth grant type the client is allowed to use
@@ -131,9 +134,23 @@ module Induction
         colour: :yellow
       )
 
-      ScenarioSeeder.new(scenario:, client_name: @name, trn_prefix:).seed(count:)
+      scenario_args = ScenarioSeeder.new(scenario:, client_name: @name, trn_prefix:).seed(count:)
 
+      @documentation_entries << { scenario:, scenario_args: }
       @seeded_scenarios << label
+    end
+
+    def document(file)
+      @document_path = Rails.root.join(file)
+    end
+
+    def write_document
+      return unless @document_path
+
+      ScenarioDocumentor.new(
+        client_name: @name,
+        entries: @documentation_entries
+      ).write(path: @document_path)
     end
 
   private
@@ -202,10 +219,18 @@ module Induction
     def teacher(...) = TeacherHistories::TeacherBuilder.teacher(...)
 
     def seed(count: 1)
-      count.times do |index|
-        trn = teacher_trn(index)
-        instance_exec(trn:, name: teacher_name(index), index:, &scenario.block)
-        store_options_for_fake_trs_api(trn)
+      Array.new(count) do |index|
+        arguments = {
+          trn: teacher_trn(index),
+          name: teacher_name(index),
+          description: describe_scenario,
+          index:
+        }
+
+        instance_exec(**arguments, &scenario.block)
+        store_options_for_fake_trs_api(arguments.fetch(:trn))
+
+        arguments
       end
     end
 
@@ -227,6 +252,10 @@ module Induction
       "#{first_name} #{last_name}-#{index}"
     end
 
+    def describe_scenario
+      "#{scenario.description}, expectation: #{scenario.expectation}"
+    end
+
     def store_options_for_fake_trs_api(trn)
       if @trs_options.empty?
         fake_teacher_store.clear_options(trn)
@@ -237,6 +266,68 @@ module Induction
 
     def fake_teacher_store
       @fake_teacher_store ||= TRS::FakeTeacherStore.new
+    end
+  end
+
+  class ScenarioDocumentor
+    attr_reader :client_name, :entries
+
+    def initialize(client_name:, entries:)
+      @client_name = client_name
+      @entries = entries
+    end
+
+    def write(path:)
+      sections = ["# #{client_name} induction scenarios"]
+      teacher_rows = []
+
+      sections << <<~NOTE
+        > [!NOTE]
+        >
+        > The sandbox environment does not connect to the Teacher Records Service (TRS). It uses a dummy service to
+        > replicate the TRS API and preserve state. This is not visible outside the induction API.
+        >
+        > When testing in Sandbox, you can use any date as the date of birth. The sandbox environment does not
+        > validate the date of birth against teacher data.
+        >
+        > To test how your service handles a teacher not being found, use the TRN `9999999`. The API returns the same
+        > response as it would when no matching teacher is found.
+      NOTE
+
+      first_trns = entries.map { |entry| entry.fetch(:scenario_args).pick(:trn) }.compact.uniq
+      teachers_by_trn = Teacher.where(trn: first_trns).includes(induction_periods: :appropriate_body_period).index_by(&:trn)
+
+      entries.each do |entry|
+        scenario = entry.fetch(:scenario)
+        # there is one scenario_args entry for each teacher seeded in this scenario
+        scenario_args = entry.fetch(:scenario_args)
+
+        trns = scenario_args.pluck(:trn)
+        trn_range = trns.minmax.uniq.join(" - ")
+        teacher = teachers_by_trn[trns.first]
+
+        ab_name = teacher.induction_periods.unfinished.first&.appropriate_body_period&.display_name || "none"
+
+        teacher_rows << [trn_range, scenario.description, scenario.expectation, ab_name || "none"]
+      end
+
+      sections << generate_table(["TRN", "Description", "Expectation", "Currently claimed by"], teacher_rows)
+
+      path.dirname.mkpath
+      path.write("#{sections.join("\n\n")}\n")
+    end
+
+  private
+
+    def generate_table(headers, rows)
+      [
+        headers,
+        headers.map { "----" },
+        *rows
+      ].each_with_index.map { |row, index|
+        cells = index == 1 ? row : row.map(&:to_s)
+        "| #{cells.join(' | ')} |"
+      }.join("\n")
     end
   end
 end

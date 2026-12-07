@@ -86,7 +86,7 @@ RUN apk add --no-cache libpq zlib && \
 COPY --from=builder /app /app
 COPY --from=builder /usr/local/bundle/ /usr/local/bundle/
 
-RUN chown -R appuser:appgroup /app/tmp
+RUN chown -R appuser:appgroup /app/tmp /app/documentation
 
 EXPOSE 8080
 
