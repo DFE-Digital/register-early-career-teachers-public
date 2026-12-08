@@ -40,8 +40,8 @@ RSpec.describe EmitMissingMentorshipReactionEventsJob do
     stub_const("API::MentorshipsReactor::BATCH_SIZE", 1)
     other_mentorship_period = create_trained_mentorship_period(lead_provider:)
     allow(Sentry).to receive(:capture_exception)
-    allow(Events::Record).to receive(:build_api_mentorship_created_event).and_call_original
-    allow(Events::Record).to receive(:build_api_mentorship_created_event).with(hash_including(mentorship_period:)).and_raise("Database unavailable")
+    allow(Events::Record).to receive(:record_api_mentorship_created_event!).and_call_original
+    allow(Events::Record).to receive(:record_api_mentorship_created_event!).with(hash_including(mentorship_period:)).and_raise("Database unavailable")
 
     expect { described_class.perform_now }.to emit_events(
       [:api_mentorship_created, { lead_provider:, mentorship_period: other_mentorship_period }]
@@ -58,31 +58,6 @@ RSpec.describe EmitMissingMentorshipReactionEventsJob do
     expect { described_class.perform_now }.to emit_events(
       [:api_mentorship_deleted, { lead_provider:, mentorship_period:, framework_agreement: }]
     )
-  end
-
-  context "when analytics are enabled" do
-    before do
-      allow(DfE::Analytics::SendEvents).to receive(:do)
-      stub_const("API::MentorshipsReactor::ANALYTICS_SLICE_SIZE", 1)
-    end
-
-    let!(:other_mentorship_period) { create_trained_mentorship_period(lead_provider:) }
-
-    it "sends a create_entity analytics event for each inserted event, in slices" do
-      allow(DfE::Analytics).to receive_messages(enabled?: true, database_events_enabled?: true)
-
-      described_class.perform_now
-
-      expect(DfE::Analytics::SendEvents).to have_received(:do).with([hash_including("event_type" => "create_entity", "entity_table_name" => "events")]).twice
-    end
-
-    it "sends nothing when database events are turned off" do
-      allow(DfE::Analytics).to receive_messages(enabled?: true, database_events_enabled?: false)
-
-      described_class.perform_now
-
-      expect(DfE::Analytics::SendEvents).not_to have_received(:do)
-    end
   end
 
   def emitted_status = mentorship_period.api_reaction_events.order(:id).last.metadata["payload"].values_at("mentorship_status", "mentorship_status_reason")
