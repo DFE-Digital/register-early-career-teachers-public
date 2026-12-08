@@ -60,8 +60,10 @@ namespace :api do
     constraints -> { Rails.application.config.enable_training_api } do
       namespace :training do
         namespace :v4 do
-          scope "cohorts/:year" do
-            resources :mentorships, only: :index
+          resources :cohorts, only: [], param: :year do
+            scope module: :cohorts do
+              resources :mentorships, only: :index
+            end
           end
         end
       end
