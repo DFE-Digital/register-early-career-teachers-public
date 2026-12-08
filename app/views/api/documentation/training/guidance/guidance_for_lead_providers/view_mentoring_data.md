@@ -20,24 +20,51 @@ This data helps providers understand mentor relationships and determine what sup
 
 ## Retrieve multiple mentoring periods
 
-Providers can use the `GET /mentorships` endpoint to retrieve mentoring periods.
+Providers can use the `GET /api/training/v4/cohorts/:year/mentorships` endpoint to retrieve mentoring periods for a specific cohort.
 
 The endpoint supports the following filters.
 
 | Filter | Definition |
 | -------- | -------- |
-| `role` | Filter mentoring periods by participant role |
+| `mentee_teacher_identifier` | Return only mentoring periods for the specified ECT |
+| `mentor_teacher_identifier` | Return only mentoring periods for the specified mentor |
 | `updated_since` | Return only mentoring periods updated since the specified date |
 
-## Retrieve a participant's mentoring periods
+## Retrieve a teacher's mentoring periods
 
-Providers can use the `GET /participants/:id/mentorships` endpoint to retrieve all mentoring periods for a specific participant.
+Providers can retrieve mentoring periods for a specific teacher using one of 2 endpoints, depending on the teacher's role.
 
-The `role` and `updated_since` filters can also be applied when using this endpoint.
+These endpoints are not limited to a particular cohort.
+
+### Retrieve an ECT's mentoring periods
+
+The `GET /api/ects/:teacher_identifier/mentorships` endpoint returns mentoring periods where the specified teacher is the ECT.
+
+The endpoint supports the following filters.
+
+| Filter | Definition |
+| -------- | -------- |
+| `mentor_teacher_identifier` | Return only mentoring periods for the specified mentor |
+| `updated_since` | Return only mentoring periods updated since the specified date |
+
+### Retrieve a mentor's mentoring periods
+
+The `GET /api/mentors/:teacher_identifier/mentorships` endpoint returns mentoring periods where the specified teacher is the mentor.
+
+The endpoint supports the following filters.
+
+| Filter | Definition |
+| -------- | -------- |
+| `mentee_teacher_identifier` | Return only mentoring periods for the specified ECT |
+| `updated_since` | Return only mentoring periods updated since the specified date |
+
+## Pagination
+
+All 3 mentorship endpoints support pagination using the `page` and `limit` parameters.
 
 ## Which mentoring periods are returned
 
-For an ECT training record, the endpoint returns mentoring periods that are relevant to both the ECT and the provider making the request.
+For an ECT training record, the endpoints return mentoring periods that are relevant to both the ECT and the provider making the request.
 
 A mentoring period is not returned if the provider:
 
