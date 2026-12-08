@@ -1,0 +1,62 @@
+require "swagger_helper"
+
+RSpec.describe "Training mentor mentorships endpoint", openapi_spec: "training/v4/swagger.yaml", type: :request do
+  let(:framework_agreement) { FactoryBot.create(:framework_agreement, :for_year, year: 2026) }
+  let(:api_token) { FactoryBot.create(:api_token, lead_provider: framework_agreement.lead_provider) }
+  let(:Authorization) { "Bearer #{api_token.token}" }
+  let(:mentorship_period) { FactoryBot.create(:mentorship_period) }
+  let(:teacher_identifier) { mentorship_period.mentor.teacher.api_id }
+  let(:mentee_teacher_identifier) { nil }
+  let(:updated_since) { nil }
+  let(:page) { 1 }
+  let(:limit) { Pagy::DEFAULT[:api_per_page] }
+
+  document_api(get: "/api/training/v4/mentors/{teacher_identifier}/mentorships") do
+    described_as "List mentorships for a mentor"
+    tagged_as "Mentorships"
+    identified_as "getMentorMentorships"
+    secured_by :bearer
+
+    parameter name: :teacher_identifier, in: :path, type: :string, format: :uuid, required: true,
+              description: "The mentor's teacher identifier."
+    parameter name: :mentee_teacher_identifier, in: :query, type: :string, format: :uuid, required: false,
+              description: "Filter by the mentee's teacher identifier."
+    parameter name: :updated_since, in: :query, type: :string, format: :"date-time", required: false,
+              description: "Filter by mentorships that have been updated since the provided date.",
+              example: "2026-09-16T17:02:16Z"
+    parameter name: :page, in: :query, required: false,
+              schema: { type: :integer, minimum: 1, default: 1 },
+              description: "The page number."
+    parameter name: :limit, in: :query, required: false,
+              schema: { type: :integer, minimum: 1, default: Pagy::DEFAULT[:api_per_page], maximum: Pagy::DEFAULT[:api_max_per_page] },
+              description: "The number of mentorships per page."
+
+    responds_with 200, "Mentorships for this mentor ordered by most recently updated first." do
+      schema type: :array, items: API::Training::V4::MentorshipSerializer.openapi_ref
+    end
+
+    responds_with 400, "One or more query parameters are malformed or invalid." do
+      let(:updated_since) { "not-a-timestamp" }
+      serialized_using API::Training::V4::ErrorSerializer
+    end
+
+    responds_with 404, "No teacher for the given identifier could be found." do
+      let(:teacher_identifier) { SecureRandom.uuid }
+
+      serialized_using API::Training::V4::ErrorSerializer
+    end
+
+    responds_with 401, "The access token is missing, unknown, expired or revoked. A missing token returns no body." do
+      let(:Authorization) { "Bearer unknown-token" }
+
+      serialized_using API::OAuth::ErrorSerializer, include_namespace: true
+    end
+
+    responds_with 429, "Too many requests. Retry after the rate limit period has passed.", rack_attack: true do
+      before do
+        allow(Rack::Attack.cache).to receive(:store).and_return(ActiveSupport::Cache.lookup_store(:memory_store))
+        allow(Rack::Attack.throttles["API requests by auth token"]).to receive(:limit).and_return(0)
+      end
+    end
+  end
+end

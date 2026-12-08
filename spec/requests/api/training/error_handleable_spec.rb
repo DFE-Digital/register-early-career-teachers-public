@@ -18,6 +18,7 @@ RSpec.describe API::Training::ErrorHandleable, type: :request do
     {
       API::Training::DateFilterable::InvalidUpdatedSinceError => [:bad_request, "Bad request"],
       API::Training::CohortNotFoundError => [:not_found, "Resource not found"],
+      API::Training::TeacherNotFoundError => [:not_found, "Resource not found"],
     }.each do |error, (status, title)|
       api_response = api_response_when(error.new("Bang"))
 
