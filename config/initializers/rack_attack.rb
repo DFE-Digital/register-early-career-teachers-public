@@ -67,6 +67,23 @@ class Rack::Attack
   throttle("All other requests by ip", limit: 1500, period: 5.minutes, &:remote_ip)
 end
 
+# Rate limit headers requested by ECT Manager.
+# @see https://github.com/rack/rack-attack#ratelimit-headers-for-well-behaved-clients
+Rack::Attack.throttled_responder = ->(request) do
+  match_data = request.env.fetch("rack.attack.match_data")
+  now = match_data[:epoch_time]
+  retry_after = match_data[:period] - (now % match_data[:period])
+
+  headers = {
+    "retry-after" => retry_after.to_s,
+    "ratelimit-limit" => match_data[:limit].to_s,
+    "ratelimit-remaining" => "0",
+    "ratelimit-reset" => (now + retry_after).to_s,
+  }
+
+  [429, headers, ["Retry later\n"]]
+end
+
 ActiveSupport::Notifications.subscribe("throttle.rack_attack") do |_name, _start, _finish, request_id, payload|
   ip = payload.fetch(:request).remote_ip
   path = payload.fetch(:request).path
