@@ -1,0 +1,15 @@
+<% page_data(
+  title: "Confirm you want to remove access for #{@authorization.client.name}",
+  backlink_href: ab_authorizations_path
+) %>
+
+<p><strong><%= @authorization.client.name %></strong> will no longer be able to send <%= @authorization.appropriate_body_period.display_name %> data to DfE.</p>
+
+<%= form_with url: ab_authorization_revocation_request_path(@authorization), method: :delete do |form| %>
+  <%= hidden_field_tag :confirmed, true %>
+  <%= form.govuk_submit "Confirm remove access" %>
+
+  <p>
+    <%= govuk_link_to "Cancel and return to Manage data access", ab_authorizations_path %>
+  </p>
+<% end %>
