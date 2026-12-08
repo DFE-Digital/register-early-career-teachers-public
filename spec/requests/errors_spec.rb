@@ -51,6 +51,7 @@ RSpec.describe "Errors", type: :request do
       get root_path
 
       expect(response).to have_http_status(:too_many_requests)
+      expect(response.headers["content-type"]).to eq("text/plain")
       expect(response.body).to include("Retry later")
     end
 

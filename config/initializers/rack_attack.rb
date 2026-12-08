@@ -75,6 +75,7 @@ Rack::Attack.throttled_responder = ->(request) do
   retry_after = match_data[:period] - (now % match_data[:period])
 
   headers = {
+    "content-type" => "text/plain",
     "retry-after" => retry_after.to_s,
     "ratelimit-limit" => match_data[:limit].to_s,
     "ratelimit-remaining" => "0",
