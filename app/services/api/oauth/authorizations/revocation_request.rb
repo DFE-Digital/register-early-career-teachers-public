@@ -7,9 +7,11 @@ module API::OAuth::Authorizations
     end
 
     def revoke!
-      return unless authorization&.active?
+      return unless authorization
 
-      ActiveRecord::Base.transaction do
+      authorization.with_lock do
+        return unless authorization.active?
+
         authorization.revoke!
         Events::Record.record_api_oauth_access_token_revoked_event!(author:, authorization:)
         authorization

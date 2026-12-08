@@ -46,6 +46,13 @@ describe API::OAuth::Authorizations::RevocationRequest do
       expect(Event.first.event_type).to eq "api_oauth_access_token_revoked"
     end
 
+    it "does not record another event when revocation is requested again" do
+      expect {
+        service.revoke!
+        service.revoke!
+      }.to change(Event, :count).by(1)
+    end
+
     context "when the authorization is already revoked" do
       before do
         travel_to(1.week.ago) do
@@ -58,6 +65,12 @@ describe API::OAuth::Authorizations::RevocationRequest do
         expect {
           service.revoke!
         }.not_to change(authorization, :revoked_at)
+      end
+
+      it "does not record a revocation event" do
+        expect {
+          service.revoke!
+        }.not_to change(Event, :count)
       end
     end
   end
