@@ -51,7 +51,9 @@ module Navigation
 
     def items_by_area
       {
-        appropriate_body_user: [],
+        appropriate_body_user: [
+          { text: "Manage data access", href: ab_authorizations_path, active_when: "/appropriate-body/authorizations" }
+        ],
         dfe_staff_user: [
           { text: "Teachers", href: admin_teachers_path, active_when: "/admin/teachers" },
           { text: "Schools", href: admin_schools_path, active_when: "/admin/schools" },
