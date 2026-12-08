@@ -79,7 +79,7 @@ Rack::Attack.throttled_responder = ->(request) do
     "retry-after" => retry_after.to_s,
     "ratelimit-limit" => match_data[:limit].to_s,
     "ratelimit-remaining" => "0",
-    "ratelimit-reset" => (now + retry_after).to_s,
+    "ratelimit-reset" => retry_after.to_s,
   }
 
   [429, headers, ["Retry later\n"]]
