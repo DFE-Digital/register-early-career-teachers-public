@@ -4,7 +4,7 @@
 ) %>
 
 <% if @authorizations.any? %>
-  <p>These applications have access to send <%= current_user.organisation_name %> data to DfE.</p>
+  <p>These applications have access to send <%= @appropriate_body.display_name %> data to DfE.</p>
 
   <%= render AppropriateBodies::AuthorizationsTableComponent.new(rows: @authorizations) %>
   <%= govuk_pagination pagy: @pagy %>
