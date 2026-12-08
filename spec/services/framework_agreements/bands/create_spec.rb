@@ -67,6 +67,17 @@ describe FrameworkAgreements::Bands::Create do
     end
   end
 
+  context "when payments are frozen" do
+    let(:contract_period) { FactoryBot.create(:contract_period, :with_payments_frozen) }
+
+    it "raises and records no event" do
+      expect { service.create! }.to raise_error(ActiveRecord::RecordInvalid, /payments have been frozen/)
+
+      expect(FrameworkAgreement::Band.count).to be_zero
+      expect(Event.where(event_type: "band_added")).to be_empty
+    end
+  end
+
   context "with invalid attributes" do
     describe "missing band term values" do
       let(:fee_per_declaration) { nil }

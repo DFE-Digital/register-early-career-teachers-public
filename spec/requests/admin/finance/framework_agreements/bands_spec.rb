@@ -257,7 +257,7 @@ RSpec.describe "Admin finance framework agreement bands", type: :request do
       end
 
       context "when payments are frozen" do
-        let(:contract_period) { FactoryBot.create(:contract_period, :with_payments_frozen) }
+        before { contract_period.update!(payments_frozen_at: 1.week.ago) }
 
         it "does not update the band and redirects to the index" do
           patch band_path, params: { framework_agreement_band: { capacity: 750 } }

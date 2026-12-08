@@ -186,11 +186,9 @@ RSpec.describe "Admin finance framework agreement contracts", type: :request do
       end
 
       context "when editing a frozen contract period" do
-        let(:contract_period) { FactoryBot.create(:contract_period, :previous, payments_frozen_at: 1.week.ago) }
+        let(:contract_period) { FactoryBot.create(:contract_period, :previous) }
 
-        around do |example|
-          travel_to(1.day.after(contract_period.payments_frozen_at)) { example.run }
-        end
+        before { contract_period.update!(payments_frozen_at: 1.week.ago) }
 
         it "blocks creating a new contract" do
           expect { post contracts_path, params: contract_params }.not_to change(Contract, :count)
@@ -271,11 +269,9 @@ RSpec.describe "Admin finance framework agreement contracts", type: :request do
     context "when editing a frozen contract period" do
       include_context "sign in as finance DfE user"
 
-      let(:contract_period) { FactoryBot.create(:contract_period, :previous, payments_frozen_at: 1.week.ago) }
+      let(:contract_period) { FactoryBot.create(:contract_period, :previous) }
 
-      around do |example|
-        travel_to(1.day.after(contract_period.payments_frozen_at)) { example.run }
-      end
+      before { contract_period.update!(payments_frozen_at: 1.week.ago) }
 
       it "blocks editing a contract" do
         get edit_path
@@ -366,11 +362,9 @@ RSpec.describe "Admin finance framework agreement contracts", type: :request do
       end
 
       context "when editing a frozen contract period" do
-        let(:contract_period) { FactoryBot.create(:contract_period, :previous, payments_frozen_at: 1.week.ago) }
+        let(:contract_period) { FactoryBot.create(:contract_period, :previous) }
 
-        around do |example|
-          travel_to(1.day.after(contract_period.payments_frozen_at)) { example.run }
-        end
+        before { contract_period.update!(payments_frozen_at: 1.week.ago) }
 
         it "blocks editing a contract" do
           patch contract_path, params: update_params
@@ -444,11 +438,9 @@ RSpec.describe "Admin finance framework agreement contracts", type: :request do
         end
 
         context "when deleting from a frozen contract period" do
-          let(:contract_period) { FactoryBot.create(:contract_period, :previous, payments_frozen_at: 1.week.ago) }
+          let(:contract_period) { FactoryBot.create(:contract_period, :previous) }
 
-          around do |example|
-            travel_to(1.day.after(contract_period.payments_frozen_at)) { example.run }
-          end
+          before { contract_period.update!(payments_frozen_at: 1.week.ago) }
 
           it "redirects back with an error and does not delete the contract" do
             expect { delete contract_path }.not_to change(Contract, :count)

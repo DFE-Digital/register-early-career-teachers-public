@@ -15,6 +15,7 @@ priority_seeds = %w[
   contracts
   statements
   bulk_uploads
+  contract_period_freezes
 ]
 
 ActiveJob::Base.queue_adapter = :inline

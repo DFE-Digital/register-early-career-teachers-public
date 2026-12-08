@@ -195,6 +195,18 @@ RSpec.describe FrameworkAgreement::Band, type: :model do
         end
       end
     end
+
+    context "when payments are frozen" do
+      let(:contract_period) { FactoryBot.create(:contract_period, :with_payments_frozen) }
+
+      it "prevents adding a band" do
+        band = framework_agreement.bands.build(capacity: 400)
+
+        expect { band.save }.not_to change(FrameworkAgreement::Band, :count)
+
+        expect(band).to have_error(:base, "Bands cannot be added once payments have been frozen for the contract period")
+      end
+    end
   end
 
   describe "removing the last band" do

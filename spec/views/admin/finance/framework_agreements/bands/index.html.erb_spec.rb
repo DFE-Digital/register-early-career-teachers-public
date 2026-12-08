@@ -60,9 +60,10 @@ RSpec.describe "admin/finance/framework_agreements/bands/index.html.erb" do
   end
 
   context "when payments are frozen" do
-    let(:contract_period) { FactoryBot.create(:contract_period, :with_payments_frozen) }
-
-    before { render }
+    before do
+      contract_period.update!(payments_frozen_at: 1.week.ago)
+      render
+    end
 
     it "hides the add band link" do
       expect(rendered).to have_no_link("Add band")
