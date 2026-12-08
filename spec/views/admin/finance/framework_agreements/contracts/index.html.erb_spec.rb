@@ -51,7 +51,7 @@ RSpec.describe "admin/finance/framework_agreements/contracts/index.html.erb" do
   end
 
   context "when the contract period is payments frozen" do
-    let(:contract_period) { FactoryBot.create(:contract_period, :with_payments_frozen) }
+    before { contract_period.update!(payments_frozen_at: 1.week.ago) }
 
     it "does not show delete buttons or an add contract link" do
       render

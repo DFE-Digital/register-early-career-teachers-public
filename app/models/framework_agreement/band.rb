@@ -29,6 +29,8 @@ class FrameworkAgreement::Band < ApplicationRecord
               message: "Capacity must be a number greater than zero"
             }
 
+  validate :bands_can_be_added, on: :create
+
   # Callbacks
   before_update :abort_update, unless: :last?
   before_destroy :abort_destruction, unless: :last?
@@ -39,7 +41,8 @@ class FrameworkAgreement::Band < ApplicationRecord
 
   before_destroy :abort_unless_bands_can_be_removed
 
-  delegate :bands_can_be_removed?, to: :framework_agreement
+  delegate :bands_can_be_added?,
+           :bands_can_be_removed?, to: :framework_agreement
 
   # @return [Integer, nil]
   def min_declarations
@@ -95,15 +98,21 @@ private
     throw(:abort)
   end
 
-  def abort_unless_bands_can_be_removed
-    bands_can_be_removed
-    throw(:abort) if errors.any?
+  def bands_can_be_added
+    unless framework_agreement.present? && bands_can_be_added?
+      errors.add(:base, "Bands cannot be added once payments have been frozen for the contract period")
+    end
   end
 
   def bands_can_be_removed
     unless framework_agreement.present? && bands_can_be_removed?
       errors.add(:base, "Bands cannot be deleted once a contract is in place or the contract period has begun")
     end
+  end
+
+  def abort_unless_bands_can_be_removed
+    bands_can_be_removed
+    throw(:abort) if errors.any?
   end
 
   # @return [Boolean]
