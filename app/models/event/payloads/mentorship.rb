@@ -12,13 +12,22 @@ class Event::Payloads::Mentorship
   attribute :mentor_id, :string
   attribute :mentor_email, :string
   attribute :mentor_full_name, :string
+  attribute :mentorship_status, :string
+  attribute :mentorship_status_reason, :string
   attribute :updated_at, :datetime
 
   def self.dependencies
-    [{ mentor: :teacher, mentee: %i[teacher school] }]
+    [
+      {
+        mentor: [:teacher, { training_periods: :framework_agreement }],
+        mentee: [:teacher, :school, { training_periods: :framework_agreement }]
+      }
+    ]
   end
 
-  def self.from(mentorship_period)
+  def self.from(mentorship_period, lead_provider_id:)
+    mentorship_status = MentorshipPeriods::Status.new(mentorship_period:, lead_provider_id:).call
+
     new(
       id: mentorship_period.api_id,
       started_on: mentorship_period.started_on,
@@ -29,7 +38,9 @@ class Event::Payloads::Mentorship
       mentee_id: mentorship_period.mentee.teacher.api_id,
       mentor_id: mentorship_period.mentor.teacher.api_id,
       mentor_email: mentorship_period.mentor.email,
-      mentor_full_name: mentorship_period.mentor.teacher.full_name
+      mentor_full_name: mentorship_period.mentor.teacher.full_name,
+      mentorship_status: mentorship_status.status,
+      mentorship_status_reason: mentorship_status.reason
     )
   end
 

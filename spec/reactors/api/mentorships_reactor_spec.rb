@@ -36,7 +36,9 @@ RSpec.describe API::MentorshipsReactor do
         "mentee_id" => mentee.api_id,
         "mentor_id" => mentor.api_id,
         "mentor_email" => mentor_at_school_period.email,
-        "mentor_full_name" => mentor.full_name
+        "mentor_full_name" => mentor.full_name,
+        "mentorship_status" => "access-and-support-only",
+        "mentorship_status_reason" => "no-known-training"
       )
     end
 
@@ -59,6 +61,32 @@ RSpec.describe API::MentorshipsReactor do
       before do
         perform_enqueued_jobs do
           Events::Record.record_teacher_starts_being_mentored_event!(author:, mentor:, mentee:, ect_at_school_period:, mentorship_period:, school:)
+        end
+      end
+
+      context "when the mentor starts and stops training" do
+        let(:mentor_school_partnership) { FactoryBot.create(:school_partnership, :for_year, lead_provider: ambition_institute, school:) }
+        let(:mentor_training_period) do
+          FactoryBot.create(:training_period, :for_mentor, mentor_at_school_period:, school_partnership: mentor_school_partnership, started_on: 1.month.ago.to_date, finished_on: nil)
+        end
+
+        it "emits api_mentorship_updated with the mentor's new status each time" do
+          expect {
+            Events::Record.record_teacher_starts_training_period_event!(
+              author:, training_period: mentor_training_period, ect_at_school_period: nil, mentor_at_school_period:,
+              teacher: mentor, school:, happened_at: Time.current
+            )
+          }.to emit_events(
+            [:api_mentorship_updated, { lead_provider: ambition_institute, mentorship_period: }]
+          )
+          expect(emitted_status(training_period.framework_agreement)).to eq(%w[available-to-train available-to-train])
+
+          expect {
+            Teachers::Withdraw.new(author:, lead_provider: ambition_institute, reason: "left-teaching-profession", teacher: mentor, training_period: mentor_training_period).withdraw
+          }.to emit_events(
+            [:api_mentorship_updated, { lead_provider: ambition_institute, mentorship_period: }]
+          )
+          expect(emitted_status(training_period.framework_agreement)).to eq(%w[access-and-support-only mentor-not-currently-training])
         end
       end
 
@@ -193,10 +221,13 @@ RSpec.describe API::MentorshipsReactor do
             FactoryBot.create(:mentorship_period, mentee: ect_at_school_period, mentor: mentor_at_school_period, started_on: 1.week.ago.to_date, finished_on: nil)
           end
 
-          it "tells the new lead provider while the old one keeps the mentorship" do
+          it "emits api_mentorship_created for the new lead provider, and api_mentorship_updated for the old lead provider" do
             expect { change_lead_provider }.to emit_events(
-              [:api_mentorship_created, { lead_provider: teach_first, mentorship_period: }]
+              [:api_mentorship_created, { lead_provider: teach_first, mentorship_period: }],
+              [:api_mentorship_updated, { lead_provider: ambition_institute, mentorship_period: }]
             )
+
+            expect(emitted_status(ambition_institute_framework_agreement)).to eq(%w[no-access-required ect-finished-training-with-provider])
           end
         end
       end
@@ -211,6 +242,8 @@ RSpec.describe API::MentorshipsReactor do
       end
     end
   end
+
+  def emitted_status(framework_agreement) = mentorship_period.latest_emitted_payload(framework_agreement:).values_at("mentorship_status", "mentorship_status_reason")
 
   describe "reacting to the same event again" do
     it "records nothing the second time" do

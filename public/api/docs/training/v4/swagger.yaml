@@ -304,6 +304,8 @@ components:
       - mentor_id
       - mentor_email
       - mentor_full_name
+      - mentorship_status
+      - mentorship_status_reason
       - updated_at
       properties:
         id:
@@ -353,6 +355,26 @@ components:
           type: string
           description: The mentor's full name.
           example: John Doe
+        mentorship_status:
+          type: string
+          enum:
+          - no-access-required
+          - access-and-support-only
+          - available-to-train
+          description: The mentorship status.
+          example: available-to-train
+        mentorship_status_reason:
+          type: string
+          enum:
+          - mentorship-expired
+          - ect-finished-training-with-provider
+          - completed-training
+          - available-to-train
+          - mentor-training-elsewhere
+          - mentor-not-currently-training
+          - no-known-training
+          description: The mentorship status reason.
+          example: available-to-train
         updated_at:
           type: string
           format: date-time
