@@ -23,7 +23,8 @@ module Induction
     # @param count [Integer] how many instances of each scenario to seed (defaults to INDUCTION_SCENARIO_SEED_COUNT, or 1)
     def initialize(name:, trn_prefix:, scenarios:)
       @name = name
-      @trn_prefix = trn_prefix
+      @trn_prefix = trn_prefix.to_s
+      raise ArgumentError, "Invalid TRN prefix: #{@trn_prefix}" unless @trn_prefix.match?(/\A9\d\z/)
       @scenarios = scenarios
       @seeded_scenarios = {}
     end

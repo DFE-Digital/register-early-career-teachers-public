@@ -6,7 +6,7 @@ class RemoveInductionSeedData
     Teacher.transaction do
       Teacher.where(search).find_each do |teacher|
         Declaration.where(training_period_id: teacher.training_periods.select(:id)).find_each(&:destroy!)
-        raise ActiveRecord::Rollback unless RemoveTeacher.new(teacher.id).call
+        raise RuntimeError "Unable to remove teacher #{teacher.id}" unless RemoveTeacher.new(teacher.id).call
       end
     end
   end

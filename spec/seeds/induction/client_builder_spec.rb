@@ -21,6 +21,16 @@ describe Induction::ClientBuilder do
     allow(Rails.application.config).to receive(:induction_scenario_seed_count).and_return(1)
   end
 
+  describe ".new" do
+    it "validates that the trn_prefix is 2 digit starting with 9" do
+      %w[88 qwe 123 9 00].each do |trn_prefix|
+        expect {
+          described_class.new(name: "ECT Manager", trn_prefix:, scenarios:)
+        }.to raise_error(ArgumentError, "Invalid TRN prefix: #{trn_prefix}")
+      end
+    end
+  end
+
   describe "#oauth_client" do
     it "creates an OAuth client with generated credentials and the default grant type" do
       expect(client_builder.oauth_client).to be(client_builder)
