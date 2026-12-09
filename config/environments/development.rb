@@ -106,5 +106,5 @@ Rails.application.configure do
   # config.active_job.queue_name_prefix = "ecf2_development"
 
   # Custom config
-  config.bypass_filter_parameter_logging = ENV.fetch("ENABLE_BYPASS_FILTER_PARAMETER_LOGGING", false)
+  config.bypass_filter_parameter_logging = ActiveModel::Type::Boolean.new.cast(ENV.fetch("ENABLE_BYPASS_FILTER_PARAMETER_LOGGING", false))
 end
