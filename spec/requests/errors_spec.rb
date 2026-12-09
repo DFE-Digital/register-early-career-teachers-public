@@ -51,7 +51,24 @@ RSpec.describe "Errors", type: :request do
       get root_path
 
       expect(response).to have_http_status(:too_many_requests)
+      expect(response.headers["content-type"]).to eq("text/plain")
       expect(response.body).to include("Retry later")
+    end
+
+    it "reports the rate limit, allowance, reset and retry wait time, in the headers" do
+      memory_store = ActiveSupport::Cache.lookup_store(:memory_store)
+      allow(Rack::Attack.cache).to receive(:store) { memory_store }
+
+      throttle = Rack::Attack.throttles["All other requests by ip"]
+      allow(throttle).to receive(:limit).and_return(0)
+
+      get root_path
+
+      expect(response.headers["ratelimit-limit"].to_i).to be_zero
+      expect(response.headers["ratelimit-remaining"].to_i).to be_zero
+      expect(response.headers["ratelimit-reset"]).to match(/\A\d+\z/)
+      expect(response.headers["ratelimit-reset"].to_i).to be_between(1, 5.minutes)
+      expect(response.headers["retry-after"]).to eq(response.headers["ratelimit-reset"])
     end
   end
 
