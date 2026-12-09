@@ -31,6 +31,12 @@ namespace :appropriate_bodies, path: "appropriate-body", as: :ab do
     end
   end
 
+  resources :authorizations, only: :index do
+    resource :revocation_request, only: :destroy, module: :authorizations do
+      get :confirm, on: :collection
+    end
+  end
+
   namespace :claim_an_ect, path: "claim-an-ect" do
     resource :find_ect, only: %i[new create], path: "find-ect", as: "find", controller: :find_ect
     resources :check_ect, only: %i[edit update], path: "check-ect", as: "check"
