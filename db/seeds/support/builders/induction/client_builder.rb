@@ -25,6 +25,7 @@ module Induction
       @name = name
       @trn_prefix = trn_prefix.to_s
       raise ArgumentError, "Invalid TRN prefix: #{@trn_prefix}" unless @trn_prefix.match?(/\A9\d\z/)
+
       @scenarios = scenarios
       @seeded_scenarios = {}
     end
