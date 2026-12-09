@@ -101,12 +101,20 @@ RSpec.describe Teachers::TRN::TRSSyncJob do
       end
     end
 
-    context "when the outcome is not present" do
+    context "when the teacher has been released" do
       let(:teacher_completed_induction_on) { Date.current }
       let(:outcome) { nil }
 
-      it "does not perform begin, pass or fail induction job" do
-        expect(BeginECTInductionJob).not_to receive(:perform_now)
+      it "calls a job to begin induction immediately" do
+        expect(BeginECTInductionJob).to receive(:perform_now).with(
+          trn: teacher.trn,
+          start_date: teacher_started_induction_on
+        )
+
+        perform
+      end
+
+      it "does not perform pass or fail induction job" do
         expect(PassECTInductionJob).not_to receive(:perform_now)
         expect(FailECTInductionJob).not_to receive(:perform_now)
 
