@@ -28,38 +28,70 @@
     - sandbox-release
 
   body: |
-    We’ve added a GET mentorships endpoint to the sandbox environment. You can use it to see which mentors are paired with your ECTs.
+    We’ve added a GET mentorships endpoint to the sandbox environment.
 
     ## What’s changed
 
-    You can now use GET mentorships to get mentorship periods for the ECTs you’re training.
+    You can now use GET mentorships to get mentorship periods for your ECTs.
 
-    A mentorship period shows when an ECT and a mentor were paired. Each mentorship in the response includes:
+    A mentorship period records when an ECT and a mentor are paired. Each mentorship in the response includes information about:
 
-    - details of the mentorship period, such as when it started and ended
-    - details of the ECT
-    - details of the mentor
+    - the mentorship
+    - the ECT
+    - the mentor
     - whether the mentor needs access to your learning platform
 
-    You can filter the results to only show mentorships updated since a date you choose. To do this, use `filter[updated_since]`.
-
-    ## Why we’ve made this change
-
-    REASON NEEDED
+    You can also filter the results to get mentorships updated since a date you choose.
 
     ## Who this applies to
 
-    This applies to lead providers training ECTs.
+    This applies to lead providers.
 
     ## What you need to do
 
-    You do not need to do anything yet. The endpoint is available to test in sandbox. It is not available in production yet. We’ll publish another release note when it is.
+    The endpoint is available to test in sandbox. It is not available in production yet.
 
-    To test it, read the [guidance on using the GET mentorships endpoint](GUIDANCE-PAGE-URL). It explains:
+    Read the [guidance on using the GET mentorships endpoint](/api/docs/training/guidance/guidance-for-lead-providers/view-mentoring-data) for details about:
 
-    - the response attributes
+    - response attributes
     - mentorship statuses and status reasons
     - how to read the response
+
+  - title: New optional cohort field for declarations
+  date: 2026-10-29
+  tags:
+    - new-feature
+    - production-release
+    - sandbox-release
+
+  body: |
+    We’ve added an optional `cohort` field to the POST and GET declarations endpoints.
+
+    ## What’s changed
+
+    When you submit a declaration using POST declarations, you can now include a `cohort` field. This is the year the participant started their training, for example `2025`.
+
+    If you include it, we’ll record the declaration against the participant’s latest training for that cohort. If you leave it out, we’ll record it against their latest training with you, as we do now.
+
+    If the cohort you include is not associated with the participant, you’ll get this error: "The '#/cohort' you have entered is not associated with this participant. Change the participant’s schedule to the correct cohort, or try again with a different cohort."
+
+    GET declarations responses now include the `cohort` for each declaration, including declarations submitted before this change.
+
+    ## Why we’ve made this change
+
+    There have been cases where declarations have been recorded against the wrong statement. Including the cohort makes sure a declaration is paid against the correct statement.
+
+    This will help most over the summer, when participants may be added early or late.
+
+    Showing the cohort in GET responses gives you clearer confirmation that a declaration has been submitted correctly.
+
+    ## Who this applies to
+
+    This applies to all declarations submitted for Early career framework (ECF) or Early career training programme (ECTP) participants. The field is optional.
+
+    ## What you need to do
+
+    If you want to make sure a declaration is recorded against a specific cohort, include the `cohort` field when you submit it.
 
 - title: Changes to ECT funding eligibility
   date: 2026-10-29
