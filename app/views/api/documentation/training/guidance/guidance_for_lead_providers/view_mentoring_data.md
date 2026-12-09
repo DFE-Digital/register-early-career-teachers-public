@@ -38,7 +38,7 @@ These endpoints are not limited to a particular cohort.
 
 ### Retrieve an ECT's mentoring periods
 
-The `GET /api/ects/:teacher_identifier/mentorships` endpoint returns mentoring periods where the specified teacher is the ECT.
+The `GET /api/training/v4/ects/:teacher_identifier/mentorships` endpoint returns mentoring periods where the specified teacher is the ECT.
 
 The endpoint supports the following filters.
 
@@ -49,7 +49,7 @@ The endpoint supports the following filters.
 
 ### Retrieve a mentor's mentoring periods
 
-The `GET /api/mentors/:teacher_identifier/mentorships` endpoint returns mentoring periods where the specified teacher is the mentor.
+The `GET /api/training/v4/mentors/:teacher_identifier/mentorships` endpoint returns mentoring periods where the specified teacher is the mentor.
 
 The endpoint supports the following filters.
 
