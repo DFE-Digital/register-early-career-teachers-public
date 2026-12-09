@@ -8,10 +8,10 @@ RSpec.describe Contract::BandedFeeStructure::BandTerm, type: :model do
     it { is_expected.to validate_presence_of(:fee_per_declaration).with_message("Fee per declaration is required") }
     it { is_expected.to validate_numericality_of(:fee_per_declaration).is_greater_than(0).with_message("Fee per declaration must be a number greater than zero") }
 
-    describe "output_fee_percentage" do
+    describe "#output_fee_percentage" do
       subject(:band_term) { FactoryBot.build_stubbed(:contract_banded_fee_structure_band_term) }
 
-      it "must be present and between 0 and 100, reporting against the field the user filled in" do
+      it "must be present and between 0 and 100" do
         band_term.output_fee_percentage = nil
         expect(band_term).to be_invalid
         expect(band_term.errors[:output_fee_percentage]).to eq(["Output fee percentage is required"])
@@ -20,7 +20,32 @@ RSpec.describe Contract::BandedFeeStructure::BandTerm, type: :model do
         expect(band_term).to be_invalid
         expect(band_term.errors[:output_fee_percentage]).to eq(["Output fee percentage must be between 0 and 100"])
 
+        band_term.output_fee_percentage = "foo" # asserts coercion to zero does not go unnoticed
+        expect(band_term).to be_invalid
+        expect(band_term.errors[:output_fee_percentage]).to eq(["Output fee percentage must be between 0 and 100"])
+
+        band_term.output_fee_percentage = " 0x50" # asserts a value Rails parses but BigDecimal is invalid
+        expect(band_term).to be_invalid
+        expect(band_term.errors[:output_fee_percentage]).to eq(["Output fee percentage must be between 0 and 100"])
+
         band_term.output_fee_percentage = 60
+        expect(band_term).to be_valid
+      end
+    end
+
+    describe "#fee_per_declaration" do
+      subject(:band_term) { FactoryBot.build_stubbed(:contract_banded_fee_structure_band_term) }
+
+      it "must be present and greater than zero" do
+        band_term.fee_per_declaration = nil
+        expect(band_term).to be_invalid
+        expect(band_term.errors[:fee_per_declaration]).to eq(["Fee per declaration is required", "Fee per declaration must be a number greater than zero"])
+
+        band_term.fee_per_declaration = "foo"
+        expect(band_term).to be_invalid
+        expect(band_term.errors[:fee_per_declaration]).to eq(["Fee per declaration must be a number greater than zero"])
+
+        band_term.fee_per_declaration = 60
         expect(band_term).to be_valid
       end
     end
@@ -95,6 +120,12 @@ RSpec.describe Contract::BandedFeeStructure::BandTerm, type: :model do
       it "overrides and rounds output_fee_proportion" do
         band_term.output_fee_percentage = 34.56
         expect(band_term.output_fee_proportion.to_f).to eq(0.35)
+
+        band_term.output_fee_percentage = "foo"
+        expect(band_term.output_fee_proportion).to be_nil
+
+        band_term.output_fee_percentage = " 0x50"
+        expect(band_term.output_fee_proportion).to be_nil
 
         band_term.output_fee_percentage = nil
         expect(band_term.output_fee_proportion).to be_nil
