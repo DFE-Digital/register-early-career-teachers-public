@@ -1276,13 +1276,15 @@ RSpec.describe Teachers::TRN::Merge do
         context "when the destination teacher has future periods" do
           let!(:future_ect_at_school_period) do
             FactoryBot.create(:ect_at_school_period,
-                              teacher:,
+                              teacher: destination,
                               started_on: 1.month.from_now,
                               finished_on: 2.months.from_now)
           end
 
-          it "does not destroy future periods of the destination teacher" do
-            expect { merge! }.not_to(change { teacher.reload.ect_at_school_periods.map(&:teacher_id) })
+          it "does not destroy any future periods" do
+            merge!
+
+            expect(ECTAtSchoolPeriod.exists?(future_ect_at_school_period.id)).to be(true)
           end
         end
       end
