@@ -24,6 +24,10 @@ RSpec.describe Contract::BandedFeeStructure::BandTerm, type: :model do
         expect(band_term).to be_invalid
         expect(band_term.errors[:output_fee_percentage]).to eq(["Output fee percentage must be between 0 and 100"])
 
+        band_term.output_fee_percentage = " 0x50" # asserts a value Rails parses but BigDecimal is invalid
+        expect(band_term).to be_invalid
+        expect(band_term.errors[:output_fee_percentage]).to eq(["Output fee percentage must be between 0 and 100"])
+
         band_term.output_fee_percentage = 60
         expect(band_term).to be_valid
       end
@@ -118,6 +122,9 @@ RSpec.describe Contract::BandedFeeStructure::BandTerm, type: :model do
         expect(band_term.output_fee_proportion.to_f).to eq(0.35)
 
         band_term.output_fee_percentage = "foo"
+        expect(band_term.output_fee_proportion).to be_nil
+
+        band_term.output_fee_percentage = " 0x50"
         expect(band_term.output_fee_proportion).to be_nil
 
         band_term.output_fee_percentage = nil
