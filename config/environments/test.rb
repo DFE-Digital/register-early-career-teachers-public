@@ -89,4 +89,7 @@ Rails.application.configure do
     config.active_record.query_log_tags_enabled = false
     config.log_level = :fatal
   end
+
+  # Custom config
+  config.bypass_filter_parameter_logging = ActiveModel::Type::Boolean.new.cast(ENV.fetch("ENABLE_BYPASS_FILTER_PARAMETER_LOGGING", true))
 end
