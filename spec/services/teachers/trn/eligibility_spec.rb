@@ -431,6 +431,15 @@ RSpec.describe Teachers::TRN::Eligibility do
             end
 
             it { is_expected.to be true }
+
+            context "when both teachers have a started mentor declaration" do
+              before do
+                FactoryBot.create(:declaration, :no_payment, declaration_type: :started, training_period: first_period)
+                FactoryBot.create(:declaration, :no_payment, declaration_type: :started, training_period: second_period)
+              end
+
+              it { is_expected.to be false }
+            end
           end
         end
 

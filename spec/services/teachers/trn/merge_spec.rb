@@ -145,7 +145,10 @@ RSpec.describe Teachers::TRN::Merge do
   let(:overlapping_period_started_on) { Date.new(2025, 5, 1) }
   let(:overlapping_period_finished_on) { Date.new(2025, 7, 30) }
 
-  let(:eligibility) { double(can_be_merged?: true) }
+  let(:eligibility) do
+    double(can_be_merged?: true, merge_blocked_by_duplicate_declarations?: false)
+  end
+
   let(:new_trn) { destination.trn }
 
   before do
@@ -205,6 +208,56 @@ RSpec.describe Teachers::TRN::Merge do
         expect { merge! }
           .to raise_error(expected_error)
           .and not_have_enqueued_job(Teachers::TRN::TRSSyncJob)
+      end
+    end
+
+    context "when both teachers have an ECT declaration of the same type" do
+      let(:expected_error) { Teachers::TRN::Eligibility::DuplicateDeclarationsError }
+      let(:destination_declaration_status) { :no_payment }
+      let!(:destination_ect_declaration) do
+        FactoryBot.create(
+          :declaration,
+          destination_declaration_status,
+          declaration_type: ect_declaration.declaration_type,
+          training_period: destination_ect_training_period
+        )
+      end
+
+      let(:eligibility) do
+        Teachers::TRN::Eligibility.new(teacher:, new_trn:)
+      end
+
+      it "raises a duplicate declarations error for ECTs on non-overlapping periods" do
+        expect { merge! }.to raise_error(expected_error)
+
+        expect(ect_declaration.reload.teacher).to eq(teacher)
+        expect(destination_ect_declaration.reload.teacher).to eq(destination)
+      end
+
+      context "when the school periods overlap" do
+        let(:second_period_started_on) { Date.new(2025, 3, 1) }
+
+        it "blocks the merge and allows a retry after one declaration is voided" do
+          expect { service.merge! }.to raise_error(expected_error)
+
+          destination_ect_declaration.mark_as_voided!
+          service.merge!
+
+          expect(destination.ect_declarations).to contain_exactly(ect_declaration, destination_ect_declaration)
+          expect(destination_ect_declaration.reload).to be_payment_status_voided
+        end
+      end
+
+      %i[awaiting_clawback clawed_back].each do |status|
+        context "when the destination declaration is #{status}" do
+          let(:destination_declaration_status) { status }
+
+          it "merges the teacher records" do
+            merge!
+
+            expect(destination.ect_declarations).to contain_exactly(ect_declaration, destination_ect_declaration)
+          end
+        end
       end
     end
 
@@ -587,7 +640,9 @@ RSpec.describe Teachers::TRN::Merge do
     end
 
     context "when the teachers cannot be merged" do
-      let(:eligibility) { double(can_be_merged?: false) }
+      let(:eligibility) do
+        double(can_be_merged?: false, merge_blocked_by_duplicate_declarations?: false)
+      end
 
       it "does not move any ect_at_school_periods" do
         expect { merge! }.not_to(change { teacher.reload.ect_at_school_periods.map(&:teacher_id) })
