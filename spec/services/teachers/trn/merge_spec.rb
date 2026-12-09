@@ -206,6 +206,98 @@ RSpec.describe Teachers::TRN::Merge do
           .to raise_error(expected_error)
           .and not_have_enqueued_job(Teachers::TRN::TRSSyncJob)
       end
+
+      context "when the teacher's induction status would change" do
+        before do
+          FactoryBot.create(:induction_period, :pass, teacher:)
+        end
+
+        context "with ongoing periods" do
+          let(:second_period_finished_on) { nil }
+
+          it "does not finish any ongoing periods" do
+            expect { merge! }.to raise_error(expected_error)
+
+            expect(destination_ect_at_school_period.reload).to be_unfinished
+            expect(destination_ect_training_period.reload).to be_unfinished
+            expect(destination_mentorship_period.reload).to be_unfinished
+          end
+        end
+
+        context "with future periods" do
+          let(:future_ect_at_school_period) do
+            FactoryBot.create(:ect_at_school_period,
+                              teacher: destination,
+                              school:,
+                              started_on: Date.tomorrow,
+                              finished_on: nil)
+          end
+
+          let!(:future_ect_training_period) do
+            FactoryBot.create(:training_period,
+                              :for_ect,
+                              ect_at_school_period: future_ect_at_school_period,
+                              started_on: Date.tomorrow,
+                              finished_on: nil)
+          end
+
+          let!(:future_mentorship_period) do
+            FactoryBot.create(:mentorship_period,
+                              mentee: future_ect_at_school_period,
+                              mentor:,
+                              started_on: Date.tomorrow,
+                              finished_on: nil)
+          end
+
+          it "does not destroy any future periods" do
+            expect { merge! }.to raise_error(expected_error)
+
+            expect(ECTAtSchoolPeriod.exists?(future_ect_at_school_period.id)).to be(true)
+            expect(TrainingPeriod.exists?(future_ect_training_period.id)).to be(true)
+            expect(MentorshipPeriod.exists?(future_mentorship_period.id)).to be(true)
+          end
+        end
+      end
+    end
+
+    shared_examples "finishes ongoing ECT periods" do
+      it "calls the Finish service with today's date" do
+        expect(ECTAtSchoolPeriods::Finish).to receive(:new).with(
+          ect_at_school_period: target_ect_at_school_period,
+          finished_on: Time.zone.today,
+          record_event: false,
+          author: anything
+        ).and_call_original
+
+        merge!
+
+        expect(target_ect_at_school_period.reload.finished_on).to eq(Time.zone.today)
+        expect(target_ect_training_period.reload.finished_on).to eq(Time.zone.today)
+        expect(target_mentorship_period.reload.finished_on).to eq(Time.zone.today)
+      end
+    end
+
+    shared_examples "destroys future ECT periods" do
+      it "calls the destroy service for the future ECT period" do
+        expect(ECTAtSchoolPeriods::Destroy).to receive(:call).with(
+          ect_at_school_period: target_ect_at_school_period,
+          actioned_at: Date.current,
+          author: anything
+        ).and_call_original
+
+        expect { merge! }.to change {
+          ECTAtSchoolPeriod.exists?(target_ect_at_school_period.id)
+        }.from(true).to(false)
+      end
+    end
+
+    shared_examples "does not destroy or finish any ECT periods" do
+      it "does not call the destroy or finish services for the ECT period" do
+        expect(ECTAtSchoolPeriods::Destroy).not_to receive(:call)
+        expect(ECTAtSchoolPeriods::Finish).not_to receive(:new)
+
+        merge!
+      end
     end
 
     context "when the destination has no overlapping records" do
@@ -245,29 +337,275 @@ RSpec.describe Teachers::TRN::Merge do
         merge!
       end
 
-      context "when the source has induction records" do
-        let!(:induction_period) { FactoryBot.create(:induction_period, teacher:) }
-        let!(:induction_extension) { FactoryBot.create(:induction_extension, teacher:) }
+      context "source induction records" do
+        context "when the source has no induction records" do
+          let(:mentor) do
+            FactoryBot.create(
+              :mentor_at_school_period,
+              :unfinished,
+              school:,
+              started_on: second_period_started_on
+            )
+          end
+          let(:second_period_started_on) { Date.new(2025, 1, 1) }
+          let(:second_period_finished_on) { Date.new(2025, 3, 31) }
+          let(:first_period_finished_on) { nil }
 
-        it "moves the induction records to the destination teacher" do
-          merge!
+          it "enqueues a `Teachers::TRN::TRSSyncJob` without an induction start date" do
+            expect { merge! }
+              .to have_enqueued_job(Teachers::TRN::TRSSyncJob)
+              .with(teacher: destination,
+                    teacher_started_induction_on: nil,
+                    teacher_completed_induction_on: nil,
+                    outcome: nil)
+          end
 
-          expect(induction_period.reload.teacher).to eq(destination)
-          expect(induction_extension.reload.teacher).to eq(destination)
+          context "when the destination has no induction periods" do
+            context "when the source has ongoing ect, training or mentorship periods" do
+              let(:first_period_started_on) { Date.new(2025, 6, 1) }
+
+              it_behaves_like "does not destroy or finish any ECT periods"
+            end
+
+            context "when the source has unstarted ect, training or mentorship periods" do
+              let(:first_period_started_on) { Date.tomorrow }
+
+              it_behaves_like "does not destroy or finish any ECT periods"
+            end
+          end
+
+          context "when the destination has one unfinished induction period" do
+            let!(:destination_induction_period) { FactoryBot.create(:induction_period, :unfinished, teacher: destination) }
+
+            context "when the source has ongoing ect, training or mentorship periods" do
+              let(:first_period_started_on) { Date.new(2025, 6, 1) }
+
+              it_behaves_like "does not destroy or finish any ECT periods"
+            end
+
+            context "when the source has unstarted ect, training or mentorship periods" do
+              let(:first_period_started_on) { Date.tomorrow }
+
+              it_behaves_like "does not destroy or finish any ECT periods"
+            end
+          end
+
+          context "when the destination has one completed induction period" do
+            let!(:destination_induction_period) { FactoryBot.create(:induction_period, :pass, teacher: destination) }
+
+            context "when the source has ongoing ect, training or mentorship periods" do
+              let(:first_period_started_on) { Date.new(2025, 6, 1) }
+              let(:target_ect_at_school_period) { ect_at_school_period }
+              let(:target_ect_training_period) { ect_training_period }
+              let(:target_mentorship_period) { source_mentorship_period }
+
+              it_behaves_like "finishes ongoing ECT periods"
+            end
+
+            context "when the source has unstarted ect, training or mentorship periods" do
+              let(:first_period_started_on) { Date.tomorrow }
+              let(:target_ect_at_school_period) { ect_at_school_period }
+
+              it_behaves_like "destroys future ECT periods"
+            end
+          end
+
+          context "when the destination has several induction periods" do
+            let!(:first_induction_period) do
+              FactoryBot.create(:induction_period,
+                                teacher: destination,
+                                started_on: 2.years.ago,
+                                finished_on: 1.year.ago)
+            end
+
+            context "when the second induction period is ongoing" do
+              let!(:second_induction_period) do
+                FactoryBot.create(:induction_period,
+                                  :unfinished,
+                                  teacher: destination,
+                                  started_on: 9.months.ago)
+              end
+
+              it_behaves_like "does not destroy or finish any ECT periods"
+            end
+
+            context "when the second induction period is completed" do
+              let!(:second_induction_period) do
+                FactoryBot.create(
+                  :induction_period,
+                  :pass,
+                  teacher: destination,
+                  started_on: 9.months.ago
+                )
+              end
+
+              context "when the source has ongoing periods" do
+                let(:first_period_started_on) { Date.new(2025, 6, 1) }
+                let(:target_ect_at_school_period) { ect_at_school_period }
+                let(:target_ect_training_period) { ect_training_period }
+                let(:target_mentorship_period) { source_mentorship_period }
+
+                it_behaves_like "finishes ongoing ECT periods"
+              end
+
+              context "when the source has unstarted periods" do
+                let(:first_period_started_on) { Date.tomorrow }
+                let(:target_ect_at_school_period) { ect_at_school_period }
+
+                it_behaves_like "destroys future ECT periods"
+              end
+            end
+          end
         end
 
-        it "enqueues a `Teachers::TRN::TRSSyncJob` with an induction start date" do
-          expect { merge! }
-            .to have_enqueued_job(Teachers::TRN::TRSSyncJob)
-            .with(teacher: destination, teacher_started_induction_on: induction_period.started_on)
-        end
-      end
+        context "when the source has one ongoing induction period" do
+          let!(:induction_period) { FactoryBot.create(:induction_period, :unfinished, teacher:) }
+          let!(:induction_extension) { FactoryBot.create(:induction_extension, teacher:) }
 
-      context "when the source has no induction records" do
-        it "enqueues a `Teachers::TRN::TRSSyncJob` without an induction start date" do
-          expect { merge! }
-            .to have_enqueued_job(Teachers::TRN::TRSSyncJob)
-            .with(teacher: destination, teacher_started_induction_on: nil)
+          it "moves the induction records to the destination teacher" do
+            merge!
+
+            expect(induction_period.reload.teacher).to eq(destination)
+            expect(induction_extension.reload.teacher).to eq(destination)
+          end
+
+          it "enqueues a `Teachers::TRN::TRSSyncJob` with an induction start date" do
+            expect { merge! }
+              .to have_enqueued_job(Teachers::TRN::TRSSyncJob)
+              .with(teacher: destination,
+                    teacher_started_induction_on: induction_period.started_on,
+                    teacher_completed_induction_on: nil,
+                    outcome: nil)
+          end
+
+          it_behaves_like "does not destroy or finish any ECT periods"
+        end
+
+        context "when the source has one completed induction period" do
+          let!(:induction_period) { FactoryBot.create(:induction_period, :pass, teacher:) }
+          let!(:induction_extension) { FactoryBot.create(:induction_extension, teacher:) }
+
+          it "moves the induction records to the destination teacher" do
+            merge!
+
+            expect(induction_period.reload.teacher).to eq(destination)
+            expect(induction_extension.reload.teacher).to eq(destination)
+          end
+
+          it "enqueues a `Teachers::TRN::TRSSyncJob` with an induction start date" do
+            expect { merge! }
+              .to have_enqueued_job(Teachers::TRN::TRSSyncJob)
+              .with(teacher: destination,
+                    teacher_started_induction_on: induction_period.started_on,
+                    teacher_completed_induction_on: induction_period.finished_on,
+                    outcome: "pass")
+          end
+
+          it_behaves_like "does not destroy or finish any ECT periods"
+
+          context "when the destination has ongoing periods" do
+            let(:second_period_finished_on) { nil }
+            let(:target_ect_at_school_period) { destination_ect_at_school_period }
+            let(:target_ect_training_period) { destination_ect_training_period }
+            let(:target_mentorship_period) { destination_mentorship_period }
+
+            it_behaves_like "finishes ongoing ECT periods"
+          end
+
+          context "when the destination has unstarted periods" do
+            let(:second_period_started_on) { Date.tomorrow }
+            let(:second_period_finished_on) { nil }
+            let(:target_ect_at_school_period) { destination_ect_at_school_period }
+
+            it_behaves_like "destroys future ECT periods"
+          end
+        end
+
+        context "when the source has several induction periods" do
+          let!(:first_induction_period) do
+            FactoryBot.create(:induction_period,
+                              teacher:,
+                              started_on: 2.years.ago,
+                              finished_on: 1.year.ago)
+          end
+
+          context "when the second induction period is ongoing" do
+            let!(:second_induction_period) do
+              FactoryBot.create(:induction_period,
+                                :unfinished,
+                                teacher:,
+                                started_on: 9.months.ago)
+            end
+
+            let!(:second_induction_extension) { FactoryBot.create(:induction_extension, teacher:) }
+
+            it "moves the induction records to the destination teacher" do
+              merge!
+
+              expect(first_induction_period.reload.teacher).to eq(destination)
+              expect(second_induction_period.reload.teacher).to eq(destination)
+              expect(second_induction_extension.reload.teacher).to eq(destination)
+            end
+
+            it "enqueues a `Teachers::TRN::TRSSyncJob` with an induction start date" do
+              expect { merge! }
+                .to have_enqueued_job(Teachers::TRN::TRSSyncJob)
+                .with(teacher: destination,
+                      teacher_started_induction_on: first_induction_period.started_on,
+                      teacher_completed_induction_on: nil,
+                      outcome: nil)
+            end
+
+            it_behaves_like "does not destroy or finish any ECT periods"
+          end
+
+          context "when the second induction period is completed" do
+            let!(:second_induction_period) do
+              FactoryBot.create(
+                :induction_period,
+                :pass,
+                teacher:,
+                started_on: 9.months.ago
+              )
+            end
+            let!(:second_induction_extension) { FactoryBot.create(:induction_extension, teacher:) }
+
+            it "moves the induction records to the destination teacher" do
+              merge!
+
+              expect(first_induction_period.reload.teacher).to eq(destination)
+              expect(second_induction_period.reload.teacher).to eq(destination)
+              expect(second_induction_extension.reload.teacher).to eq(destination)
+            end
+
+            it "enqueues a `Teachers::TRN::TRSSyncJob` with an induction start date" do
+              expect { merge! }
+                .to have_enqueued_job(Teachers::TRN::TRSSyncJob)
+                .with(teacher: destination,
+                      teacher_started_induction_on: first_induction_period.started_on,
+                      teacher_completed_induction_on: second_induction_period.finished_on,
+                      outcome: "pass")
+            end
+
+            it_behaves_like "does not destroy or finish any ECT periods"
+
+            context "when the destination has ongoing periods" do
+              let(:second_period_finished_on) { nil }
+              let(:target_ect_at_school_period) { destination_ect_at_school_period }
+              let(:target_ect_training_period) { destination_ect_training_period }
+              let(:target_mentorship_period) { destination_mentorship_period }
+
+              it_behaves_like "finishes ongoing ECT periods"
+            end
+
+            context "when the destination has unstarted periods" do
+              let(:second_period_started_on) { Date.tomorrow }
+              let(:second_period_finished_on) { nil }
+              let(:target_ect_at_school_period) { destination_ect_at_school_period }
+
+              it_behaves_like "destroys future ECT periods"
+            end
+          end
         end
       end
 
@@ -506,7 +844,12 @@ RSpec.describe Teachers::TRN::Merge do
       it "enqueues a `Teachers::TRN::TRSSyncJob` without an induction start date" do
         expect { merge! }
           .to have_enqueued_job(Teachers::TRN::TRSSyncJob)
-          .with(teacher: destination, teacher_started_induction_on: nil)
+          .with(
+            teacher: destination,
+            teacher_started_induction_on: nil,
+            teacher_completed_induction_on: nil,
+            outcome: nil
+          )
       end
     end
 
@@ -583,6 +926,327 @@ RSpec.describe Teachers::TRN::Merge do
           expect(destination_ect_at_school_period.reload.started_on).to eq(overlapping_period_started_on)
           expect { overlapping_ect_period.reload }.to raise_error(ActiveRecord::RecordNotFound)
         end
+
+        context "source induction records" do
+          context "when the source teacher has no induction records" do
+            it "enqueues a `Teachers::TRN::TRSSyncJob` without an induction start date" do
+              expect { merge! }
+                .to have_enqueued_job(Teachers::TRN::TRSSyncJob)
+                .with(teacher: destination,
+                      teacher_started_induction_on: nil,
+                      teacher_completed_induction_on: nil,
+                      outcome: nil)
+            end
+
+            context "when the destination teacher has no induction periods" do
+              context "when the source has ongoing periods" do
+                let(:overlapping_period_finished_on) { nil }
+
+                it_behaves_like "does not destroy or finish any ECT periods"
+              end
+
+              context "when the source has unstarted periods" do
+                before do
+                  FactoryBot.create(:ect_at_school_period,
+                                    teacher: source,
+                                    started_on: 1.month.from_now,
+                                    finished_on: 2.months.from_now)
+                end
+
+                it_behaves_like "does not destroy or finish any ECT periods"
+              end
+            end
+
+            context "when the destination teacher has one unfinished induction period" do
+              let!(:destination_induction_period) { FactoryBot.create(:induction_period, :unfinished, teacher: destination) }
+
+              context "when the source has ongoing periods" do
+                let(:overlapping_period_finished_on) { nil }
+
+                it_behaves_like "does not destroy or finish any ECT periods"
+              end
+
+              context "when the source has unstarted periods" do
+                before do
+                  FactoryBot.create(:ect_at_school_period,
+                                    teacher: source,
+                                    started_on: 1.month.from_now,
+                                    finished_on: 2.months.from_now)
+                end
+
+                it_behaves_like "does not destroy or finish any ECT periods"
+              end
+            end
+
+            context "when the destination teacher has one completed induction period" do
+              let!(:induction_period) { FactoryBot.create(:induction_period, :pass, teacher: destination) }
+
+              context "when the source has ongoing ect, training or mentorship periods" do
+                let!(:overlapping_training_period) do
+                  FactoryBot.create(:training_period,
+                                    :for_ect,
+                                    :with_school_partnership,
+                                    school_partnership: ect_training_period.school_partnership,
+                                    ect_at_school_period: overlapping_ect_period,
+                                    started_on: overlapping_period_started_on,
+                                    finished_on: overlapping_period_finished_on)
+                end
+
+                let!(:overlapping_mentorship_period) do
+                  FactoryBot.create(:mentorship_period,
+                                    mentee: overlapping_ect_period,
+                                    mentor:,
+                                    started_on: overlapping_period_started_on,
+                                    finished_on: overlapping_period_finished_on)
+                end
+
+                let(:overlapping_period_finished_on) { nil }
+                let(:target_ect_at_school_period) { destination_ect_at_school_period }
+                let(:target_ect_training_period) { destination_ect_training_period }
+                let(:target_mentorship_period) { destination_mentorship_period }
+
+                it_behaves_like "finishes ongoing ECT periods"
+              end
+
+              context "when the source has unstarted ect, training or mentorship periods" do
+                let!(:target_ect_at_school_period) do
+                  FactoryBot.create(:ect_at_school_period,
+                                    teacher: source,
+                                    started_on: 1.month.from_now,
+                                    finished_on: 2.months.from_now)
+                end
+
+                it_behaves_like "destroys future ECT periods"
+              end
+            end
+
+            context "when the destination teacher has several induction periods" do
+              let!(:first_induction_period) do
+                FactoryBot.create(:induction_period,
+                                  teacher: destination,
+                                  started_on: 2.years.ago,
+                                  finished_on: 1.year.ago)
+              end
+
+              context "when the second induction period is ongoing" do
+                let!(:second_induction_period) do
+                  FactoryBot.create(:induction_period,
+                                    :unfinished,
+                                    teacher: destination,
+                                    started_on: 9.months.ago)
+                end
+
+                it_behaves_like "does not destroy or finish any ECT periods"
+              end
+
+              context "when the second induction period is completed" do
+                let!(:second_induction_period) do
+                  FactoryBot.create(
+                    :induction_period,
+                    :pass,
+                    teacher: destination,
+                    started_on: 9.months.ago
+                  )
+                end
+
+                context "when the source teacher has an ongoing period" do
+                  let!(:overlapping_training_period) do
+                    FactoryBot.create(:training_period,
+                                      :for_ect,
+                                      :with_school_partnership,
+                                      school_partnership: ect_training_period.school_partnership,
+                                      ect_at_school_period: overlapping_ect_period,
+                                      started_on: overlapping_period_started_on,
+                                      finished_on: overlapping_period_finished_on)
+                  end
+
+                  let!(:overlapping_mentorship_period) do
+                    FactoryBot.create(:mentorship_period,
+                                      mentee: overlapping_ect_period,
+                                      mentor:,
+                                      started_on: overlapping_period_started_on,
+                                      finished_on: overlapping_period_finished_on)
+                  end
+                  let(:overlapping_period_finished_on) { nil }
+                  let(:target_ect_at_school_period) { destination_ect_at_school_period }
+                  let(:target_ect_training_period) { destination_ect_training_period }
+                  let(:target_mentorship_period) { destination_mentorship_period }
+
+                  it_behaves_like "finishes ongoing ECT periods"
+                end
+
+                context "when the source teacher has unstarted periods" do
+                  let!(:target_ect_at_school_period) do
+                    FactoryBot.create(:ect_at_school_period,
+                                      teacher: source,
+                                      started_on: 1.month.from_now,
+                                      finished_on: 2.months.from_now)
+                  end
+
+                  it_behaves_like "destroys future ECT periods"
+                end
+              end
+            end
+          end
+
+          context "when the source teacher has one ongoing induction period" do
+            let!(:induction_period) { FactoryBot.create(:induction_period, :unfinished, teacher:) }
+            let!(:induction_extension) { FactoryBot.create(:induction_extension, teacher:) }
+
+            it "moves the induction records to the destination teacher" do
+              merge!
+
+              expect(induction_period.reload.teacher).to eq(destination)
+              expect(induction_extension.reload.teacher).to eq(destination)
+            end
+
+            it "enqueues a `Teachers::TRN::TRSSyncJob` with an induction start date" do
+              expect { merge! }
+                .to have_enqueued_job(Teachers::TRN::TRSSyncJob)
+                .with(teacher: destination,
+                      teacher_started_induction_on: induction_period.started_on,
+                      teacher_completed_induction_on: nil,
+                      outcome: nil)
+            end
+
+            it_behaves_like "does not destroy or finish any ECT periods"
+          end
+
+          context "when the source teacher has one completed induction period" do
+            let!(:induction_period) do
+              FactoryBot.create(:induction_period, :pass, teacher:)
+            end
+            let!(:induction_extension) { FactoryBot.create(:induction_extension, teacher:) }
+
+            it "moves the induction records to the destination teacher" do
+              merge!
+
+              expect(induction_period.reload.teacher).to eq(destination)
+              expect(induction_extension.reload.teacher).to eq(destination)
+            end
+
+            it "enqueues a `Teachers::TRN::TRSSyncJob` with an induction start date" do
+              expect { merge! }
+                .to have_enqueued_job(Teachers::TRN::TRSSyncJob)
+                .with(teacher: destination,
+                      teacher_started_induction_on: induction_period.started_on,
+                      teacher_completed_induction_on: induction_period.finished_on,
+                      outcome: "pass")
+            end
+
+            it_behaves_like "does not destroy or finish any ECT periods"
+
+            context "when the destination teacher has an ongoing period" do
+              let(:second_period_finished_on) { nil }
+              let(:target_ect_at_school_period) { destination_ect_at_school_period }
+              let(:target_ect_training_period) { destination_ect_training_period }
+              let(:target_mentorship_period) { destination_mentorship_period }
+
+              it_behaves_like "finishes ongoing ECT periods"
+            end
+
+            context "when the destination teacher has unstarted periods" do
+              let!(:target_ect_at_school_period) do
+                FactoryBot.create(:ect_at_school_period,
+                                  teacher: destination,
+                                  started_on: Date.tomorrow,
+                                  finished_on: 2.days.from_now)
+              end
+
+              it_behaves_like "destroys future ECT periods"
+            end
+          end
+
+          context "when the source has several induction periods" do
+            let!(:first_induction_period) do
+              FactoryBot.create(:induction_period,
+                                teacher:,
+                                started_on: 2.years.ago,
+                                finished_on: 1.year.ago)
+            end
+
+            context "when the second induction period is ongoing" do
+              let!(:second_induction_period) do
+                FactoryBot.create(:induction_period,
+                                  :unfinished,
+                                  teacher:,
+                                  started_on: 9.months.ago)
+              end
+
+              let!(:second_induction_extension) { FactoryBot.create(:induction_extension, teacher:) }
+
+              it "moves the induction records to the destination teacher" do
+                merge!
+
+                expect(first_induction_period.reload.teacher).to eq(destination)
+                expect(second_induction_period.reload.teacher).to eq(destination)
+                expect(second_induction_extension.reload.teacher).to eq(destination)
+              end
+
+              it "enqueues a `Teachers::TRN::TRSSyncJob` with an induction start date" do
+                expect { merge! }
+                  .to have_enqueued_job(Teachers::TRN::TRSSyncJob)
+                  .with(teacher: destination,
+                        teacher_started_induction_on: first_induction_period.started_on,
+                        teacher_completed_induction_on: nil,
+                        outcome: nil)
+              end
+
+              it_behaves_like "does not destroy or finish any ECT periods"
+            end
+
+            context "when the second induction period is completed" do
+              let!(:second_induction_period) do
+                FactoryBot.create(
+                  :induction_period,
+                  :pass,
+                  teacher:,
+                  started_on: 9.months.ago
+                )
+              end
+              let!(:second_induction_extension) { FactoryBot.create(:induction_extension, teacher:) }
+
+              it "moves the induction records to the destination teacher" do
+                merge!
+
+                expect(first_induction_period.reload.teacher).to eq(destination)
+                expect(second_induction_period.reload.teacher).to eq(destination)
+                expect(second_induction_extension.reload.teacher).to eq(destination)
+              end
+
+              it "enqueues a `Teachers::TRN::TRSSyncJob` with an induction start date" do
+                expect { merge! }
+                  .to have_enqueued_job(Teachers::TRN::TRSSyncJob)
+                  .with(teacher: destination,
+                        teacher_started_induction_on: first_induction_period.started_on,
+                        teacher_completed_induction_on: second_induction_period.finished_on,
+                        outcome: "pass")
+              end
+
+              it_behaves_like "does not destroy or finish any ECT periods"
+
+              context "when the destination teacher has an ongoing period" do
+                let(:second_period_finished_on) { nil }
+                let(:target_ect_at_school_period) { destination_ect_at_school_period }
+                let(:target_ect_training_period) { destination_ect_training_period }
+                let(:target_mentorship_period) { destination_mentorship_period }
+
+                it_behaves_like "finishes ongoing ECT periods"
+              end
+
+              context "when the destination teacher has unstarted periods" do
+                let!(:target_ect_at_school_period) do
+                  FactoryBot.create(:ect_at_school_period,
+                                    teacher: destination,
+                                    started_on: Date.tomorrow,
+                                    finished_on: 2.days.from_now)
+                end
+
+                it_behaves_like "destroys future ECT periods"
+              end
+            end
+          end
+        end
       end
     end
 
@@ -607,6 +1271,21 @@ RSpec.describe Teachers::TRN::Merge do
 
         it "does not move any induction extensions" do
           expect { merge! }.not_to(change { teacher.reload.induction_extensions.map(&:teacher_id) })
+        end
+
+        context "when the destination teacher has future periods" do
+          let!(:future_ect_at_school_period) do
+            FactoryBot.create(:ect_at_school_period,
+                              teacher: destination,
+                              started_on: 1.month.from_now,
+                              finished_on: 2.months.from_now)
+          end
+
+          it "does not destroy any future periods" do
+            merge!
+
+            expect(ECTAtSchoolPeriod.exists?(future_ect_at_school_period.id)).to be(true)
+          end
         end
       end
 
@@ -642,6 +1321,46 @@ RSpec.describe Teachers::TRN::Merge do
 
       it "does not enqueue a `Teachers::TRN::TRSSyncJob`" do
         expect { merge! }.not_to have_enqueued_job(Teachers::TRN::TRSSyncJob)
+      end
+
+      context "when the teacher's induction status would change" do
+        before do
+          FactoryBot.create(:induction_period, :pass, teacher:)
+        end
+
+        context "with ongoing periods" do
+          let(:second_period_finished_on) { nil }
+
+          it_behaves_like "does not destroy or finish any ECT periods"
+        end
+
+        context "with future periods" do
+          let(:future_ect_at_school_period) do
+            FactoryBot.create(:ect_at_school_period,
+                              teacher: destination,
+                              school:,
+                              started_on: Date.tomorrow,
+                              finished_on: nil)
+          end
+
+          let!(:future_ect_training_period) do
+            FactoryBot.create(:training_period,
+                              :for_ect,
+                              ect_at_school_period: future_ect_at_school_period,
+                              started_on: Date.tomorrow,
+                              finished_on: nil)
+          end
+
+          let!(:future_mentorship_period) do
+            FactoryBot.create(:mentorship_period,
+                              mentee: future_ect_at_school_period,
+                              mentor:,
+                              started_on: Date.tomorrow,
+                              finished_on: nil)
+          end
+
+          it_behaves_like "does not destroy or finish any ECT periods"
+        end
       end
     end
 
