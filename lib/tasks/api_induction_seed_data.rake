@@ -45,7 +45,7 @@ namespace :api_induction_seed_data do
           puts "\r\n🪴 replanting #{seed_file}"
 
           ApplicationRecord.transaction do
-            RemoveInductionSeedData.remove_teachers(search: "trn like '90%'")
+            RemoveInductionSeedData.remove_teachers(search: "trn SIMILAR TO '90_____'")
             load(seed_file, true)
           end
         end
@@ -67,7 +67,7 @@ namespace :api_induction_seed_data do
           puts "\r\n🪴 replanting #{seed_file}"
 
           ApplicationRecord.transaction do
-            RemoveInductionSeedData.remove_teachers(search: "trn like '91%'")
+            RemoveInductionSeedData.remove_teachers(search: "trn SIMILAR TO '91_____'")
             load(seed_file, true)
           end
         end
