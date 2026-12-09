@@ -125,6 +125,7 @@ module RegisterEarlyCareerTeachers
       require file
     end
 
+    config.middleware.use API::V3::RequestMiddleware
     config.middleware.use API::RequestMiddleware
 
     if config.enable_time_travel
