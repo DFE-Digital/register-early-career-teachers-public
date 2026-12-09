@@ -29,6 +29,9 @@ RSpec.describe "admin/finance/framework_agreements/bands/new.html.erb" do
 
     expect(rendered).to have_css("form[action='#{index_path}']")
     expect(rendered).to have_field("framework_agreement_band[capacity]")
+    expect(rendered).to have_css("input[type='text'][name='framework_agreement_band[fee_per_declaration]'][inputmode='decimal']")
+    expect(rendered).to have_css("input[type='text'][name='framework_agreement_band[output_fee_percentage]'][inputmode='numeric']")
+    expect(rendered).to have_text(/every contract/i)
     expect(rendered).to have_button("Add new band")
   end
 

@@ -1,7 +1,8 @@
 class FrameworkAgreement::Band < ApplicationRecord
-  attr_accessor :allow_creation_when_contracted_or_after_contract_period_start
-
   attr_readonly :allocation_order
+
+  # band term form params
+  attr_accessor :fee_per_declaration, :output_fee_percentage
 
   # Associations
   belongs_to :framework_agreement
@@ -28,7 +29,7 @@ class FrameworkAgreement::Band < ApplicationRecord
               message: "Capacity must be a number greater than zero"
             }
 
-  validate :bands_can_be_added_and_removed, on: :create, unless: :allow_creation_when_contracted_or_after_contract_period_start
+  validate :bands_can_be_added, on: :create
 
   # Callbacks
   before_update :abort_update, unless: :last?
@@ -38,9 +39,10 @@ class FrameworkAgreement::Band < ApplicationRecord
                     on: :create,
                     if: -> { framework_agreement.present? }
 
-  before_destroy :abort_unless_bands_can_be_added_and_removed
+  before_destroy :abort_unless_bands_can_be_removed
 
-  delegate :bands_can_be_added_and_removed?, to: :framework_agreement
+  delegate :bands_can_be_added?,
+           :bands_can_be_removed?, to: :framework_agreement
 
   # @return [Integer, nil]
   def min_declarations
@@ -71,7 +73,7 @@ class FrameworkAgreement::Band < ApplicationRecord
   end
 
   def deletable?
-    last? && bands_can_be_added_and_removed?
+    last? && bands_can_be_removed?
   end
 
 private
@@ -96,15 +98,21 @@ private
     throw(:abort)
   end
 
-  def abort_unless_bands_can_be_added_and_removed
-    bands_can_be_added_and_removed
-    throw(:abort) if errors.any?
+  def bands_can_be_added
+    unless framework_agreement.present? && bands_can_be_added?
+      errors.add(:base, "Bands cannot be added once payments have been frozen for the contract period")
+    end
   end
 
-  def bands_can_be_added_and_removed
-    unless framework_agreement.present? && bands_can_be_added_and_removed?
-      errors.add(:base, "Bands cannot be added or deleted once a contract is in place or the contract period has begun")
+  def bands_can_be_removed
+    unless framework_agreement.present? && bands_can_be_removed?
+      errors.add(:base, "Bands cannot be deleted once a contract is in place or the contract period has begun")
     end
+  end
+
+  def abort_unless_bands_can_be_removed
+    bands_can_be_removed
+    throw(:abort) if errors.any?
   end
 
   # @return [Boolean]

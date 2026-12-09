@@ -4,7 +4,8 @@ module Admin::Finance::FrameworkAgreements
 
     before_action :set_framework_agreement
     before_action :set_band, only: %i[edit update destroy]
-    before_action :redirect_unless_bands_can_be_added_and_removed, only: %i[create destroy]
+    before_action :redirect_unless_bands_can_be_added, only: %i[new create edit update]
+    before_action :redirect_unless_bands_can_be_removed, only: :destroy
     before_action :redirect_unless_band_is_editable, only: %i[edit update]
     before_action :redirect_unless_band_is_deletable, only: %i[destroy]
 
@@ -19,11 +20,18 @@ module Admin::Finance::FrameworkAgreements
     end
 
     def create
-      @band = FrameworkAgreements::Bands::Create.new(author: current_user, framework_agreement: @framework_agreement, capacity: band_params[:capacity]).create!
+      @band = FrameworkAgreements::Bands::Create.new(
+        author: current_user,
+        framework_agreement: @framework_agreement,
+        capacity: band_params[:capacity],
+        fee_per_declaration: band_params[:fee_per_declaration],
+        output_fee_percentage: band_params[:output_fee_percentage]
+      ).create!
 
       redirect_to bands_path, notice: "#{band_label(band: @band)} added"
     rescue ActiveRecord::RecordInvalid => e
       @band = e.record
+      @band.assign_attributes(band_params)
       set_breadcrumbs
       render :new, status: :unprocessable_content
     end
@@ -78,18 +86,25 @@ module Admin::Finance::FrameworkAgreements
     end
 
     def band_params
-      params.expect(framework_agreement_band: [:capacity])
+      params.expect(framework_agreement_band: %i[capacity fee_per_declaration output_fee_percentage])
     end
 
     def contract_period
       @contract_period ||= @framework_agreement.contract_period
     end
 
-    def redirect_unless_bands_can_be_added_and_removed
-      unless @framework_agreement.bands_can_be_added_and_removed?
+    def redirect_unless_bands_can_be_added
+      return if @framework_agreement.bands_can_be_added?
+
+      redirect_to bands_path,
+                  flash: { error: "Bands cannot be added or changed once payments have been frozen for the contract period" }
+    end
+
+    def redirect_unless_bands_can_be_removed
+      unless @framework_agreement.bands_can_be_removed?
         redirect_to admin_contract_period_framework_agreement_bands_path(contract_period, @framework_agreement),
                     flash: {
-                      error: "Bands cannot be added or removed once contracts have been added or the contract period has started"
+                      error: "Bands cannot be deleted once a contract is in place or the contract period has begun"
                     }
       end
     end

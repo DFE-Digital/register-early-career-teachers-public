@@ -172,8 +172,26 @@ describe FrameworkAgreement do
     end
   end
 
-  describe "#bands_can_be_added_and_removed?" do
-    subject { framework_agreement.bands_can_be_added_and_removed? }
+  describe "#bands_can_be_added?" do
+    subject { framework_agreement.bands_can_be_added? }
+
+    let(:framework_agreement) { FactoryBot.create(:framework_agreement, contract_period:) }
+
+    context "when payments are not frozen" do
+      let(:contract_period) { FactoryBot.create(:contract_period, :next) }
+
+      it { is_expected.to be true }
+    end
+
+    context "when payments are frozen" do
+      let(:contract_period) { FactoryBot.create(:contract_period, :with_payments_frozen) }
+
+      it { is_expected.to be false }
+    end
+  end
+
+  describe "#bands_can_be_removed?" do
+    subject { framework_agreement.bands_can_be_removed? }
 
     let(:contract_period) { FactoryBot.create(:contract_period, :next) }
     let(:framework_agreement) { FactoryBot.create(:framework_agreement, contract_period:) }
