@@ -146,7 +146,7 @@ RSpec.describe Teachers::TRN::Merge do
   let(:overlapping_period_finished_on) { Date.new(2025, 7, 30) }
 
   let(:eligibility) do
-    double(can_be_merged?: true, merge_blocked_by_duplicate_declarations?: false)
+    double(merge_preconditions_met?: true, duplicate_declarations?: false)
   end
 
   let(:new_trn) { destination.trn }
@@ -640,9 +640,7 @@ RSpec.describe Teachers::TRN::Merge do
     end
 
     context "when the teachers cannot be merged" do
-      let(:eligibility) do
-        double(can_be_merged?: false, merge_blocked_by_duplicate_declarations?: false)
-      end
+      let(:eligibility) { double(merge_preconditions_met?: false) }
 
       it "does not move any ect_at_school_periods" do
         expect { merge! }.not_to(change { teacher.reload.ect_at_school_periods.map(&:teacher_id) })

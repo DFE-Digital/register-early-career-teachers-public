@@ -23,12 +23,6 @@ module Teachers
           !another_teacher_redirected_to_destination?
       end
 
-    private
-
-      attr_reader :teacher
-
-      delegate :new_trn, to: :resolver
-
       def merge_preconditions_met?
         trn_correction_requested? &&
           destination.present? &&
@@ -38,6 +32,21 @@ module Teachers
           provider_led_training_periods_have_same_contract_period?(:mentor_training_periods) &&
           provider_led_training_periods_have_same_contract_period?(:ect_training_periods)
       end
+
+      def duplicate_declarations?
+        %i[ect_declarations mentor_declarations].any? do |association|
+          declarations = teacher.public_send(association).billable_or_changeable +
+            destination.public_send(association).billable_or_changeable
+
+          declarations.group_by(&:declaration_type).values.any?(&:many?)
+        end
+      end
+
+    private
+
+      attr_reader :teacher
+
+      delegate :new_trn, to: :resolver
 
       def destination
         @destination ||= Teacher.find_by_trn(new_trn)
@@ -67,15 +76,6 @@ module Teachers
             .where.not(school_id: period.school_id)
             .overlapping_with(period)
             .exists?
-        end
-      end
-
-      def duplicate_declarations?
-        %i[ect_declarations mentor_declarations].any? do |association|
-          declarations = teacher.public_send(association).billable_or_changeable +
-            destination.public_send(association).billable_or_changeable
-
-          declarations.group_by(&:declaration_type).values.any?(&:many?)
         end
       end
 
