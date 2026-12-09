@@ -1,4 +1,4 @@
-Rails.root.glob("db/seeds/support/{*.rb,teacher_histories/*.rb,builders/*.rb}").each { require(it) }
+Rails.root.glob("db/seeds/support/{*.rb,teacher_histories/*.rb,builders/**/*.rb}").each { require(it) }
 
 priority_seeds = %w[
   contract_periods
@@ -24,7 +24,7 @@ seed_files = Dir["db/seeds/*.rb"].sort_by do |path|
   priority_seeds.index(filename.chomp(".rb")) || Float::INFINITY
 end
 
-seed_files.concat(Dir["db/seeds/api/*.rb"])
+seed_files.concat(Dir["db/seeds/api/clients.rb"])
 
 SemanticLogger.silence(:warn) do
   DeclarativeUpdates.skip(:metadata) do
