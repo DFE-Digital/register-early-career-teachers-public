@@ -28,7 +28,9 @@ module API
 
     def preload_for_payload(mentorship_periods) = mentorship_periods.includes(Event::Payloads::Mentorship.dependencies)
 
-    def payload_for(resource:, **) = Event::Payloads::Mentorship.from(resource).as_payload
+    def payload_for(resource:, framework_agreement:)
+      Event::Payloads::Mentorship.from(resource, lead_provider_id: framework_agreement.lead_provider_id).as_payload
+    end
 
     def record_created_reaction_event!(resource:, framework_agreement:, in_reaction_to:, payload:)
       Events::Record.record_api_mentorship_created_event!(framework_agreement:, mentorship_period: resource, in_reaction_to:, payload:)

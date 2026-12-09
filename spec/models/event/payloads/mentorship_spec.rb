@@ -1,6 +1,20 @@
 RSpec.describe Event::Payloads::Mentorship do
+  let(:lead_provider) { FactoryBot.create(:lead_provider) }
+
   describe ".dependencies" do
-    let(:mentorship_period) { FactoryBot.create(:mentorship_period) }
+    let(:school) { FactoryBot.create(:school) }
+    let(:school_partnership) { FactoryBot.create(:school_partnership, school:) }
+    let(:ect_at_school_period) { FactoryBot.create(:ect_at_school_period, :unfinished, school:) }
+    let(:mentor_at_school_period) { FactoryBot.create(:mentor_at_school_period, :unfinished, school:, started_on: ect_at_school_period.started_on) }
+    let!(:ect_training_period) do
+      FactoryBot.create(:training_period, ect_at_school_period:, school_partnership:, started_on: ect_at_school_period.started_on, finished_on: nil)
+    end
+    let!(:mentor_training_period) do
+      FactoryBot.create(:training_period, :for_mentor, mentor_at_school_period:, school_partnership:, started_on: mentor_at_school_period.started_on, finished_on: nil)
+    end
+    let(:mentorship_period) do
+      FactoryBot.create(:mentorship_period, mentee: ect_at_school_period, mentor: mentor_at_school_period, started_on: ect_at_school_period.started_on, finished_on: nil)
+    end
 
     it "includes all associations required by .from" do
       mentorship_with_dependencies = MentorshipPeriod
@@ -8,12 +22,12 @@ RSpec.describe Event::Payloads::Mentorship do
         .includes(described_class.dependencies)
         .find(mentorship_period.id)
 
-      expect { described_class.from(mentorship_with_dependencies) }.not_to raise_error
+      expect { described_class.from(mentorship_with_dependencies, lead_provider_id: lead_provider.id) }.not_to raise_error
     end
   end
 
   describe ".from" do
-    subject(:mentorship) { described_class.from(mentorship_period) }
+    subject(:mentorship) { described_class.from(mentorship_period, lead_provider_id: lead_provider.id) }
 
     let(:mentorship_period) { FactoryBot.build(:mentorship_period) }
 
@@ -29,6 +43,8 @@ RSpec.describe Event::Payloads::Mentorship do
         mentor_id: mentorship_period.mentor.teacher.api_id,
         mentor_email: mentorship_period.mentor.email,
         mentor_full_name: mentorship_period.mentor.teacher.full_name,
+        mentorship_status: "no-access-required",
+        mentorship_status_reason: "mentorship-expired",
         updated_at: nil
       )
     end
@@ -39,7 +55,7 @@ RSpec.describe Event::Payloads::Mentorship do
 
     let(:attributes) { {} }
     let(:mentorship_period) { FactoryBot.build(:mentorship_period) }
-    let(:event) { FactoryBot.build(:event, happened_at: 1.day.ago, metadata: { payload: described_class.from(mentorship_period).as_payload }) }
+    let(:event) { FactoryBot.build(:event, happened_at: 1.day.ago, metadata: { payload: described_class.from(mentorship_period, lead_provider_id: lead_provider.id).as_payload }) }
 
     it "builds a model from the event payload with the event timestamp" do
       expect(mentorship).to have_attributes(
@@ -80,7 +96,7 @@ RSpec.describe Event::Payloads::Mentorship do
     subject(:payload) { mentorship.as_payload }
 
     let(:mentorship_period) { FactoryBot.build(:mentorship_period) }
-    let(:mentorship) { described_class.from(mentorship_period) }
+    let(:mentorship) { described_class.from(mentorship_period, lead_provider_id: lead_provider.id) }
 
     before { mentorship.updated_at = 1.day.ago }
 
@@ -96,7 +112,9 @@ RSpec.describe Event::Payloads::Mentorship do
           "mentee_id" => mentorship_period.mentee.teacher.api_id,
           "mentor_id" => mentorship_period.mentor.teacher.api_id,
           "mentor_email" => mentorship_period.mentor.email,
-          "mentor_full_name" => mentorship_period.mentor.teacher.full_name
+          "mentor_full_name" => mentorship_period.mentor.teacher.full_name,
+          "mentorship_status" => "no-access-required",
+          "mentorship_status_reason" => "mentorship-expired"
         }.as_json
       )
     end

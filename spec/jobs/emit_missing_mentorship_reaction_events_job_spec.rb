@@ -6,6 +6,19 @@ RSpec.describe EmitMissingMentorshipReactionEventsJob do
     expect { described_class.perform_now }.to emit_events(
       [:api_mentorship_created, { lead_provider:, mentorship_period: }]
     )
+    expect(emitted_status).to eq(%w[access-and-support-only no-known-training])
+  end
+
+  it "emits api_mentorship_updated with mentorship-expired once the mentorship's finished_on has passed" do
+    mentorship_period.update!(finished_on: 1.week.from_now.to_date)
+    described_class.perform_now
+
+    travel_to(2.weeks.from_now) do
+      expect { described_class.perform_now }.to emit_events(
+        [:api_mentorship_updated, { lead_provider:, mentorship_period: }]
+      )
+      expect(emitted_status).to eq(%w[no-access-required mentorship-expired])
+    end
   end
 
   it "emits nothing when the lead provider is already up to date" do
@@ -46,6 +59,8 @@ RSpec.describe EmitMissingMentorshipReactionEventsJob do
       [:api_mentorship_deleted, { lead_provider:, mentorship_period:, framework_agreement: }]
     )
   end
+
+  def emitted_status = mentorship_period.api_reaction_events.order(:id).last.metadata["payload"].values_at("mentorship_status", "mentorship_status_reason")
 
   def create_trained_mentorship_period(lead_provider:)
     school = FactoryBot.create(:school)

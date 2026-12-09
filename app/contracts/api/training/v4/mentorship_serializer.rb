@@ -13,5 +13,7 @@ class API::Training::V4::MentorshipSerializer < Blueprinter::Base
   schema_field :mentor_id, type: :string, format: :uuid, description: "The mentor's UUID.", example: "12280107-1df9-40e5-91c5-7ae0c90d2f0a"
   schema_field :mentor_email, type: :string, format: :email, description: "The mentor's email at this school.", example: "mentor@example.com"
   schema_field :mentor_full_name, type: :string, description: "The mentor's full name.", example: "John Doe"
+  schema_field :mentorship_status, type: :string, enum: %w[no-access-required access-and-support-only available-to-train], description: "The mentorship status.", example: "available-to-train"
+  schema_field :mentorship_status_reason, type: :string, enum: %w[mentorship-expired ect-finished-training-with-provider completed-training available-to-train mentor-training-elsewhere mentor-not-currently-training no-known-training], description: "The mentorship status reason.", example: "available-to-train"
   schema_field :updated_at, type: :string, format: "date-time", description: "The timestamp that the mentorship was last updated.", example: "2026-09-14T12:34:56Z"
 end

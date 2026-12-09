@@ -8,7 +8,7 @@ RSpec.describe "GET /api/training/v4/cohorts/:year/mentorships", type: :request 
 
   def create_mentorship_event(mentorship_period, type: :created, framework_agreement: self.framework_agreement, happened_at: timestamp)
     metadata = {}
-    metadata[:payload] = Event::Payloads::Mentorship.from(mentorship_period).as_payload unless type == :deleted
+    metadata[:payload] = Event::Payloads::Mentorship.from(mentorship_period, lead_provider_id: framework_agreement.lead_provider_id).as_payload unless type == :deleted
 
     FactoryBot.create(:event, mentorship_period:, framework_agreement:, happened_at:,
                               lead_provider: framework_agreement.lead_provider,
@@ -39,7 +39,9 @@ RSpec.describe "GET /api/training/v4/cohorts/:year/mentorships", type: :request 
           "mentee_id" => mentorship_period.mentee.teacher.api_id,
           "mentor_id" => mentorship_period.mentor.teacher.api_id,
           "mentor_email" => mentorship_period.mentor.email,
-          "mentor_full_name" => mentorship_period.mentor.teacher.full_name
+          "mentor_full_name" => mentorship_period.mentor.teacher.full_name,
+          "mentorship_status" => "no-access-required",
+          "mentorship_status_reason" => "mentorship-expired"
         )
       }
     )
