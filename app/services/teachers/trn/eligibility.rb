@@ -1,19 +1,19 @@
 module Teachers
   module TRN
     class Eligibility
+      class DuplicateDeclarationsError < StandardError; end
+
       def initialize(teacher:, new_trn: nil)
         @teacher = teacher
         @new_trn = new_trn
       end
 
       def can_be_merged?
-        trn_correction_requested? &&
-          destination.present? &&
-          source_and_destination_are_different? &&
-          at_most_one_teacher_has_induction_periods? &&
-          ect_periods_at_different_schools_do_not_overlap? &&
-          provider_led_training_periods_have_same_contract_period?(:mentor_training_periods) &&
-          provider_led_training_periods_have_same_contract_period?(:ect_training_periods)
+        merge_preconditions_met? && !duplicate_declarations?
+      end
+
+      def merge_blocked_by_duplicate_declarations?
+        merge_preconditions_met? && duplicate_declarations?
       end
 
       def can_be_replaced?
@@ -28,6 +28,16 @@ module Teachers
       attr_reader :teacher
 
       delegate :new_trn, to: :resolver
+
+      def merge_preconditions_met?
+        trn_correction_requested? &&
+          destination.present? &&
+          source_and_destination_are_different? &&
+          at_most_one_teacher_has_induction_periods? &&
+          ect_periods_at_different_schools_do_not_overlap? &&
+          provider_led_training_periods_have_same_contract_period?(:mentor_training_periods) &&
+          provider_led_training_periods_have_same_contract_period?(:ect_training_periods)
+      end
 
       def destination
         @destination ||= Teacher.find_by_trn(new_trn)
@@ -57,6 +67,15 @@ module Teachers
             .where.not(school_id: period.school_id)
             .overlapping_with(period)
             .exists?
+        end
+      end
+
+      def duplicate_declarations?
+        %i[ect_declarations mentor_declarations].any? do |association|
+          declarations = teacher.public_send(association).billable_or_changeable +
+            destination.public_send(association).billable_or_changeable
+
+          declarations.group_by(&:declaration_type).values.any?(&:many?)
         end
       end
 

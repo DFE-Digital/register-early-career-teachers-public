@@ -8,8 +8,11 @@ module Admin
         class IneligibleForMergeError < StandardError; end
         class ProposedTRNChangedError < StandardError; end
         class MergeDestinationChangedError < StandardError; end
+        class DuplicateDeclarationsError < StandardError; end
 
         attr_accessor :store, :teacher_id, :author
+
+        delegate :duplicate_declaration_destination_id, to: :store
 
         steps do
           [{
@@ -91,6 +94,12 @@ module Admin
           merge_proposed? && !eligibility.can_be_merged?
         end
 
+        def raise_if_duplicate_declarations!
+          return unless eligibility.merge_blocked_by_duplicate_declarations?
+
+          raise DuplicateDeclarationsError
+        end
+
         def records_merged?
           store.records_processed == "merged"
         end
@@ -102,8 +111,8 @@ module Admin
 
             raise TeacherNotDeactivatedError unless teacher.trs_response_gone?
             raise MergeProposalChangedError unless destination_trn_matches_proposal?
-            raise IneligibleForMergeError if merge_proposed? && !eligible?
-            raise IneligibleForReplacementError if replace_proposed? && !eligible?
+
+            check_change_eligibility!
 
             old_trn = teacher.trn
             source_teacher_name = teacher_name
@@ -114,6 +123,8 @@ module Admin
             store.source_teacher_name = source_teacher_name
           rescue ::Teachers::TRN::Resolver::ProposedTRNError
             raise ProposedTRNChangedError
+          rescue ::Teachers::TRN::Eligibility::DuplicateDeclarationsError
+            raise DuplicateDeclarationsError
           rescue ActiveRecord::RecordInvalid
             raise IneligibleForMergeError if merge_proposed?
             raise IneligibleForReplacementError if replace_proposed?
@@ -149,11 +160,14 @@ module Admin
           !merge_proposed?
         end
 
-        def eligible?
-          if merge_proposed?
-            eligibility.can_be_merged?
-          else
-            eligibility.can_be_replaced?
+        def check_change_eligibility!
+          if ineligible_for_merge?
+            raise_if_duplicate_declarations!
+            raise IneligibleForMergeError
+          end
+
+          if replace_proposed? && !eligibility.can_be_replaced?
+            raise IneligibleForReplacementError
           end
         end
 
