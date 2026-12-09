@@ -297,6 +297,8 @@ RSpec.describe "Admin finance framework agreement contracts", type: :request do
     end
     let(:band_term) { contract.banded_fee_structure.band_terms.first }
 
+    let(:output_fee_percentage) { "80" }
+
     let(:update_params) do
       {
         contract: {
@@ -308,7 +310,7 @@ RSpec.describe "Admin finance framework agreement contracts", type: :request do
                 id: band_term.id,
                 band_id: band_term.band_id,
                 fee_per_declaration: "999",
-                output_fee_percentage: "80",
+                output_fee_percentage:,
               },
             },
           },
@@ -346,6 +348,19 @@ RSpec.describe "Admin finance framework agreement contracts", type: :request do
           expect(band_term.reload.fee_per_declaration).to eq(999)
           expect(band_term.output_fee_proportion).to eq(0.8)
           expect(band_term.service_fee_proportion).to eq(0.2)
+        end
+
+        context "when numeric values are provided as a string" do
+          let(:output_fee_percentage) { "foo" }
+
+          it "errors rather than coerce to zero" do
+            original_output_fee_proportion = band_term.output_fee_proportion
+
+            patch contract_path, params: update_params
+
+            expect(response.status).to eq(422)
+            expect(band_term.reload.output_fee_proportion).to eq(original_output_fee_proportion)
+          end
         end
       end
 

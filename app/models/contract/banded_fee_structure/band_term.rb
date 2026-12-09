@@ -22,17 +22,20 @@ class Contract::BandedFeeStructure::BandTerm < ApplicationRecord
               allow_nil: true,
               message: "Output fee percentage must be between 0 and 100"
             }
-
   validate :band_belongs_to_contracts_framework_agreement
 
   delegate :capacity, :min_declarations, :max_declarations, :letter, to: :band
 
   def output_fee_percentage
+    return @raw_output_fee_percentage if defined?(@raw_output_fee_percentage) && !@raw_output_fee_percentage.nil?
+
     (output_fee_proportion * 100).to_i if output_fee_proportion
   end
 
-  def output_fee_percentage=(val)
-    self.output_fee_proportion = val.present? ? val.to_d / 100 : nil
+  def output_fee_percentage=(value)
+    number = BigDecimal(value.to_s, exception: false)
+    @raw_output_fee_percentage = number.nil? ? value : nil
+    self.output_fee_proportion = number && number / 100
   end
 
   def service_fee_proportion
