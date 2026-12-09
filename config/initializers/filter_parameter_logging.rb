@@ -4,10 +4,9 @@
 # Use this to limit dissemination of sensitive information.
 # See the ActiveSupport::ParameterFilter documentation for supported notations and behaviors.
 
-Rails.application.config.filter_parameters += %i[_key]
-
 unless Rails.application.config.bypass_filter_parameter_logging
   Rails.application.config.filter_parameters += %i[
+    _key
     author_email
     author_name
     certificate
@@ -27,11 +26,9 @@ unless Rails.application.config.bypass_filter_parameter_logging
     otp_secret
     oauth_api_client_seed_credentials
     passw
-    q
     salt
     secret
     ssn
-    to
     trn
     trs_email_address
     trs_first_name
@@ -45,4 +42,7 @@ unless Rails.application.config.bypass_filter_parameter_logging
     client_secret_digest
     client_secret
   ]
+
+  # Match short parameters exactly to avoid redacting unrelated log fields.
+  Rails.application.config.filter_parameters += [/\Aq\z/i, /\Ato\z/i]
 end
