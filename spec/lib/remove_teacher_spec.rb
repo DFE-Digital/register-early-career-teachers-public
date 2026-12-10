@@ -116,5 +116,34 @@ RSpec.describe RemoveTeacher, :aggregate_failures do
       expect(AppropriateBodyPeriod.count).to eq(2)
       expect(Event.count).to eq(1)
     end
+
+    context "when there is a declaration" do
+      let(:ect_at_school_period) { FactoryBot.create(:ect_at_school_period, :unfinished, teacher:) }
+      let(:training_period) { FactoryBot.create(:training_period, ect_at_school_period:) }
+
+      context "when the declaration has eligible, payable or paid status" do
+        %w[eligible payable paid].each do |payment_status|
+          let!(:declaration) { FactoryBot.create(:declaration, payment_status.to_sym, training_period:) }
+
+          it "does not remove the teacher" do
+            expect {
+              remove_teacher.call
+            }.to raise_error(ActiveRecord::RecordNotDestroyed)
+          end
+        end
+      end
+
+      context "when the declaration has no_payment or voided status" do
+        %w[no_payment voided].each do |payment_status|
+          let!(:declaration) { FactoryBot.create(:declaration, payment_status.to_sym, training_period:) }
+
+          it "does remove the teacher" do
+            expect {
+              remove_teacher.call
+            }.to change(Teacher, :count).by(-1)
+          end
+        end
+      end
+    end
   end
 end
