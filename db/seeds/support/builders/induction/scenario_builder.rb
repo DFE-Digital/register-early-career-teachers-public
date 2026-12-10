@@ -31,7 +31,7 @@ module Induction
       @scenarios = {}
     end
 
-    # @param label [Symbol] the sceanrio identifier
+    # @param label [Symbol] the scenario identifier
     # @param id [Integer] the ID encoded into the TRN
     # @param description [String] a short description of the scenario
     # @param expectation [String] a short description of the expectation e.g. "ECT can be claimed"
