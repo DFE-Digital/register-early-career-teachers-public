@@ -1,4 +1,10 @@
 RSpec.describe "GET /api/hello/user", type: :request do
+  it_behaves_like "a rate limit headers response" do
+    def perform_request
+      get "/api/hello/user", headers: bearer_auth_headers(authorization:)
+    end
+  end
+
   let(:appropriate_body_period) { FactoryBot.create(:appropriate_body_period, name: "Golden Leaf Teaching School Hub") }
   let(:authorization) { FactoryBot.create(:api_oauth_authorization, :with_token, appropriate_body_period:) }
 

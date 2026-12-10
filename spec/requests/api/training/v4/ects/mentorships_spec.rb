@@ -1,4 +1,10 @@
 RSpec.describe "GET /api/training/v4/ects/:teacher_identifier/mentorships", type: :request do
+  it_behaves_like "a rate limit headers response" do
+    def perform_request
+      get "/api/training/v4/ects/#{teacher.api_id}/mentorships", headers: api_headers(token: api_token.token)
+    end
+  end
+
   let(:lead_provider) { framework_agreement.lead_provider }
   let(:api_token) { FactoryBot.create(:api_token, lead_provider:) }
   let(:framework_agreement) { FactoryBot.create(:framework_agreement) }

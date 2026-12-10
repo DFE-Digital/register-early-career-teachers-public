@@ -1,4 +1,10 @@
 RSpec.describe "Unfunded mentors API", type: :request do
+  it_behaves_like "a rate limit headers response" do
+    def perform_request
+      authenticated_api_get(api_v3_unfunded_mentors_path, token: rate_limit_token)
+    end
+  end
+
   include MentorshipPeriodHelpers
 
   let(:serializer) { API::V3::Teachers::UnfundedMentorSerializer }

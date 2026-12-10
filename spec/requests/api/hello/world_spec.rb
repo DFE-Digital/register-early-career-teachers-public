@@ -1,4 +1,10 @@
 RSpec.describe "GET /api/hello/world", type: :request do
+  it_behaves_like "a rate limit headers response" do
+    def perform_request
+      get "/api/hello/world"
+    end
+  end
+
   it "says hello" do
     get "/api/hello/world"
 

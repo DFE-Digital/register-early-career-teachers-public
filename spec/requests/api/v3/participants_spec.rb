@@ -1,4 +1,10 @@
 RSpec.describe "Participants API", :with_touches, type: :request do
+  it_behaves_like "a rate limit headers response" do
+    def perform_request
+      authenticated_api_get(api_v3_participants_path, token: rate_limit_token)
+    end
+  end
+
   let(:serializer) { API::V3::TeacherSerializer }
   let(:serializer_options) { { lead_provider_id: lead_provider.id } }
   let(:query) { API::Teachers::Query }
