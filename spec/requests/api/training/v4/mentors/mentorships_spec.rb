@@ -28,8 +28,31 @@ RSpec.describe "GET /api/training/v4/mentors/:teacher_identifier/mentorships", t
     end
   end
 
-  it "returns mentorships with their latest event timestamps as the updated_at" do
+  it "returns mentorships with their latest event timestamps as updated_at when the api_id is used" do
     get "/api/training/v4/mentors/#{teacher.api_id}/mentorships", headers: api_headers(token: api_token.token)
+
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body).to match_array(
+      mentorship_periods.map { |mentorship_period|
+        a_hash_including(
+          "id" => mentorship_period.api_id,
+          "updated_at" => timestamp.utc.iso8601,
+          "started_on" => mentorship_period.started_on.iso8601,
+          "finished_on" => mentorship_period.finished_on&.iso8601,
+          "school_urn" => mentorship_period.mentee.school.urn.to_s,
+          "mentor_trn" => mentorship_period.mentor.teacher.trn,
+          "mentee_trn" => mentorship_period.mentee.teacher.trn,
+          "mentee_id" => mentorship_period.mentee.teacher.api_id,
+          "mentor_id" => mentorship_period.mentor.teacher.api_id,
+          "mentor_email" => mentorship_period.mentor.email,
+          "mentor_full_name" => mentorship_period.mentor.teacher.full_name
+        )
+      }
+    )
+  end
+
+  it "returns mentorships with their latest event timestamps as updated_at when the TRN is used" do
+    get "/api/training/v4/mentors/#{teacher.trn}/mentorships", headers: api_headers(token: api_token.token)
 
     expect(response).to have_http_status(:ok)
     expect(response.parsed_body).to match_array(
@@ -130,11 +153,21 @@ RSpec.describe "GET /api/training/v4/mentors/:teacher_identifier/mentorships", t
   end
 
   describe "filtering" do
-    it "filters by mentee_teacher_identifier" do
+    it "filters by mentee_teacher_identifier as an api_id" do
       mentee = mentorship_periods.first.mentee.teacher
 
       get "/api/training/v4/mentors/#{teacher.api_id}/mentorships",
           params: { mentee_teacher_identifier: mentee.api_id }, headers: api_headers(token: api_token.token)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body.pluck("id")).to eq([mentorship_periods.first.api_id])
+    end
+
+    it "filters by mentee_teacher_identifier as a TRN" do
+      mentee = mentorship_periods.first.mentee.teacher
+
+      get "/api/training/v4/mentors/#{teacher.api_id}/mentorships",
+          params: { mentee_teacher_identifier: mentee.trn }, headers: api_headers(token: api_token.token)
 
       expect(response).to have_http_status(:ok)
       expect(response.parsed_body.pluck("id")).to eq([mentorship_periods.first.api_id])

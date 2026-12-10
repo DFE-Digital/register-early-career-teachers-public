@@ -124,7 +124,7 @@ RSpec.describe "GET /api/training/v4/cohorts/:year/mentorships", type: :request 
   end
 
   describe "filtering" do
-    it "filters by mentee_teacher_identifier" do
+    it "filters by mentee_teacher_identifier as an api_id" do
       mentorship_period = mentorship_periods.first
       mentee = mentorship_period.mentee.teacher
 
@@ -136,12 +136,36 @@ RSpec.describe "GET /api/training/v4/cohorts/:year/mentorships", type: :request 
       expect(response.parsed_body.pluck("id")).to eq([mentorship_period.api_id])
     end
 
-    it "filters by mentor_teacher_identifier" do
+    it "filters by mentee_teacher_identifier as a TRN" do
+      mentorship_period = mentorship_periods.first
+      mentee = mentorship_period.mentee.teacher
+
+      get "/api/training/v4/cohorts/#{cohort}/mentorships",
+          params: { mentee_teacher_identifier: mentee.trn },
+          headers: api_headers(token: api_token.token)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body.pluck("id")).to eq([mentorship_period.api_id])
+    end
+
+    it "filters by mentor_teacher_identifier as an api_id" do
       mentorship_period = mentorship_periods.last
       mentor = mentorship_period.mentor.teacher
 
       get "/api/training/v4/cohorts/#{cohort}/mentorships",
           params: { mentor_teacher_identifier: mentor.api_id },
+          headers: api_headers(token: api_token.token)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body.pluck("id")).to eq([mentorship_period.api_id])
+    end
+
+    it "filters by mentor_teacher_identifier as a TRN" do
+      mentorship_period = mentorship_periods.last
+      mentor = mentorship_period.mentor.teacher
+
+      get "/api/training/v4/cohorts/#{cohort}/mentorships",
+          params: { mentor_teacher_identifier: mentor.trn },
           headers: api_headers(token: api_token.token)
 
       expect(response).to have_http_status(:ok)
