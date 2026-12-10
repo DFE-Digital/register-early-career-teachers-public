@@ -15,7 +15,7 @@ default: &default
       processes: 2
       polling_interval: 0.1
 
-    # Metadata workers (2 jobs max, will be 2 jobs with 2 workers)
+    # Metadata workers (restricted to 1 job at a time)
     # The jobs to refresh school metadata have DB-heavy and can
     # lock up the database if we run too many at once.
     - queues: [metadata]
@@ -49,7 +49,7 @@ non_production: &non_production
       processes: 2
       polling_interval: 0.1
 
-    # Metadata workers (2 jobs max, will be 2 jobs with 2 workers)
+    # Metadata workers (restricted to 1 job at a time)
     # The jobs to refresh school metadata have DB-heavy and can
     # lock up the database if we run too many at once.
     - queues: [metadata]
