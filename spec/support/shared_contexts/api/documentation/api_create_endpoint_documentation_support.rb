@@ -15,34 +15,26 @@ RSpec.shared_context "an API create endpoint documentation", :exceptions_app do 
                   "$ref": params[:request_schema_ref],
                 }
 
-      response "200", params[:response_description] do
+      responds_with 200, params[:response_description] do
         schema({ "$ref": params[:response_schema_ref] })
-
-        run_test!
       end
 
-      response "401", "Unauthorized" do
+      responds_with 401, "Unauthorized" do
         let(:token) { "invalid" }
 
         schema({ "$ref": "#/components/schemas/UnauthorisedResponse" })
-
-        run_test!
       end
 
-      response "400", "Bad request" do
+      responds_with 400, "Bad request" do
         let(:params) { { data: {} } }
 
         schema({ "$ref": "#/components/schemas/BadRequestResponse" })
-
-        run_test!
       end
 
-      response "422", "Unprocessable entity" do
+      responds_with 422, "Unprocessable entity" do
         let(:params) { invalid_params }
 
         schema({ "$ref": "#/components/schemas/UnprocessableContentResponse" })
-
-        run_test!
       end
     end
   end

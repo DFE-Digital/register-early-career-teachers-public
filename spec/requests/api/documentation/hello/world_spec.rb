@@ -10,11 +10,6 @@ RSpec.describe "Hello world endpoint", openapi_spec: "hello/swagger.yaml", type:
       serialized_using API::Hello::WorldSerializer
     end
 
-    responds_with 429, "Too many requests. Retry after the rate limit period has passed.", rack_attack: true do
-      before do
-        allow(Rack::Attack.cache).to receive(:store).and_return(ActiveSupport::Cache.lookup_store(:memory_store))
-        allow(Rack::Attack.throttles["public API requests by ip"]).to receive(:limit).and_return(0)
-      end
-    end
+    responds_when_rate_limited(throttle: "public API requests by ip")
   end
 end

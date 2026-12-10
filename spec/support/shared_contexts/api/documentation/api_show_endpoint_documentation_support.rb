@@ -24,31 +24,25 @@ RSpec.shared_context "an API show endpoint documentation", :exceptions_app do |p
                   style: "deepObject"
       end
 
-      response "200", params[:response_description] do
+      responds_with 200, params[:response_description] do
         let(:id) { resource.api_id }
 
         schema({ "$ref": params[:response_schema_ref] })
 
         after { override_response_content!(it) }
-
-        run_test!
       end
 
-      response "401", "Unauthorized" do
+      responds_with 401, "Unauthorized" do
         let(:id) { resource.api_id }
         let(:token) { "invalid" }
 
         schema({ "$ref": "#/components/schemas/UnauthorisedResponse" })
-
-        run_test!
       end
 
-      response "404", "Not found" do
+      responds_with 404, "Not found" do
         let(:id) { SecureRandom.uuid }
 
         schema({ "$ref": "#/components/schemas/NotFoundResponse" })
-
-        run_test!
       end
     end
   end
