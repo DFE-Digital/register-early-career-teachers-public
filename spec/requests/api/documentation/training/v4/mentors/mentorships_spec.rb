@@ -40,7 +40,7 @@ RSpec.describe "Training mentor mentorships endpoint", openapi_spec: "training/v
                   { type: :string, pattern: "^\\d{7}$" },
                 ]
               },
-              description: "Filter by the mentee's teacher identifier. Either the teacher's UUID or 7-digit TRN",
+              description: "Filter by the mentee's teacher identifier. Either the teacher's UUID or 7-digit TRN. Blank values are ignored.",
               examples: {
                 uuid: {
                   value: "f3368616-89f1-4158-a2b2-c7fdfc8e797a"
