@@ -1,4 +1,10 @@
 RSpec.describe "GET /api/induction/v1/appropriate-bodies", type: :request do
+  it_behaves_like "a rate limit headers response" do
+    def perform_request
+      get "/api/induction/v1/appropriate-bodies", headers: basic_auth_headers(client:)
+    end
+  end
+
   let(:client) { FactoryBot.create(:api_oauth_client) }
 
   describe "ordering by name" do

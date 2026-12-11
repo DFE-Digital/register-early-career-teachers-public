@@ -1,4 +1,10 @@
 RSpec.describe "POST /api/induction/v1/teachers/:trn/claim", type: :request do
+  it_behaves_like "a rate limit headers response" do
+    def perform_request
+      claim
+    end
+  end
+
   include_context "test TRS API returns a teacher"
 
   let(:appropriate_body_period) { FactoryBot.create(:appropriate_body_period, name: "Golden Leaf Teaching School Hub") }

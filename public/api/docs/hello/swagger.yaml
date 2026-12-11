@@ -15,18 +15,41 @@ paths:
       responses:
         '200':
           description: The API client the credentials belong to
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Client"
         '401':
           description: The client credentials are invalid
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/OAuthError"
         '429':
           description: Too many requests. Retry after the rate limit period has passed.
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining-Throttled"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
+            Retry-After:
+              "$ref": "#/components/headers/Retry-After"
   "/api/hello/user":
     get:
       summary: Check your access token identifies an appropriate body
@@ -38,6 +61,13 @@ paths:
       responses:
         '200':
           description: The appropriate body the access token was issued to
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
@@ -45,12 +75,28 @@ paths:
         '401':
           description: The access token is missing, unknown, expired or revoked. A
             missing token returns no body.
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/OAuthError"
         '429':
           description: Too many requests. Retry after the rate limit period has passed.
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining-Throttled"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
+            Retry-After:
+              "$ref": "#/components/headers/Retry-After"
   "/api/hello/world":
     get:
       summary: Check you can call an open API endpoint
@@ -61,12 +107,28 @@ paths:
       responses:
         '200':
           description: A static greeting
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/World"
         '429':
           description: Too many requests. Retry after the rate limit period has passed.
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining-Throttled"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
+            Retry-After:
+              "$ref": "#/components/headers/Retry-After"
 components:
   securitySchemes:
     bearer:
@@ -77,6 +139,35 @@ components:
       type: http
       scheme: basic
       description: OAuth 2.0 client ID and secret
+  headers:
+    RateLimit-Limit:
+      description: The maximum number of requests allowed in the rate limit window.
+      schema:
+        type: integer
+        minimum: 0
+    RateLimit-Remaining:
+      description: The number of requests remaining in the current rate limit window.
+      schema:
+        type: integer
+        minimum: 0
+    RateLimit-Remaining-Throttled:
+      description: The number of requests remaining in the current window. Always
+        0 for a throttled response.
+      schema:
+        type: integer
+        minimum: 0
+        maximum: 0
+    RateLimit-Reset:
+      description: The number of seconds until the rate limit window resets, not a
+        Unix timestamp. Matches Retry-After on a throttled response.
+      schema:
+        type: integer
+        minimum: 1
+    Retry-After:
+      description: The number of seconds to wait before retrying the request.
+      schema:
+        type: integer
+        minimum: 1
   schemas:
     World:
       description: Test API for unrestricted API.

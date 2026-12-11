@@ -26,47 +26,37 @@ RSpec.shared_context "an API update endpoint documentation", :exceptions_app do 
 
       let(:id) { resource.api_id }
 
-      response "200", params[:response_description] do
+      responds_with 200, params[:response_description] do
         schema({ "$ref": params[:response_schema_ref] })
 
         after { override_response_content!(it) }
-
-        run_test!
       end
 
-      response "401", "Unauthorized" do
+      responds_with 401, "Unauthorized" do
         let(:token) { "invalid" }
 
         schema({ "$ref": "#/components/schemas/UnauthorisedResponse" })
-
-        run_test!
       end
 
       unless params[:accepts_request_body] == false
-        response "400", "Bad request" do
+        responds_with 400, "Bad request" do
           let(:params) { { data: {} } }
 
           schema({ "$ref": "#/components/schemas/BadRequestResponse" })
-
-          run_test!
         end
       end
 
-      response "422", "Unprocessable entity" do
+      responds_with 422, "Unprocessable entity" do
         let(:params) { invalid_params }
         let(:id) { (defined?(invalid_resource) ? invalid_resource : resource).api_id }
 
         schema({ "$ref": "#/components/schemas/UnprocessableContentResponse" })
-
-        run_test!
       end
 
-      response "404", "Not found" do
+      responds_with 404, "Not found" do
         let(:id) { SecureRandom.uuid }
 
         schema({ "$ref": "#/components/schemas/NotFoundResponse" })
-
-        run_test!
       end
     end
   end

@@ -53,11 +53,6 @@ RSpec.describe "Training mentorships endpoint", openapi_spec: "training/v4/swagg
       serialized_using API::OAuth::ErrorSerializer, include_namespace: true
     end
 
-    responds_with 429, "Too many requests. Retry after the rate limit period has passed.", rack_attack: true do
-      before do
-        allow(Rack::Attack.cache).to receive(:store).and_return(ActiveSupport::Cache.lookup_store(:memory_store))
-        allow(Rack::Attack.throttles["API requests by auth token"]).to receive(:limit).and_return(0)
-      end
-    end
+    responds_when_rate_limited
   end
 end

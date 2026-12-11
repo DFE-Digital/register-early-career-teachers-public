@@ -1,4 +1,10 @@
 RSpec.describe "Delivery partners API", :with_metadata, type: :request do
+  it_behaves_like "a rate limit headers response" do
+    def perform_request
+      authenticated_api_get(api_v3_delivery_partners_path, token: rate_limit_token)
+    end
+  end
+
   let(:serializer) { API::V3::DeliveryPartnerSerializer }
   let(:serializer_options) { { lead_provider_id: lead_provider.id } }
   let(:query) { API::DeliveryPartners::Query }

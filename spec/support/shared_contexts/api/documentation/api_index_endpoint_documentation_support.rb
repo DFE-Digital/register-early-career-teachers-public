@@ -34,20 +34,16 @@ RSpec.shared_context "an API index endpoint documentation", :exceptions_app do |
                   }
       end
 
-      response "200", params[:response_description] do
+      responds_with 200, params[:response_description] do
         schema({ "$ref": params[:response_schema_ref] })
 
         after { override_response_content!(it) }
-
-        run_test!
       end
 
-      response "401", "Unauthorized" do
+      responds_with 401, "Unauthorized" do
         let(:token) { "invalid" }
 
         schema({ "$ref": "#/components/schemas/UnauthorisedResponse" })
-
-        run_test!
       end
     end
   end

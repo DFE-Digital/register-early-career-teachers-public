@@ -69,23 +69,26 @@ RSpec.shared_examples "a rate limited endpoint", :rack_attack do |desc|
         end
 
         it "sends correct event type" do
-          skip "path is excluded from analytics" if dfe_analytics_excluded_path?
-
           allow(DfE::Analytics::SendEvents).to receive(:perform_later)
 
           perform_request
 
-          expected_values = {
-            "event_type" => "web_request",
-            "response_status" => 429,
-            "request_path" => path,
-          }
+          if dfe_analytics_excluded_path?
+            expect(DfE::Analytics::SendEvents).not_to have_received(:perform_later).with(
+              array_including(a_hash_including("event_type" => "web_request"))
+            )
+          else
+            expected_values = {
+              "event_type" => "web_request",
+              "response_status" => 429,
+              "request_path" => path,
+            }
+            expected_values["user_id"] = lead_provider.id if path.starts_with?("/api/v3/")
 
-          if path.starts_with?("/api/v3/")
-            expected_values["user_id"] = lead_provider.id
+            expect(DfE::Analytics::SendEvents).to have_received(:perform_later).with(
+              array_including(a_hash_including(expected_values))
+            )
           end
-
-          expect(DfE::Analytics::SendEvents).to have_received(:perform_later).with(array_including(a_hash_including(expected_values)))
         end
       end
     end
