@@ -1,9 +1,9 @@
-RSpec.describe RackAttackRateLimitHeaders do
+RSpec.describe API::RackAttackRateLimitHeaders do
   subject(:middleware) { described_class.new(app) }
 
   let(:app) { ->(_env) { [200, { "content-type" => "application/json" }, ["{}"]] } }
   let(:now) { 1_800_000_190 }
-  let(:env) { { "rack.attack.throttle_data" => throttle_data } }
+  let(:env) { { "PATH_INFO" => "/api/hello/world", "rack.attack.throttle_data" => throttle_data } }
   let(:throttle_data) { {} }
 
   def counted(count:, limit: 100, period: 300)
@@ -17,11 +17,24 @@ RSpec.describe RackAttackRateLimitHeaders do
 
   context "when rack-attack counted nothing for the request" do
     it "adds no rate limit headers" do
-      expect(response_headers.keys).not_to include(
-        "ratelimit-limit",
-        "ratelimit-remaining",
-        "ratelimit-reset"
-      )
+      expect(response_headers.keys).not_to include(%w[
+        ratelimit-limit
+        ratelimit-remaining
+        ratelimit-reset
+      ])
+    end
+  end
+
+  context "when the request is outside the API" do
+    let(:env) { { "PATH_INFO" => "/appropriate-body", "rack.attack.throttle_data" => throttle_data } }
+    let(:throttle_data) { { "All other requests by ip" => counted(count: 1) } }
+
+    it "adds no rate limit headers" do
+      expect(response_headers.keys).not_to include(%w[
+        ratelimit-limit
+        ratelimit-remaining
+        ratelimit-reset
+      ])
     end
   end
 
@@ -41,7 +54,7 @@ RSpec.describe RackAttackRateLimitHeaders do
     end
   end
 
-  context "when the count exceeds the limit" do
+  context "when the count is above the limit" do
     let(:throttle_data) { { "All other requests by ip" => counted(count: 150) } }
 
     it "floors the remaining allowance at zero" do
@@ -58,7 +71,10 @@ RSpec.describe RackAttackRateLimitHeaders do
     end
 
     it "reports the throttle with the least remaining allowance" do
-      expect(response_headers).to include("ratelimit-limit" => "300", "ratelimit-remaining" => "50")
+      expect(response_headers).to include(
+        "ratelimit-limit" => "300",
+        "ratelimit-remaining" => "50"
+      )
     end
   end
 
@@ -67,7 +83,10 @@ RSpec.describe RackAttackRateLimitHeaders do
     let(:throttle_data) { { "All other requests by ip" => counted(count: 1) } }
 
     it "keeps the existing value" do
-      expect(response_headers).to include("ratelimit-limit" => "7", "ratelimit-remaining" => "99")
+      expect(response_headers).to include(
+        "ratelimit-limit" => "7",
+        "ratelimit-remaining" => "99"
+      )
     end
   end
 

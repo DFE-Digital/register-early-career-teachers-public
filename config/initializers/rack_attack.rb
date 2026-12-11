@@ -85,7 +85,7 @@ Rack::Attack.throttled_responder = ->(request) do
   [429, headers, ["Retry later\n"]]
 end
 
-Rails.application.config.middleware.insert_after Rack::Attack, RackAttackRateLimitHeaders
+Rails.application.config.middleware.insert_after Rack::Attack, API::RackAttackRateLimitHeaders
 
 ActiveSupport::Notifications.subscribe("throttle.rack_attack") do |_name, _start, _finish, request_id, payload|
   ip = payload.fetch(:request).remote_ip
