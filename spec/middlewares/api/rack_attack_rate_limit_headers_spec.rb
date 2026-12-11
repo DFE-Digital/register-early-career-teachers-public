@@ -17,7 +17,7 @@ RSpec.describe API::RackAttackRateLimitHeaders do
 
   context "when rack-attack counted nothing for the request" do
     it "adds no rate limit headers" do
-      expect(response_headers.keys).not_to include(%w[
+      expect(response_headers.keys).not_to include(*%w[
         ratelimit-limit
         ratelimit-remaining
         ratelimit-reset
@@ -30,7 +30,7 @@ RSpec.describe API::RackAttackRateLimitHeaders do
     let(:throttle_data) { { "All other requests by ip" => counted(count: 1) } }
 
     it "adds no rate limit headers" do
-      expect(response_headers.keys).not_to include(%w[
+      expect(response_headers.keys).not_to include(*%w[
         ratelimit-limit
         ratelimit-remaining
         ratelimit-reset
