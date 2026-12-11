@@ -18,10 +18,38 @@ RSpec.describe "Training mentorships endpoint", openapi_spec: "training/v4/swagg
     secured_by :bearer
 
     parameter name: :year, in: :path, type: :integer, required: true, description: "The cohort year.", example: 2026
-    parameter name: :mentor_teacher_identifier, in: :query, type: :string, format: :uuid, required: false,
-              description: "Filter by the mentor's teacher UUID. Blank values are ignored."
-    parameter name: :mentee_teacher_identifier, in: :query, type: :string, format: :uuid, required: false,
-              description: "Filter by the mentee's teacher UUID. Blank values are ignored."
+    parameter name: :mentor_teacher_identifier, in: :query, required: false,
+              schema: {
+                oneOf: [
+                  { type: :string, format: :uuid },
+                  { type: :string, pattern: "^\\d{7}$" },
+                ]
+              },
+              description: "Filter by the mentor's teacher identifier. Either the teacher's UUID or 7-digit TRN. Blank values are ignored.",
+              examples: {
+                uuid: {
+                  value: "b56a631a-3c06-4c68-9210-ee703b2837ea"
+                },
+                trn: {
+                  value: "9012345"
+                },
+              }
+    parameter name: :mentee_teacher_identifier, in: :query, required: false,
+              schema: {
+                oneOf: [
+                  { type: :string, format: :uuid },
+                  { type: :string, pattern: "^\\d{7}$" },
+                ]
+              },
+              description: "Filter by the mentee's teacher identifier. Either the teacher's UUID or 7-digit TRN. Blank values are ignored.",
+              examples: {
+                uuid: {
+                  value: "f3368616-89f1-4158-a2b2-c7fdfc8e797a"
+                },
+                trn: {
+                  value: "9054321"
+                },
+              }
     parameter name: :updated_since, in: :query, type: :string, format: :"date-time", required: false,
               description: "Filter by mentorships that have been updated since the provided date.",
               example: "2026-09-16T17:02:16Z"

@@ -22,18 +22,36 @@ paths:
           type: integer
       - name: mentor_teacher_identifier
         in: query
-        format: uuid
         required: false
-        description: Filter by the mentor's teacher UUID. Blank values are ignored.
         schema:
-          type: string
+          oneOf:
+          - type: string
+            format: uuid
+          - type: string
+            pattern: "^\\d{7}$"
+        description: Filter by the mentor's teacher identifier. Either the teacher's
+          UUID or 7-digit TRN. Blank values are ignored.
+        examples:
+          uuid:
+            value: b56a631a-3c06-4c68-9210-ee703b2837ea
+          trn:
+            value: '9012345'
       - name: mentee_teacher_identifier
         in: query
-        format: uuid
         required: false
-        description: Filter by the mentee's teacher UUID. Blank values are ignored.
         schema:
-          type: string
+          oneOf:
+          - type: string
+            format: uuid
+          - type: string
+            pattern: "^\\d{7}$"
+        description: Filter by the mentee's teacher identifier. Either the teacher's
+          UUID or 7-digit TRN. Blank values are ignored.
+        examples:
+          uuid:
+            value: f3368616-89f1-4158-a2b2-c7fdfc8e797a
+          trn:
+            value: '9054321'
       - name: updated_since
         in: query
         format: date-time
@@ -101,18 +119,36 @@ paths:
       parameters:
       - name: teacher_identifier
         in: path
-        format: uuid
         required: true
-        description: The ECT's teacher identifier.
         schema:
-          type: string
+          oneOf:
+          - type: string
+            format: uuid
+          - type: string
+            pattern: "^\\d{7}$"
+        description: The ECT's teacher identifier. Either the teacher's UUID or 7-digit
+          TRN
+        examples:
+          uuid:
+            value: f3368616-89f1-4158-a2b2-c7fdfc8e797a
+          trn:
+            value: '9054321'
       - name: mentor_teacher_identifier
         in: query
-        format: uuid
         required: false
-        description: Filter by the mentor's teacher identifier.
         schema:
-          type: string
+          oneOf:
+          - type: string
+            format: uuid
+          - type: string
+            pattern: "^\\d{7}$"
+        description: Filter by the mentor's teacher identifier. Either the teacher's
+          UUID or 7-digit TRN. Blank values are ignored.
+        examples:
+          uuid:
+            value: d1f5b5c2-4d3a-4c1e-9a53-0f3c2b7e8a11
+          trn:
+            value: '9012345'
       - name: updated_since
         in: query
         format: date-time
@@ -180,18 +216,36 @@ paths:
       parameters:
       - name: teacher_identifier
         in: path
-        format: uuid
         required: true
-        description: The mentor's teacher identifier.
         schema:
-          type: string
+          oneOf:
+          - type: string
+            format: uuid
+          - type: string
+            pattern: "^\\d{7}$"
+        description: The mentor's teacher identifier. Either the teacher's UUID or
+          7-digit TRN
+        examples:
+          uuid:
+            value: b56a631a-3c06-4c68-9210-ee703b2837ea
+          trn:
+            value: '9012345'
       - name: mentee_teacher_identifier
         in: query
-        format: uuid
         required: false
-        description: Filter by the mentee's teacher identifier.
         schema:
-          type: string
+          oneOf:
+          - type: string
+            format: uuid
+          - type: string
+            pattern: "^\\d{7}$"
+        description: Filter by the mentee's teacher identifier. Either the teacher's
+          UUID or 7-digit TRN. Blank values are ignored.
+        examples:
+          uuid:
+            value: f3368616-89f1-4158-a2b2-c7fdfc8e797a
+          trn:
+            value: '9054321'
       - name: updated_since
         in: query
         format: date-time
