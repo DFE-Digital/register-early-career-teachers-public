@@ -8,7 +8,8 @@ module Teachers
       end
 
       def merge!
-        return unless eligibility.can_be_merged?
+        return unless eligibility.merge_preconditions_met?
+        raise Eligibility::DuplicateDeclarationsError if eligibility.duplicate_declarations?
 
         teacher_started_induction_on = teacher.induction_periods.minimum(:started_on)
 

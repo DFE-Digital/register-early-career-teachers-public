@@ -365,6 +365,82 @@ RSpec.describe "Admin::Teachers::ChangeTRNWizardController", type: :request do
       it_behaves_like "does not merge the teacher records"
     end
 
+    context "when the merge would result in duplicate ECT declarations" do
+      let(:school_partnership) { FactoryBot.create(:school_partnership) }
+
+      before do
+        FactoryBot.create(
+          :declaration, :with_ect,
+          teacher:, school_partnership:, started_on: Date.new(2025, 9, 1), declaration_type: "started"
+        )
+        FactoryBot.create(
+          :declaration, :with_ect,
+          teacher: destination, school_partnership:, started_on: Date.new(2025, 9, 1), declaration_type: "started"
+        )
+
+        post entry_path, params: { enter_trn: { trn: new_trn } }
+      end
+
+      it "explains why the merge is blocked and how to retry" do
+        expect(response).to redirect_to(cannot_use_trn_path)
+
+        follow_redirect!
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include(
+          "You cannot merge these teacher records because the merge would result in duplicate declarations.",
+          admin_teacher_declarations_path(teacher),
+          admin_teacher_declarations_path(destination),
+          "Ask someone with finance access to void the duplicate declaration, then try the merge again."
+        )
+      end
+
+      it "continues to show the duplicate declaration message when the page is refreshed" do
+        follow_redirect!
+
+        get cannot_use_trn_path
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include(
+          "You cannot merge these teacher records because the merge would result in duplicate declarations.",
+          admin_teacher_declarations_path(teacher),
+          admin_teacher_declarations_path(destination)
+        )
+      end
+
+      it_behaves_like "does not merge the teacher records"
+
+      context "when a different ineligible TRN is entered" do
+        let(:other_trn) { "3456789" }
+        let(:other_destination) { FactoryBot.create(:teacher, trn: other_trn, trs_response: "ok") }
+
+        before do
+          FactoryBot.create(:induction_period, teacher:)
+          FactoryBot.create(:induction_period, teacher: other_destination)
+
+          allow(api_client).to receive(:find_teacher)
+            .with(trn: other_trn)
+            .and_return(trs_teacher)
+        end
+
+        it "clears the duplicate declaration message" do
+          follow_redirect!
+
+          post entry_path, params: { enter_trn: { trn: other_trn } }
+
+          expect(response).to redirect_to(cannot_use_trn_path)
+
+          follow_redirect!
+
+          expect(response.body).to include("Contact the development team.")
+          expect(response.body).not_to include(
+            "You cannot merge these teacher records because the merge would result in duplicate declarations.",
+            admin_teacher_declarations_path(destination)
+          )
+        end
+      end
+    end
+
     it "shows both records without changing either teacher" do
       post entry_path, params: { enter_trn: { trn: new_trn } }
 
