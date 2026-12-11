@@ -21,7 +21,7 @@ gem "redis"
 gem "redis-session-store"
 gem "tzinfo-data", platforms: %i[windows jruby]
 
-gem "govuk-components", "6.6.0"
+gem "govuk-components", "6.7.0b1"
 gem "govuk_design_system_formbuilder", "6.6.0"
 gem "govuk_markdown"
 
