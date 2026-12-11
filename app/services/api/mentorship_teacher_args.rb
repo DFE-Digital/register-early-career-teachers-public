@@ -24,6 +24,6 @@ module API::MentorshipTeacherArgs
   end
 
   def self.looks_like_a_trn?(value)
-    value.to_s.match?(/\A\d{7}\z/)
+    value.to_s.match?(Teacher::TRN_FORMAT)
   end
 end
