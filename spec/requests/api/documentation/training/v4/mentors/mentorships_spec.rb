@@ -17,10 +17,38 @@ RSpec.describe "Training mentor mentorships endpoint", openapi_spec: "training/v
     identified_as "getMentorMentorships"
     secured_by :bearer
 
-    parameter name: :teacher_identifier, in: :path, type: :string, format: :uuid, required: true,
-              description: "The mentor's teacher identifier."
-    parameter name: :mentee_teacher_identifier, in: :query, type: :string, format: :uuid, required: false,
-              description: "Filter by the mentee's teacher identifier."
+    parameter name: :teacher_identifier, in: :path, required: true,
+              schema: {
+                oneOf: [
+                  { type: :string, format: :uuid },
+                  { type: :string, pattern: "^\\d{7}$" },
+                ]
+              },
+              description: "The mentor's teacher identifier. Either the teacher's UUID or 7-digit TRN",
+              examples: {
+                uuid: {
+                  value: "b56a631a-3c06-4c68-9210-ee703b2837ea"
+                },
+                trn: {
+                  value: "9012345"
+                },
+              }
+    parameter name: :mentee_teacher_identifier, in: :query, required: false,
+              schema: {
+                oneOf: [
+                  { type: :string, format: :uuid },
+                  { type: :string, pattern: "^\\d{7}$" },
+                ]
+              },
+              description: "Filter by the mentee's teacher identifier. Either the teacher's UUID or 7-digit TRN",
+              examples: {
+                uuid: {
+                  value: "f3368616-89f1-4158-a2b2-c7fdfc8e797a"
+                },
+                trn: {
+                  value: "9054321"
+                },
+              }
     parameter name: :updated_since, in: :query, type: :string, format: :"date-time", required: false,
               description: "Filter by mentorships that have been updated since the provided date.",
               example: "2026-09-16T17:02:16Z"
