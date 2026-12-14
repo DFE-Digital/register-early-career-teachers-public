@@ -37,7 +37,9 @@ RSpec.configure do |config|
           },
         },
 
-        headers: RATE_LIMIT_HEADERS,
+        headers: {
+          **API::RateLimitHeaders.openapi_headers_definition
+        },
         schemas: {
           # Shared
           IDAttribute: ID_ATTRIBUTE,
@@ -151,7 +153,9 @@ RSpec.configure do |config|
             description: "OAuth 2.0 client ID and secret",
           },
         },
-        headers: RATE_LIMIT_HEADERS,
+        headers: {
+          **API::RateLimitHeaders.openapi_headers_definition
+        },
         schemas: {
           **API::Hello::WorldSerializer.openapi_schema_definition,
           **API::Hello::ClientSerializer.openapi_schema_definition,
@@ -180,7 +184,9 @@ RSpec.configure do |config|
             description: "OAuth 2.0 client ID and secret",
           },
         },
-        headers: RATE_LIMIT_HEADERS,
+        headers: {
+          **API::RateLimitHeaders.openapi_headers_definition
+        },
         schemas: {
           **API::Induction::V1::AppropriateBodySerializer.openapi_schema_definition,
           **API::Induction::V1::ClaimSerializer.openapi_schema_definition,
@@ -209,7 +215,9 @@ RSpec.configure do |config|
             description: "Existing lead provider API token",
           },
         },
-        headers: RATE_LIMIT_HEADERS,
+        headers: {
+          **API::RateLimitHeaders.openapi_headers_definition
+        },
         schemas: {
           **API::OAuth::ErrorSerializer.openapi_schema_definition(include_namespace: true),
           **API::Training::V4::ErrorSerializer.openapi_schema_definition,

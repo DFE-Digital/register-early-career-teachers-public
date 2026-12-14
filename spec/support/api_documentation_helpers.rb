@@ -1,10 +1,4 @@
 module APIDocumentationHelpers
-  RESPONSE_RATE_LIMIT_HEADERS = %w[
-    RateLimit-Limit
-    RateLimit-Remaining
-    RateLimit-Reset
-  ].freeze
-
   def document_api(request, &block)
     verb, path = request.first
 
@@ -45,7 +39,9 @@ module APIDocumentationHelpers
 
   def responds_with(status, description, **additional_options, &block)
     response(status.to_s, description, { rack_attack: true }.merge(additional_options)) do
-      RESPONSE_RATE_LIMIT_HEADERS.each { |name| header name, { "$ref" => "#/components/headers/#{name}" } }
+      header "RateLimit-Limit", API::RateLimitHeaders.openapi_header_ref("RateLimit-Limit")
+      header "RateLimit-Remaining", API::RateLimitHeaders.openapi_header_ref("RateLimit-Remaining")
+      header "RateLimit-Reset", API::RateLimitHeaders.openapi_header_ref("RateLimit-Reset")
 
       before do
         allow(Rack::Attack.cache).to receive(:store).and_return(ActiveSupport::Cache.lookup_store(:memory_store))
@@ -59,8 +55,8 @@ module APIDocumentationHelpers
 
   def responds_with_429_when_rate_limit_breached(throttle: "API requests by auth token")
     responds_with 429, "Too many requests. Retry after the rate limit period has passed." do
-      header "RateLimit-Remaining", { "$ref" => "#/components/headers/RateLimit-Remaining-Throttled" }
-      header "Retry-After", { "$ref" => "#/components/headers/Retry-After" }
+      header "RateLimit-Remaining", API::RateLimitHeaders.openapi_header_ref("RateLimit-Remaining-Throttled")
+      header "Retry-After", API::RateLimitHeaders.openapi_header_ref("Retry-After")
 
       before do
         allow(Rack::Attack.throttles[throttle]).to receive(:limit).and_return(0)
