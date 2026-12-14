@@ -367,21 +367,6 @@ RSpec.describe Admin::Teachers::ChangeTRNWizard::Wizard do
       include_examples "it does not change the TRN"
     end
 
-    context "when the merge service reports duplicate declarations" do
-      before do
-        service = instance_double(Teachers::TRN::Merge)
-        allow(Teachers::TRN::Merge).to receive(:new)
-          .with(teacher: wizard.teacher, new_trn: store.trn, author:).and_return(service)
-        allow(service).to receive(:merge!).and_raise(
-          Teachers::TRN::Eligibility::DuplicateDeclarationsError
-        )
-      end
-
-      let(:expected_error) { described_class::DuplicateDeclarationsError }
-
-      include_examples "it does not change the TRN"
-    end
-
     context "when the merge service raises after changing a record" do
       let(:service) { instance_double(Teachers::TRN::Merge) }
       let!(:ect_at_school_period) { FactoryBot.create(:ect_at_school_period, teacher:) }

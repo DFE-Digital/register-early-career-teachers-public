@@ -123,8 +123,6 @@ module Admin
             store.source_teacher_name = source_teacher_name
           rescue ::Teachers::TRN::Resolver::ProposedTRNError
             raise ProposedTRNChangedError
-          rescue ::Teachers::TRN::Eligibility::DuplicateDeclarationsError
-            raise DuplicateDeclarationsError
           rescue ActiveRecord::RecordInvalid
             raise IneligibleForMergeError if merge_proposed?
             raise IneligibleForReplacementError if replace_proposed?
@@ -162,7 +160,8 @@ module Admin
 
         def check_change_eligibility!
           if ineligible_for_merge?
-            raise_if_duplicate_declarations!
+            raise DuplicateDeclarationsError if eligibility.merge_blocked_by_duplicate_declarations?
+
             raise IneligibleForMergeError
           end
 
