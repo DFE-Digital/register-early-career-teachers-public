@@ -30,4 +30,14 @@ RSpec.describe "POST /api/induction/v1/teachers/:trn/release", type: :request do
       oauth_client: authorization.client
     )
   end
+
+  it "rejects incorrectly formatted release date" do
+    release(params: params.merge(released_on: released_on.strftime("%d/%m/%Y")))
+
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(response.parsed_body).to eq("errors" => [
+      { "title" => "released_on", "detail" => "Must be a valid ISO 8601 date in the format YYYY-MM-DD" },
+    ])
+    expect(induction_period.reload).to have_attributes(finished_on: nil)
+  end
 end

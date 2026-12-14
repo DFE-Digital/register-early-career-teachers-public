@@ -10,7 +10,7 @@ class API::Induction::V1::ClaimRequest
     type: :string,
     format: :date,
     example: "2001-05-13",
-    description: "The teacher's date of birth."
+    description: "The teacher's date of birth, in the format YYYY-MM-DD."
   )
 
   schema_field(
@@ -18,7 +18,7 @@ class API::Induction::V1::ClaimRequest
     type: :string,
     format: :date,
     example: "2026-01-04",
-    description: "The date you are claiming the ECT from."
+    description: "The date you are claiming the ECT from, in the format YYYY-MM-DD."
   )
 
   schema_field(
@@ -28,4 +28,6 @@ class API::Induction::V1::ClaimRequest
     example: TRAINING_PROGRAMME.keys.first,
     description: "The training programme under which you are registering this claim."
   )
+
+  validates :date_of_birth, :claimed_from, iso8601_date: true
 end

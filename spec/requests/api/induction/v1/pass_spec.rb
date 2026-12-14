@@ -30,4 +30,14 @@ RSpec.describe "POST /api/induction/v1/teachers/:trn/pass", type: :request do
       oauth_client: authorization.client
     )
   end
+
+  it "rejects incorrectly formatted pass date" do
+    pass(params: params.merge(passed_on: passed_on.strftime("%d/%m/%Y")))
+
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(response.parsed_body).to eq("errors" => [
+      { "title" => "passed_on", "detail" => "Must be a valid ISO 8601 date in the format YYYY-MM-DD" },
+    ])
+    expect(induction_period.reload).to have_attributes(finished_on: nil, outcome: nil)
+  end
 end
