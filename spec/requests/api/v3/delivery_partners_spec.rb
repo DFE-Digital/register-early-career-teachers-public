@@ -1,10 +1,4 @@
 RSpec.describe "Delivery partners API", :with_metadata, type: :request do
-  it_behaves_like "a rate limit headers response" do
-    def perform_request
-      authenticated_api_get(api_v3_delivery_partners_path, token: rate_limit_token)
-    end
-  end
-
   let(:serializer) { API::V3::DeliveryPartnerSerializer }
   let(:serializer_options) { { lead_provider_id: lead_provider.id } }
   let(:query) { API::DeliveryPartners::Query }
@@ -13,6 +7,12 @@ RSpec.describe "Delivery partners API", :with_metadata, type: :request do
 
   def create_resource(framework_agreement:)
     FactoryBot.create(:lead_provider_delivery_partnership, framework_agreement:).delivery_partner
+  end
+
+  it "returns rate limit headers", :rack_attack do
+    authenticated_api_get(api_v3_delivery_partners_path)
+
+    expect(response).to contain_rate_limit_headers
   end
 
   describe "#index" do

@@ -93,6 +93,32 @@ RSpec.describe "Rack::Attack" do
     end
   end
 
+  describe "rate limit headers on an API response", :rack_attack do
+    let(:memory_store) { ActiveSupport::Cache.lookup_store(:memory_store) }
+
+    before do
+      allow(Rack::Attack.cache).to receive(:store) { memory_store }
+
+      freeze_time
+    end
+
+    it "reports the limit and the seconds until the window resets" do
+      get "/api/hello/world", headers: { REMOTE_ADDR: request_ip }
+
+      expect(response.headers["ratelimit-limit"].to_i).to be_positive
+      expect(response.headers["ratelimit-reset"].to_i).to eq(5.minutes.to_i - (Time.zone.now.to_i % 5.minutes.to_i))
+    end
+
+    it "counts each request against the remaining allowance" do
+      get "/api/hello/world", headers: { REMOTE_ADDR: request_ip }
+      first_remaining = response.headers["ratelimit-remaining"].to_i
+
+      get "/api/hello/world", headers: { REMOTE_ADDR: request_ip }
+
+      expect(response.headers["ratelimit-remaining"].to_i).to eq(first_remaining - 1)
+    end
+  end
+
   def set_request_ip(request_ip)
     @request_ip = request_ip
   end

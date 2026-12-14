@@ -1,10 +1,4 @@
 RSpec.describe "Participant transfers API", type: :request do
-  it_behaves_like "a rate limit headers response" do
-    def perform_request
-      authenticated_api_get(api_v3_transfers_path, token: rate_limit_token)
-    end
-  end
-
   include SchoolTransferHelpers
 
   let(:serializer) { API::V3::Teachers::SchoolTransferSerializer }
@@ -20,6 +14,12 @@ RSpec.describe "Participant transfers API", type: :request do
       lead_provider: framework_agreement.lead_provider
     )
     teacher.tap { Metadata::Handlers::Teacher.new(it).refresh_metadata! }
+  end
+
+  it "returns rate limit headers", :rack_attack do
+    authenticated_api_get(api_v3_transfers_path)
+
+    expect(response).to contain_rate_limit_headers
   end
 
   describe "#index" do

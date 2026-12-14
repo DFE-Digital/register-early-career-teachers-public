@@ -1,10 +1,4 @@
 RSpec.describe "Declarations API", :with_metadata, type: :request do
-  it_behaves_like "a rate limit headers response" do
-    def perform_request
-      authenticated_api_get(api_v3_declarations_path, token: rate_limit_token)
-    end
-  end
-
   let(:serializer) { API::V3::DeclarationSerializer }
   let(:serializer_options) { { lead_provider_id: lead_provider.id } }
   let(:query) { API::Declarations::Query }
@@ -24,6 +18,12 @@ RSpec.describe "Declarations API", :with_metadata, type: :request do
       framework_agreement_id = framework_agreement.id
       Contract.where(id: declaration.payment_statement&.contract).update_all(framework_agreement_id:)
     end
+  end
+
+  it "returns rate limit headers", :rack_attack do
+    authenticated_api_get(api_v3_declarations_path)
+
+    expect(response).to contain_rate_limit_headers
   end
 
   describe "#index" do

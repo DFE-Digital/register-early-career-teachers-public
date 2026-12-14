@@ -1,10 +1,4 @@
 RSpec.describe "POST /api/induction/v1/teachers/:trn/pass", type: :request do
-  it_behaves_like "a rate limit headers response" do
-    def perform_request
-      pass
-    end
-  end
-
   let(:appropriate_body_period) { FactoryBot.create(:appropriate_body_period, name: "Golden Leaf Teaching School Hub") }
   let(:authorization) { FactoryBot.create(:api_oauth_authorization, :with_token, appropriate_body_period:) }
   let(:teacher) { FactoryBot.create(:teacher, :with_name) }
@@ -17,10 +11,11 @@ RSpec.describe "POST /api/induction/v1/teachers/:trn/pass", type: :request do
     post("/api/induction/v1/teachers/#{trn}/pass", params:, headers:, as: :json)
   end
 
-  it "passes the ECT's induction" do
+  it "passes the ECT's induction", :rack_attack do
     pass
 
     expect(response).to have_http_status(:ok)
+    expect(response).to contain_rate_limit_headers
     expect(response.parsed_body).to eq(
       "trn" => trn,
       "full_name" => "John Keating",

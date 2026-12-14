@@ -1,10 +1,4 @@
 RSpec.describe "Statements API", type: :request do
-  it_behaves_like "a rate limit headers response" do
-    def perform_request
-      authenticated_api_get(api_v3_statements_path, token: rate_limit_token)
-    end
-  end
-
   let(:framework_agreement) { FactoryBot.create(:framework_agreement) }
   let(:lead_provider) { framework_agreement.lead_provider }
   let(:serializer) { API::V3::StatementSerializer }
@@ -12,6 +6,12 @@ RSpec.describe "Statements API", type: :request do
 
   def create_resource(framework_agreement:)
     FactoryBot.create(:statement, framework_agreement:)
+  end
+
+  it "returns rate limit headers", :rack_attack do
+    authenticated_api_get(api_v3_statements_path)
+
+    expect(response).to contain_rate_limit_headers
   end
 
   describe "#index" do

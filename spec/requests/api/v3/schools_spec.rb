@@ -1,10 +1,4 @@
 RSpec.describe "Schools API", :with_metadata, type: :request do
-  it_behaves_like "a rate limit headers response" do
-    def perform_request
-      authenticated_api_get(api_v3_schools_path, token: rate_limit_token)
-    end
-  end
-
   let(:framework_agreement) { FactoryBot.create(:framework_agreement) }
   let(:lead_provider) { framework_agreement.lead_provider }
   let(:contract_period) { framework_agreement.contract_period }
@@ -20,6 +14,12 @@ RSpec.describe "Schools API", :with_metadata, type: :request do
     ect_at_school_period = FactoryBot.create(:ect_at_school_period, :unfinished, school:)
     FactoryBot.create(:training_period, :provider_led, :unfinished, ect_at_school_period:, school_partnership:)
     school
+  end
+
+  it "returns rate limit headers", :rack_attack do
+    authenticated_api_get(api_v3_schools_path)
+
+    expect(response).to contain_rate_limit_headers
   end
 
   describe "#index" do
