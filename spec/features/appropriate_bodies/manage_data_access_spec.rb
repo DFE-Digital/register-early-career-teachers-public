@@ -49,8 +49,8 @@ private
 
   def then_i_see_a_list_of_active_applications_for_the_appropriate_body
     expect(page.locator("tbody tr")).to have_count(2)
-    expect(page.get_by_text("Alpha application")).to be_visible
-    expect(page.get_by_text("Zulu application")).to be_visible
+    expect(page.get_by_text("Alpha application", exact: true)).to be_visible
+    expect(page.get_by_text("Zulu application", exact: true)).to be_visible
   end
 
   def when_i_choose_to_revoke_the_second_application
@@ -83,9 +83,9 @@ private
   end
 
   def and_i_see_the_first_application_has_been_removed_from_the_list
-    expect(page.locator(".govuk-notification-banner__content")).to have_text("Authorization successfully revoked.")
+    expect(page.locator(".govuk-notification-banner__content")).to have_text("Access successfully revoked.")
     expect(page.locator("tbody tr")).to have_count(1)
-    expect(page.get_by_text("Alpha application")).not_to be_visible
-    expect(page.get_by_text("Zulu application")).to be_visible
+    expect(page.get_by_text("Alpha application", exact: true)).not_to be_visible
+    expect(page.get_by_text("Zulu application", exact: true)).to be_visible
   end
 end

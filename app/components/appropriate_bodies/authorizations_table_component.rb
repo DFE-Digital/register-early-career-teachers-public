@@ -33,7 +33,11 @@ module AppropriateBodies
   private
 
     def revocation_link(authorization_row)
-      govuk_link_to("Remove access", confirm_ab_authorization_revocation_request_path(authorization_row))
+      govuk_link_to(
+        "Remove access",
+        confirm_ab_authorization_revocation_request_path(authorization_row),
+        visually_hidden_suffix: " for #{authorization_row.client.name}"
+      )
     end
   end
 end

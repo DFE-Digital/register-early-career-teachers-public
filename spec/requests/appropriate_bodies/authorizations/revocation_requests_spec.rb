@@ -126,7 +126,7 @@ RSpec.describe "AppropriateBodies::Authorizations::RevocationRequests", type: :r
           delete ab_authorization_revocation_request_path(authorization), params: { confirmed: true }
 
           expect(response).to redirect_to(ab_authorizations_path)
-          expect(flash[:notice]).to eq("Authorization successfully revoked.")
+          expect(flash[:notice]).to eq("Access successfully revoked.")
           expect(authorization.reload).to be_revoked
         end
       end
@@ -152,7 +152,7 @@ RSpec.describe "AppropriateBodies::Authorizations::RevocationRequests", type: :r
           delete ab_authorization_revocation_request_path(authorization), params: { confirmed: true }
 
           expect(response).to redirect_to(ab_authorizations_path)
-          expect(flash[:alert]).to eq("Failed to revoke authorization.")
+          expect(flash[:alert]).to eq("Failed to revoke access.")
         end
       end
 
@@ -168,7 +168,7 @@ RSpec.describe "AppropriateBodies::Authorizations::RevocationRequests", type: :r
           delete ab_authorization_revocation_request_path(authorization), params: { confirmed: true }
 
           expect(response).to redirect_to(ab_authorizations_path)
-          expect(flash[:alert]).to eq("Failed to revoke authorization.")
+          expect(flash[:alert]).to eq("Failed to revoke access.")
         end
       end
 
@@ -185,7 +185,7 @@ RSpec.describe "AppropriateBodies::Authorizations::RevocationRequests", type: :r
           delete ab_authorization_revocation_request_path(authorization), params: { confirmed: true }
 
           expect(response).to redirect_to(ab_authorizations_path)
-          expect(flash[:alert]).to eq("Failed to revoke authorization.")
+          expect(flash[:alert]).to eq("Failed to revoke access.")
           expect(authorization.reload).to be_revoked
         end
       end

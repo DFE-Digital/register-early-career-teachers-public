@@ -11,9 +11,9 @@ module AppropriateBodies
         return redirect_to(confirm_ab_authorization_revocation_request_path(@authorization)) unless confirmed?
 
         if API::OAuth::Authorizations::RevocationRequest.new(authorization: @authorization).revoke!
-          redirect_to ab_authorizations_path, notice: "Authorization successfully revoked."
+          redirect_to ab_authorizations_path, notice: "Access successfully revoked."
         else
-          redirect_to ab_authorizations_path, alert: "Failed to revoke authorization."
+          redirect_to ab_authorizations_path, alert: "Failed to revoke access."
         end
       end
 

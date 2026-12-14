@@ -26,31 +26,34 @@ RSpec.describe AppropriateBodies::AuthorizationsTableComponent, type: :component
       )
     end
     let(:rows) { [first_authorization, second_authorization] }
-    let(:table_rows) { rendered.css("tbody tr").to_a }
-
-    it "renders the expected table headers" do
-      headers = rendered.css("thead th").map(&:text)
-
-      expect(headers).to eq(["Application", "Access given by", "Date access given", "Actions"])
-    end
 
     it "renders authorization data in table rows" do
-      expect(table_rows.length).to eq(2)
-
-      expect(table_rows.first.css("td").map(&:text)).to eq(
-        ["First application", "Jane Doe", "15 January 2026", "Remove access"]
-      )
-      expect(table_rows.second.css("td").map(&:text)).to eq(
-        ["Second application", "John Doe", "20 February 2026", "Remove access"]
+      expect(rendered).to have_table(
+        with_rows: [
+          {
+            "Application" => "First application",
+            "Access given by" => "Jane Doe",
+            "Date access given" => "15 January 2026",
+            "Actions" => "Remove access"
+          },
+          {
+            "Application" => "Second application",
+            "Access given by" => "John Doe",
+            "Date access given" => "20 February 2026",
+            "Actions" => "Remove access"
+          }
+        ]
       )
     end
 
-    it "renders links to revoke authorizations" do
-      expect(table_rows.first.at_css("a")[:href]).to eq(
-        Rails.application.routes.url_helpers.confirm_ab_authorization_revocation_request_path(first_authorization)
+    it "renders links to revoke authorizations, with visually hidden text for screen readers" do
+      expect(rendered).to have_link(
+        "Remove access for First application",
+        href: Rails.application.routes.url_helpers.confirm_ab_authorization_revocation_request_path(first_authorization)
       )
-      expect(table_rows.second.at_css("a")[:href]).to eq(
-        Rails.application.routes.url_helpers.confirm_ab_authorization_revocation_request_path(second_authorization)
+      expect(rendered).to have_link(
+        "Remove access for Second application",
+        href: Rails.application.routes.url_helpers.confirm_ab_authorization_revocation_request_path(second_authorization)
       )
     end
   end
@@ -59,7 +62,13 @@ RSpec.describe AppropriateBodies::AuthorizationsTableComponent, type: :component
     let(:rows) { [] }
 
     it "renders no authorization rows" do
-      expect(rendered.css("tbody tr")).to be_empty
+      expect(rendered).to have_table(with_rows: [])
+    end
+
+    it "renders the expected table headers" do
+      headers = rendered.css("thead th").map(&:text)
+
+      expect(headers).to eq(["Application", "Access given by", "Date access given", "Actions"])
     end
   end
 end
