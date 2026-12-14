@@ -45,6 +45,6 @@ RSpec.describe "Induction releases endpoint", openapi_spec: "induction/v1/swagge
       serialized_using API::Induction::V1::ErrorSerializer
     end
 
-    responds_when_rate_limited
+    responds_with_429_when_rate_limit_breached
   end
 end

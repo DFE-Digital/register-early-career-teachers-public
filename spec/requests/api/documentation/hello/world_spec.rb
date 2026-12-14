@@ -10,6 +10,6 @@ RSpec.describe "Hello world endpoint", openapi_spec: "hello/swagger.yaml", type:
       serialized_using API::Hello::WorldSerializer
     end
 
-    responds_when_rate_limited(throttle: "public API requests by ip")
+    responds_with_429_when_rate_limit_breached(throttle: "public API requests by ip")
   end
 end

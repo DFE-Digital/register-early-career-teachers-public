@@ -52,6 +52,6 @@ RSpec.describe "Training ECT mentorships endpoint", openapi_spec: "training/v4/s
       serialized_using API::OAuth::ErrorSerializer, include_namespace: true
     end
 
-    responds_when_rate_limited
+    responds_with_429_when_rate_limit_breached
   end
 end
