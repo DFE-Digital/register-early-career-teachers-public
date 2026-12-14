@@ -4,7 +4,7 @@ namespace :product_review do
     abort("Only available in development and review environments") unless Rails.env.development? || Rails.env.review?
 
     today = Date.current
-    mentor_trn = "8000099"
+    mentor_trn = "8000116"
 
     scenarios = [
       {
@@ -13,7 +13,7 @@ namespace :product_review do
         induction_teacher: :source,
         induction_outcome: :pass,
         periods: { source: :finished, destination: :ongoing },
-        expected: "There should be two at_school_periods. The ongoing, at_school, training and mentorship periods should finish today."
+        expected: "There should be two at_school_periods. The previouslyongoing, at_school, training and mentorship periods should finish today."
       },
       {
         number: 2,
@@ -73,11 +73,11 @@ namespace :product_review do
       }
     ]
 
-    trns = scenarios.flat_map do |scenario|
-      number = scenario[:number]
-      ["80000#{number}1", "80000#{number}2"]
+    scenario_trns = scenarios.to_h do |scenario|
+      source_trn = 8_000_100 + ((scenario[:number] - 1) * 2)
+      [scenario[:number], [source_trn.to_s, (source_trn + 1).to_s]]
     end
-    trns << mentor_trn
+    trns = scenario_trns.values.flatten + [mentor_trn]
 
     existing_trns = Teacher.where(trn: trns).pluck(:trn)
     if existing_trns.any?
@@ -104,8 +104,7 @@ namespace :product_review do
 
       scenarios.each do |scenario|
         number = scenario[:number]
-        source_trn = "80000#{number}1"
-        destination_trn = "80000#{number}2"
+        source_trn, destination_trn = scenario_trns.fetch(number)
 
         Rails.logger.info("Creating destination teacher for scenario #{number}")
 
@@ -200,8 +199,7 @@ namespace :product_review do
 
     scenarios.each do |scenario|
       number = scenario[:number]
-      source_trn = "80000#{number}1"
-      destination_trn = "80000#{number}2"
+      source_trn, destination_trn = scenario_trns.fetch(number)
 
       puts <<~SUMMARY
 
