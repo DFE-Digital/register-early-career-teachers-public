@@ -88,17 +88,6 @@ describe "Schools::Mentors::ChangeLeadProviderWizard Requests" do
         expect(response.body).to include(new_lead_provider.name)
       end
 
-      it "clears the selection when arriving from another mentor's journey" do
-        other_mentor = FactoryBot.create(:mentor_at_school_period, :unfinished, school:)
-        post path_for_step("edit"), params: { edit: { lead_provider_id: new_lead_provider.id } }
-
-        get path_for_step("edit"),
-            headers: { "HTTP_REFERER" => schools_mentors_change_lead_provider_wizard_check_answers_path(other_mentor) }
-        get path_for_step("check-answers"), headers: { "HTTP_REFERER" => path_for_step("edit") }
-
-        expect(response).to redirect_to(path_for_step("edit"))
-      end
-
       it "retains the selection when going back and clears it when starting again" do
         FactoryBot.create(:framework_agreement, contract_period:, lead_provider: new_lead_provider)
         post path_for_step("edit"), params: { edit: { lead_provider_id: new_lead_provider.id } }

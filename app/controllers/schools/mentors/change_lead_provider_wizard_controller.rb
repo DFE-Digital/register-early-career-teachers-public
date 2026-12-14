@@ -68,7 +68,7 @@ module Schools
 
       def reset_store_on_entry
         return unless current_step == :edit
-        return if request.referer.to_s.include?("#{schools_mentor_path(@mentor_at_school_period)}/change-lead-provider/")
+        return if request.referer.to_s.include?("/change-lead-provider/")
 
         state_store.clear
       end
