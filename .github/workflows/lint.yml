@@ -35,6 +35,9 @@ jobs:
       - name: Lint Ruby
         run: bundle exec rubocop
 
+      - name: Lint YARD documentation
+        run: bundle exec yardoc --fail-on-warning --no-output
+
   js_linting:
     name: "Lint JS"
     permissions:
