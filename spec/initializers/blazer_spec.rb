@@ -17,7 +17,7 @@ RSpec.describe "Blazer" do
     before do
       allow_any_instance_of(Notifications::Client).to receive(:send_email).with(
         email_address: "headteacher@school.com",
-        template_id: "c437a1cb-9e1c-49ff-83ee-967c92f95637",
+        template_id: ::ApplicationMailer::NOTIFY_TEMPLATE_ID,
         personalisation: { subject: mail_subject, body: mail_body }
       ).and_return(kind_of(Notifications::Client::ResponseNotification))
 
