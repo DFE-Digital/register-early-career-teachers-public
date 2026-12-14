@@ -37,7 +37,8 @@ RSpec.describe TeachersIndexComponent, type: :component do
   end
 
   let(:teachers) { [teacher_1, teacher_2] }
-  let(:pagy) { double("Pagy", count: 25, page: 1, limit: 20, pages: 2, series: [1, 2], vars: {}, prev: nil, next: 2) }
+  let(:pagy_request) { Pagy::Request.new(request: vc_test_controller.request) }
+  let(:pagy) { Pagy::Offset.new(count: 25, page: 1, limit: 20, request: pagy_request) }
   let(:status) { "open" }
   let(:query) { nil }
 
@@ -136,7 +137,7 @@ RSpec.describe TeachersIndexComponent, type: :component do
 
     context "with search query and filtered results" do
       let(:query) { "Alice" }
-      let(:pagy) { double("Pagy", count: 1, page: 1, limit: 20, pages: 1, series: [1], vars: {}, prev: nil, next: nil) }
+      let(:pagy) { Pagy::Offset.new(count: 1, page: 1, limit: 20, request: pagy_request) }
 
       it "displays filtered results count when searching" do
         expect(subject.css("h2").text).to include("1 open induction")
@@ -162,7 +163,7 @@ RSpec.describe TeachersIndexComponent, type: :component do
 
       context "with closed status" do
         let(:status) { "closed" }
-        let(:pagy) { double("Pagy", count: 1, page: 1, limit: 20, pages: 1, series: [1], vars: {}, prev: nil, next: nil) }
+        let(:pagy) { Pagy::Offset.new(count: 1, page: 1, limit: 20, request: pagy_request) }
 
         it "displays filtered results count for closed inductions when searching" do
           expect(subject.css("h2").text).to include("1 closed induction")
@@ -222,7 +223,7 @@ RSpec.describe TeachersIndexComponent, type: :component do
     context "with no teachers and search query" do
       let(:teachers) { [] }
       let(:query) { "John Doe" }
-      let(:pagy) { double("Pagy", count: 0, page: 1, limit: 20, pages: 0, series: [], vars: {}, prev: nil, next: nil) }
+      let(:pagy) { Pagy::Offset.new(count: 0, page: 1, limit: 20, request: pagy_request) }
 
       it "renders heading with no results message instead of table empty state" do
         expect(subject.to_html).to include('No open inductions for "John Doe"')

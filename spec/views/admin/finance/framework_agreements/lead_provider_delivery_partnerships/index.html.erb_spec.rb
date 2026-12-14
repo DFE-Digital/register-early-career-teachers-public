@@ -7,7 +7,7 @@ RSpec.describe "admin/finance/framework_agreements/lead_provider_delivery_partne
   let(:delivery_partner) { FactoryBot.create(:delivery_partner) }
   let(:lead_provider_delivery_partnership) { FactoryBot.create(:lead_provider_delivery_partnership, framework_agreement:, delivery_partner:) }
   let(:partnerships) { [lead_provider_delivery_partnership] }
-  let(:pagy) { Pagy.new(count: partnerships.count, limit: 10, page: 1) }
+  let(:pagy) { Pagy::Offset.new(count: partnerships.count, limit: 10, page: 1, request: Pagy::Request.new(request: controller.request)) }
 
   before do
     assign(:framework_agreement, framework_agreement)

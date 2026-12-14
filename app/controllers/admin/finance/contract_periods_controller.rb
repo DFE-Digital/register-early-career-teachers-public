@@ -11,8 +11,7 @@ module Admin::Finance
         "Finance" => admin_finance_path,
         "Contract periods" => nil,
       }
-      page = params[:page].presence
-      @pagy, @contract_periods = pagy(ContractPeriod.most_recent_first, page:)
+      @pagy, @contract_periods = pagy(ContractPeriod.most_recent_first)
     end
 
     def show

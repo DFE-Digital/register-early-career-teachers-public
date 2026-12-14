@@ -1,7 +1,7 @@
 RSpec.describe Shared::PaginationSummaryComponent, type: :component do
   subject { render_inline(component) }
 
-  let(:pagy) { Pagy.new(count: 196, limit: 20, page: 3) }
+  let(:pagy) { Pagy::Offset.new(count: 196, limit: 20, page: 3) }
   let(:component) { described_class.new pagy:, record_name: "users" }
 
   before do
@@ -25,7 +25,7 @@ RSpec.describe Shared::PaginationSummaryComponent, type: :component do
   end
 
   describe "only 1 page" do
-    let(:pagy) { Pagy.new(count: 5, limit: 20, page: 1) }
+    let(:pagy) { Pagy::Offset.new(count: 5, limit: 20, page: 1) }
 
     it "does not render" do
       expect(subject).to have_no_text("Showing")

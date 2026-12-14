@@ -1,7 +1,5 @@
 module Admin::AppropriateBodies
   class BatchesController < AdminController
-    include Pagy::Backend
-
     layout "full"
 
     before_action :set_appropriate_body
@@ -13,7 +11,7 @@ module Admin::AppropriateBodies
         .for_appropriate_body_period(@appropriate_body)
         .order(created_at: :desc)
 
-      @page, @batches = pagy(query)
+      @pagy, @batches = pagy(query)
     end
 
     def show

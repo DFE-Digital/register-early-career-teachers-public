@@ -29,7 +29,7 @@ RSpec.describe API::Training::ErrorHandleable, type: :request do
 
   it "renders invalid pagination parameters as a bad request" do
     %i[page limit].each do |parameter|
-      error = Pagy::VariableError.new(Pagy::Countless.new, parameter, ">= 1", 0)
+      error = Pagy::OptionError.new(Pagy::Offset::Countless.new, parameter, ">= 1", 0)
       api_response = api_response_when(error)
 
       expect(api_response).to have_http_status(:bad_request)

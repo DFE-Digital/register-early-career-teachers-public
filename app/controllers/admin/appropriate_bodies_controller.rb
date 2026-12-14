@@ -1,7 +1,5 @@
 module Admin
   class AppropriateBodiesController < AdminController
-    include Pagy::Backend
-
     layout "full"
 
     def index

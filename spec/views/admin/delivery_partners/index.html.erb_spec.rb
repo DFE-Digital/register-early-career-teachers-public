@@ -1,7 +1,7 @@
 RSpec.describe "admin/delivery_partners/index.html.erb" do
   let(:number_of_delivery_partners) { 10 }
   let(:delivery_partners) { FactoryBot.create_list(:delivery_partner, number_of_delivery_partners) }
-  let(:pagy) { Pagy.new(count: number_of_delivery_partners, limit: 5, page: 1) }
+  let(:pagy) { Pagy::Offset.new(count: number_of_delivery_partners, limit: 5, page: 1, request: Pagy::Request.new(request: controller.request)) }
 
   before do
     assign(:delivery_partners, delivery_partners)

@@ -9,7 +9,7 @@ RSpec.describe "Training mentorships endpoint", openapi_spec: "training/v4/swagg
   let(:mentee_teacher_identifier) { nil }
   let(:updated_since) { nil }
   let(:page) { 1 }
-  let(:limit) { Pagy::DEFAULT[:api_per_page] }
+  let(:limit) { Pagy::OPTIONS[:api_per_page] }
 
   document_api(get: "/api/training/v4/cohorts/{year}/mentorships") do
     described_as "List mentorships for a specific cohort year"
@@ -29,7 +29,7 @@ RSpec.describe "Training mentorships endpoint", openapi_spec: "training/v4/swagg
               schema: { type: :integer, minimum: 1, default: 1 },
               description: "The page number."
     parameter name: :limit, in: :query, required: false,
-              schema: { type: :integer, minimum: 1, default: Pagy::DEFAULT[:api_per_page], maximum: Pagy::DEFAULT[:api_max_per_page] },
+              schema: { type: :integer, minimum: 1, default: Pagy::OPTIONS[:api_per_page], maximum: Pagy::OPTIONS[:api_max_per_page] },
               description: "The number of mentorships per page."
 
     responds_with 200, "Mentorships ordered by most recently updated first." do

@@ -1,7 +1,5 @@
 module Admin
   class DeliveryPartnersController < AdminController
-    include Pagy::Backend
-
     layout "full"
     before_action :set_delivery_partner, only: %i[show edit update]
     before_action :assign_backlink_params
@@ -11,8 +9,7 @@ module Admin
         "Organisations" => admin_organisations_path,
         "Delivery partners" => nil,
       }
-      page = params[:page].presence
-      @pagy, @delivery_partners = pagy(::DeliveryPartners::Search.new(params[:q]).search, page:)
+      @pagy, @delivery_partners = pagy(::DeliveryPartners::Search.new(params[:q]).search)
     end
 
     def show

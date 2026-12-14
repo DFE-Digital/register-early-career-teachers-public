@@ -42,6 +42,19 @@ describe "Admin::AppropriateBodies::BatchesController", type: :request do
         expect(response.body).to include("Submitted")
         expect(response.body).not_to include("Failed")
       end
+
+      context "when there are more than one page of bulk uploads" do
+        before do
+          stub_const("Pagy::OPTIONS", Pagy::OPTIONS.merge(limit: 1))
+        end
+
+        it "renders pagination" do
+          get admin_appropriate_body_batches_path(appropriate_body_period)
+
+          expect(response).to have_http_status(:ok)
+          expect(response.body).to include("govuk-pagination")
+        end
+      end
     end
   end
 

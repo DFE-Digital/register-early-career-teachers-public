@@ -12,7 +12,7 @@ RSpec.describe "admin/finance/framework_agreements/statements/index.html.erb" do
     FactoryBot.create(:statement, :paid, :service_fee, framework_agreement:, month: 12, year: 2099)
   end
   let(:raw_statements) { [november_statement, december_statement] }
-  let(:pagy) { Pagy.new(count: raw_statements.count, limit: 10, page: 1) }
+  let(:pagy) { Pagy::Offset.new(count: raw_statements.count, limit: 10, page: 1, request: Pagy::Request.new(request: controller.request)) }
 
   before do
     assign(:framework_agreement, framework_agreement)

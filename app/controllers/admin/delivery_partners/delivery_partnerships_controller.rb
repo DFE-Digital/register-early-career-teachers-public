@@ -1,8 +1,6 @@
 module Admin
   module DeliveryPartners
     class DeliveryPartnershipsController < AdminController
-      include Pagy::Backend
-
       layout "full"
 
       def new
