@@ -44,6 +44,10 @@ RSpec.shared_context "an API show endpoint documentation", :exceptions_app do |p
 
         schema({ "$ref": "#/components/schemas/NotFoundResponse" })
       end
+
+      responds_with_429_when_rate_limit_breached do
+        let(:id) { resource.api_id }
+      end
     end
   end
 end

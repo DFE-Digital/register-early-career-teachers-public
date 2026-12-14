@@ -53,8 +53,10 @@ module APIDocumentationHelpers
     end
   end
 
-  def responds_with_429_when_rate_limit_breached(throttle: "API requests by auth token")
+  def responds_with_429_when_rate_limit_breached(throttle: "API requests by auth token", &block)
     responds_with 429, "Too many requests. Retry after the rate limit period has passed." do
+      instance_exec(&block) if block
+
       header "RateLimit-Remaining", API::RateLimitHeaders.openapi_header_ref("RateLimit-Remaining-Throttled")
       header "Retry-After", API::RateLimitHeaders.openapi_header_ref("Retry-After")
 

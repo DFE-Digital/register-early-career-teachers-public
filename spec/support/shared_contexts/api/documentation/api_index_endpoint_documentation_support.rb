@@ -45,6 +45,8 @@ RSpec.shared_context "an API index endpoint documentation", :exceptions_app do |
 
         schema({ "$ref": "#/components/schemas/UnauthorisedResponse" })
       end
+
+      responds_with_429_when_rate_limit_breached
     end
   end
 end

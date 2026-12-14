@@ -36,6 +36,8 @@ RSpec.shared_context "an API create endpoint documentation", :exceptions_app do 
 
         schema({ "$ref": "#/components/schemas/UnprocessableContentResponse" })
       end
+
+      responds_with_429_when_rate_limit_breached
     end
   end
 end

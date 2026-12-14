@@ -58,6 +58,8 @@ RSpec.shared_context "an API update endpoint documentation", :exceptions_app do 
 
         schema({ "$ref": "#/components/schemas/NotFoundResponse" })
       end
+
+      responds_with_429_when_rate_limit_breached
     end
   end
 end
