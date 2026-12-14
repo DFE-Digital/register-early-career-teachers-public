@@ -3,6 +3,9 @@ class GIASImportJob < RecurringJob
 
   def perform
     urns = GIAS::Importer.new.fetch
+
+    return unless Rails.application.config.enable_gias_reconciliation
+
     GIAS::Reconcile.new(urns).call
   end
 end

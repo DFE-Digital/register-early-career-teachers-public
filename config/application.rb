@@ -72,6 +72,7 @@ module RegisterEarlyCareerTeachers
 
     config.gias_supplemental_schools_path = Rails.root.join("config/gias/schools.csv")
     config.gias_supplemental_links_path = Rails.root.join("config/gias/links.csv")
+    config.enable_gias_reconciliation = ActiveModel::Type::Boolean.new.cast(ENV.fetch("ENABLE_GIAS_RECONCILIATION", false))
 
     config.search_engine_indexing_enabled = ActiveModel::Type::Boolean.new.cast(ENV.fetch("ALLOW_INDEXING", true))
     config.action_dispatch.default_headers["X-Robots-Tag"] = "none"
