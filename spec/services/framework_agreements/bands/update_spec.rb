@@ -29,6 +29,22 @@ RSpec.describe FrameworkAgreements::Bands::Update do
     end
   end
 
+  context "when payments are frozen" do
+    let(:capacity) { 750 }
+
+    before do
+      band
+      contract_period.update!(payments_frozen_at: 1.day.ago)
+    end
+
+    it "raises, keeps the capacity and records no event" do
+      expect { service.update! }.to raise_error(ActiveRecord::RecordInvalid).with_message(/Bands cannot be changed once payments have been frozen/)
+
+      expect(band.reload.capacity).to eq(500)
+      expect(Event.where(event_type: "band_updated")).to be_empty
+    end
+  end
+
   context "with invalid params" do
     let(:capacity) { "banana" }
 

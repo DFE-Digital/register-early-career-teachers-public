@@ -27,6 +27,7 @@ class FrameworkAgreement::Band < ApplicationRecord
             }
 
   validate :bands_can_be_added, on: :create
+  validate :bands_can_be_changed, on: :update
 
   # Callbacks
   before_update :abort_update, unless: :last?
@@ -98,6 +99,12 @@ private
   def bands_can_be_added
     unless bands_can_be_added?
       errors.add(:base, "Bands cannot be added once payments have been frozen for the contract period")
+    end
+  end
+
+  def bands_can_be_changed
+    unless bands_can_be_added?
+      errors.add(:base, "Bands cannot be changed once payments have been frozen for the contract period")
     end
   end
 

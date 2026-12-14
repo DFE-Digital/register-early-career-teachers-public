@@ -4,7 +4,7 @@ module Admin::Finance::FrameworkAgreements
 
     before_action :set_framework_agreement
     before_action :set_band, only: %i[edit update destroy]
-    before_action :redirect_unless_bands_can_be_added, only: %i[new create edit update]
+    before_action :redirect_unless_bands_can_be_added_or_changed, only: %i[new create edit update]
     before_action :redirect_unless_bands_can_be_removed, only: :destroy
     before_action :redirect_unless_band_is_editable, only: %i[edit update]
     before_action :redirect_unless_band_is_deletable, only: %i[destroy]
@@ -89,7 +89,7 @@ module Admin::Finance::FrameworkAgreements
       @contract_period ||= @framework_agreement.contract_period
     end
 
-    def redirect_unless_bands_can_be_added
+    def redirect_unless_bands_can_be_added_or_changed
       return if @framework_agreement.bands_can_be_added?
 
       redirect_to bands_path,

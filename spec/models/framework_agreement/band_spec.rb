@@ -209,6 +209,19 @@ RSpec.describe FrameworkAgreement::Band, type: :model do
     end
   end
 
+  describe "changing a band once payments are frozen" do
+    let(:contract_period) { FactoryBot.create(:contract_period, :next) }
+    let(:framework_agreement) { FactoryBot.create(:framework_agreement, contract_period:) }
+
+    it "prevents updating the capacity of the band" do
+      band = FactoryBot.create(:framework_agreement_band, framework_agreement:, capacity: 400)
+      contract_period.update!(payments_frozen_at: 1.day.ago)
+
+      expect(band.update(capacity: 500)).to be(false)
+      expect(band).to have_error(:base, "Bands cannot be changed once payments have been frozen for the contract period")
+    end
+  end
+
   describe "removing the last band" do
     let!(:existing_band) { FactoryBot.create(:framework_agreement_band, framework_agreement:) }
 
