@@ -33,6 +33,17 @@ RSpec.describe APIInductionSeedData::Replant do
       expect(Metadata::Manager).to have_received(:refresh_all_metadata!).with(async: false, track_changes: false)
     end
 
+    context "with the ECT Manager scope" do
+      let(:scope) { :ect_manager }
+
+      it "only removes teachers matching the ECT Manager TRN range" do
+        service.call
+
+        expect(RemoveInductionSeedData).to have_received(:remove_teachers).with(search: "trn SIMILAR TO '90_____'")
+        expect(Kernel).to have_received(:load).with("db/seeds/api/ect_manager.rb", true)
+      end
+    end
+
     context "with the mosaic scope" do
       let(:scope) { :mosaic }
 
@@ -45,11 +56,11 @@ RSpec.describe APIInductionSeedData::Replant do
     end
 
     it "restores the original queue adapter" do
-      original = ActiveJob::Base.queue_adapter
+      original = ActiveJob::Base.current_queue_adapter
 
       service.call
 
-      expect(ActiveJob::Base.queue_adapter).to eq(original)
+      expect(ActiveJob::Base.current_queue_adapter).to eq(original)
     end
 
     it "restores the queue adapter when seeding fails" do

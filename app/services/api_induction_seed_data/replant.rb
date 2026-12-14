@@ -45,11 +45,11 @@ module APIInductionSeedData
 
     # Restore the adapter so a long-lived worker isn't left inline
     def with_inline_jobs
-      original = ActiveJob::Base.queue_adapter
-      ActiveJob::Base.queue_adapter = :inline
+      original = ActiveJob::Base.current_queue_adapter
+      ActiveJob::Base.current_queue_adapter = ActiveJob::QueueAdapters.lookup(:inline).new
       yield
     ensure
-      ActiveJob::Base.queue_adapter = original
+      ActiveJob::Base.current_queue_adapter = original
     end
 
     def log(message)
