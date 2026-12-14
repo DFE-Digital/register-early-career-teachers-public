@@ -17,8 +17,6 @@ module FrameworkAgreements::Bands
     end
 
     def create!
-      raise ActiveRecord::RecordInvalid, band unless valid?
-
       ActiveRecord::Base.transaction do
         band.save!
         add_band_term_to_contracts!
@@ -30,24 +28,9 @@ module FrameworkAgreements::Bands
 
   private
 
-    def band_term
-      # used to pre-validate the form object but not persisted
-      @band_term ||= Contract::BandedFeeStructure::BandTerm.new(
-        banded_fee_structure: Contract::BandedFeeStructure.new,
-        **band_term_attributes
-      )
-    end
-
-    def valid?
-      band.valid?
-      band_term.valid?
-      band.errors.merge!(band_term.errors)
-      band.errors.none?
-    end
-
     def band_term_attributes = { band:, fee_per_declaration:, output_fee_percentage: }
 
-    def contracts = framework_agreement.contracts.includes(:banded_fee_structure, :statements).to_a
+    def contracts = framework_agreement.contracts.includes(:banded_fee_structure, :statements)
 
     def add_band_term_to_contracts!
       contracts.each do |contract|

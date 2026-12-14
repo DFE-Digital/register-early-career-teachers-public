@@ -79,48 +79,6 @@ describe FrameworkAgreements::Bands::Create do
   end
 
   context "with invalid attributes" do
-    describe "missing band term values" do
-      let(:fee_per_declaration) { nil }
-      let(:output_fee_percentage) { nil }
-
-      it "raises band term errors and records no event" do
-        record = nil
-        expect { service.create! }.to raise_error(ActiveRecord::RecordInvalid) { |error| record = error.record }
-
-        expect(record.errors[:fee_per_declaration]).to include("Fee per declaration is required")
-        expect(record.errors[:output_fee_percentage]).to include("Output fee percentage is required")
-        expect(FrameworkAgreement::Band.count).to be_zero
-        expect(Event.where(event_type: "band_added")).to be_empty
-      end
-    end
-
-    describe "negative fee_per_declaration" do
-      let(:fee_per_declaration) { -1 }
-
-      it "raises band term error and records no event" do
-        expect { service.create! }.to raise_error(ActiveRecord::RecordInvalid, /Fee per declaration must be a number greater than zero/)
-        expect(Event.where(event_type: "band_added")).to be_empty
-      end
-    end
-
-    describe "not numeric fee_per_declaration" do
-      let(:fee_per_declaration) { "foo" }
-
-      it "raises band term error and records no event" do
-        expect { service.create! }.to raise_error(ActiveRecord::RecordInvalid, /greater than zero/)
-        expect(Event.where(event_type: "band_added")).to be_empty
-      end
-    end
-
-    describe "output_fee_percentage out of range" do
-      let(:output_fee_percentage) { 999 }
-
-      it "raises band term error and records no event" do
-        expect { service.create! }.to raise_error(ActiveRecord::RecordInvalid, /Output fee percentage must be between 0 and 100/)
-        expect(Event.where(event_type: "band_added")).to be_empty
-      end
-    end
-
     context "with an invalid capacity" do
       let(:capacity) { nil }
 

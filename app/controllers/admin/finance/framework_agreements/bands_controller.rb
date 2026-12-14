@@ -16,24 +16,20 @@ module Admin::Finance::FrameworkAgreements
 
     def new
       set_breadcrumbs
-      @band = @framework_agreement.bands.new
+      @band_form = Admin::Finance::BandForm.new(framework_agreement: @framework_agreement)
     end
 
     def create
-      @band = FrameworkAgreements::Bands::Create.new(
-        author: current_user,
-        framework_agreement: @framework_agreement,
-        capacity: band_params[:capacity],
-        fee_per_declaration: band_params[:fee_per_declaration],
-        output_fee_percentage: band_params[:output_fee_percentage]
-      ).create!
+      @band_form = Admin::Finance::BandForm.new(
+        band_params.merge(author: current_user, framework_agreement: @framework_agreement)
+      )
 
-      redirect_to bands_path, notice: "#{band_label(band: @band)} added"
-    rescue ActiveRecord::RecordInvalid => e
-      @band = e.record
-      @band.assign_attributes(band_params)
-      set_breadcrumbs
-      render :new, status: :unprocessable_content
+      if @band_form.save
+        redirect_to bands_path, notice: "#{band_label(band: @band_form.band)} added"
+      else
+        set_breadcrumbs
+        render :new, status: :unprocessable_content
+      end
     end
 
     def edit

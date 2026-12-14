@@ -1,9 +1,6 @@
 class FrameworkAgreement::Band < ApplicationRecord
   attr_readonly :allocation_order
 
-  # band term form params
-  attr_accessor :fee_per_declaration, :output_fee_percentage
-
   # Associations
   belongs_to :framework_agreement
 
@@ -42,7 +39,7 @@ class FrameworkAgreement::Band < ApplicationRecord
   before_destroy :abort_unless_bands_can_be_removed
 
   delegate :bands_can_be_added?,
-           :bands_can_be_removed?, to: :framework_agreement
+           :bands_can_be_removed?, to: :framework_agreement, allow_nil: true
 
   # @return [Integer, nil]
   def min_declarations
@@ -99,13 +96,13 @@ private
   end
 
   def bands_can_be_added
-    unless framework_agreement.present? && bands_can_be_added?
+    unless bands_can_be_added?
       errors.add(:base, "Bands cannot be added once payments have been frozen for the contract period")
     end
   end
 
   def bands_can_be_removed
-    unless framework_agreement.present? && bands_can_be_removed?
+    unless bands_can_be_removed?
       errors.add(:base, "Bands cannot be deleted once a contract is in place or the contract period has begun")
     end
   end
