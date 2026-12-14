@@ -76,6 +76,11 @@ sandbox:
     queue: events
     schedule: every day at 00:15 UTC
 
+  refresh_api_induction_seeds_job:
+    class: RefreshAPIInductionSeedsJob
+    queue: api_seeds
+    schedule: every day at 00:30 UTC
+
 staging:
   purge_pending_induction_submissions:
     class: PurgePendingInductionSubmissionsJob
