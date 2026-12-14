@@ -143,7 +143,8 @@ module Admin
         end
 
         def merge!
-          ::Teachers::TRN::Merge.new(teacher:, new_trn: store.trn, author:).merge!
+          merged = ::Teachers::TRN::Merge.new(teacher:, new_trn: store.trn, author:).merge!
+          raise IneligibleForMergeError unless merged
 
           store.records_processed = "merged"
         end
