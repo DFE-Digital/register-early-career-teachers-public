@@ -15,7 +15,7 @@ RSpec.shared_context "seeded induction API request scenarios" do
     schedules_and_milestones
     contracts
     statements
-    api/induction
+    api/clients
   ]
 
   include_context "test TRS API returns a teacher"

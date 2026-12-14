@@ -19,16 +19,16 @@ umber_teaching_school_hub = AppropriateBodyPeriod.with_display_name("Umber Teach
 # 31 Aug 2011 -> now
 istip = AppropriateBodyPeriod.with_display_name("Independent Schools Teacher Induction Panel (ISTIP)").first!
 
-appropriate_bodies = [
+APPROPRIATE_BODIES = [
   south_yorkshire_studio_hub,
   golden_leaf_teaching_school_hub,
   umber_teaching_school_hub,
   istip
-]
+].freeze
 
-# Each scenario needs a trs_responds_with if seeded into an environment with ENABLE_FAKE_TRS_API: false
-# so that we can determine that we should use the TRS::FakeAPIClient for these TRNs
-Induction::ScenarioBuilder.define do
+TEACHER_SCENARIOS = Induction::ScenarioBuilder.define {
+  # Each scenario needs a trs_responds_with if seeded into an environment with ENABLE_FAKE_TRS_API: false
+  # so that we can determine that we should use the TRS::FakeAPIClient for these TRNs
   scenario :new_ect_provider_led_claim, id: 1, description: "New ECT for provider-led training", expectation: "ECT can be claimed" do |trn:, name:, description:, **|
     trs_responds_with(induction_status: "RequiredToComplete")
 
@@ -67,7 +67,9 @@ Induction::ScenarioBuilder.define do
     end
   end
 
-  scenario :ongoing_provider_led_ect_to_pass, id: 4, description: "ECT with ongoing provider-led training", expectation: "ECT ready to pass" do |trn:, name:, description:, **|
+  # You can indicate which AB currently has the claim on the teacher (only for documentation purposes) using `claimed_by:`
+  # By default this is nil (unclaimed), and this value does not affect any induction_periods.
+  scenario :ongoing_provider_led_ect_to_pass, id: 4, description: "ECT with ongoing provider-led training", expectation: "ECT ready to pass", claimed_by: golden_leaf_teaching_school_hub do |trn:, name:, description:, **|
     trs_responds_with(induction_status: "InProgress")
 
     teacher(trn, name) do
@@ -82,7 +84,7 @@ Induction::ScenarioBuilder.define do
     end
   end
 
-  scenario :ongoing_school_led_ect_to_pass, id: 5, description: "ECT with ongoing school-led training", expectation: "ECT ready to pass" do |trn:, name:, description:, **|
+  scenario :ongoing_school_led_ect_to_pass, id: 5, description: "ECT with ongoing school-led training", expectation: "ECT ready to pass", claimed_by: golden_leaf_teaching_school_hub do |trn:, name:, description:, **|
     trs_responds_with(induction_status: "InProgress")
 
     teacher(trn, name) do
@@ -94,7 +96,7 @@ Induction::ScenarioBuilder.define do
     end
   end
 
-  scenario :ongoing_provider_led_ect_to_release, id: 6, description: "ECT with ongoing induction", expectation: "ECT can be released" do |trn:, name:, description:, **|
+  scenario :ongoing_provider_led_ect_to_release, id: 6, description: "ECT with ongoing induction", expectation: "ECT can be released", claimed_by: golden_leaf_teaching_school_hub do |trn:, name:, description:, **|
     trs_responds_with(induction_status: "InProgress")
 
     teacher(trn, name) do
@@ -109,7 +111,7 @@ Induction::ScenarioBuilder.define do
     end
   end
 
-  scenario :ongoing_provider_led_ect_with_another_ab, id: 7, description: "ECT with ongoing induction with another appropriate body", expectation: "ECT cannot be claimed" do |trn:, name:, description:, **|
+  scenario :ongoing_provider_led_ect_with_another_ab, id: 7, description: "ECT with ongoing induction with another appropriate body", expectation: "ECT cannot be claimed", claimed_by: umber_teaching_school_hub do |trn:, name:, description:, **|
     trs_responds_with(induction_status: "InProgress")
 
     teacher(trn, name) do
@@ -195,7 +197,7 @@ Induction::ScenarioBuilder.define do
     end
   end
 
-  scenario :ect_ongoing_to_be_released_and_claimed, id: 13, description: "ECT ongoing induction", expectation: "ECT can be released and claimed" do |trn:, name:, description:, **|
+  scenario :ect_ongoing_to_be_released_and_claimed, id: 13, description: "ECT ongoing induction", expectation: "ECT can be released and claimed", claimed_by: golden_leaf_teaching_school_hub do |trn:, name:, description:, **|
     trs_responds_with(induction_status: "InProgress")
 
     teacher(trn, name) do
@@ -206,23 +208,4 @@ Induction::ScenarioBuilder.define do
       induction_period(golden_leaf_teaching_school_hub, "2025-09-01")
     end
   end
-
-  client "ECT Manager", trn_prefix: "90" do
-    document "documentation/induction_seed_data/ect_manager_api_scenarios.md"
-    oauth_client
-    seed_all
-  end
-
-  client "Mosaic", trn_prefix: "91" do
-    document "documentation/induction_seed_data/mosaic_api_scenarios.md"
-    oauth_client
-    seed_all
-  end
-
-  if Rails.application.config.enable_dfe_oauth_client
-    client "DfE", trn_prefix: "99" do
-      oauth_client with_authorizations_for: appropriate_bodies
-      seed_all
-    end
-  end
-end
+}.scenarios

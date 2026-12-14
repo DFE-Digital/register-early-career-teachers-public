@@ -59,8 +59,8 @@ module TRS
       redis.del(options_key(trn))
     end
 
-    def clear_all
-      [options_key("*"), induction_key("*")].each do |key_pattern|
+    def clear_all(trn_pattern = "*")
+      [options_key(trn_pattern), induction_key(trn_pattern)].each do |key_pattern|
         redis.scan_each(match: key_pattern, count: 100).each_slice(500) { |keys| redis.del(*keys) }.count
       end
     end

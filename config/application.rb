@@ -68,6 +68,7 @@ module RegisterEarlyCareerTeachers
     config.enable_trs_teacher_refresh = ActiveModel::Type::Boolean.new.cast(ENV.fetch("ENABLE_TRS_TEACHER_REFRESH", true))
     config.oauth_api_client_seed_credentials = ENV["OAUTH_API_CLIENT_SEED_CREDENTIALS"]
     config.induction_scenario_seed_count = ENV.fetch("INDUCTION_SCENARIO_SEED_COUNT", "1").to_i
+    config.induction_scenario_documentation_seed_count = ENV.fetch("INDUCTION_SCENARIO_DOCUMENTATION_SEED_COUNT", "0").to_i
     config.enable_dfe_oauth_client = ActiveModel::Type::Boolean.new.cast(ENV.fetch("ENABLE_DFE_OAUTH_CLIENT", false))
 
     config.gias_supplemental_schools_path = Rails.root.join("config/gias/schools.csv")
