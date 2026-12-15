@@ -37,6 +37,22 @@ describe Event do
       end
     end
 
+    describe ".happened_on_or_after" do
+      it "filters by happened_at" do
+        freeze_time do
+          oldest_event = FactoryBot.create(:event, happened_at: 10.minutes.ago)
+          middle_event = FactoryBot.create(:event, happened_at: 5.minutes.ago)
+          newest_event = FactoryBot.create(:event, happened_at: 1.minute.ago)
+
+          expect(Event.happened_on_or_after(15.minutes.ago)).to contain_exactly(oldest_event, middle_event, newest_event)
+          expect(Event.happened_on_or_after(8.minutes.ago)).to contain_exactly(middle_event, newest_event)
+          expect(Event.happened_on_or_after(5.minutes.ago)).to contain_exactly(middle_event, newest_event)
+          expect(Event.happened_on_or_after(30.seconds.ago)).to be_empty
+          expect(Event.happened_on_or_after(nil)).to contain_exactly(oldest_event, middle_event, newest_event)
+        end
+      end
+    end
+
     describe ".with_event_type" do
       before do
         FactoryBot.create(:event, author_type: "system", event_type: :import_from_dqt)
