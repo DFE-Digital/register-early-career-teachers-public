@@ -30,12 +30,11 @@ RSpec.describe ApplicationHelper, type: :helper do
 
         expect(content_for(:backlink_or_breadcrumb)).to eq(
           <<~HTML.chomp
-            <div class="govuk-breadcrumbs">
+            <nav aria-label="Breadcrumb" class="govuk-breadcrumbs">
               <ol class="govuk-breadcrumbs__list">
                   <li class="govuk-breadcrumbs__list-item"><a class="govuk-breadcrumbs__link" href="/">Home</a></li>
                   <li class="govuk-breadcrumbs__list-item"><a class="govuk-breadcrumbs__link" href="/detail">Detail</a></li>
-              </ol>
-            </div>
+            </ol></nav>
           HTML
         )
       end

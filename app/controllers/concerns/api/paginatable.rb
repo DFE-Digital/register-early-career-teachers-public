@@ -1,20 +1,17 @@
 module API
   module Paginatable
     extend ActiveSupport::Concern
-    include Pagy::Backend
 
   private
 
     def paginate(scope)
-      _pagy, paginated_records = pagy_countless(scope, limit: per_page, page:)
-
-      paginated_records
-    rescue Pagy::VariableError
+      Pagy::Offset::Countless.new(limit: per_page, page:, headless: true).records(scope)
+    rescue Pagy::OptionError
       raise_as_bad_request!
     end
 
     def per_page
-      [params.dig(:page, :per_page)&.to_i || Pagy::DEFAULT[:api_per_page], Pagy::DEFAULT[:api_max_per_page]].min
+      [params.dig(:page, :per_page)&.to_i || Pagy::OPTIONS[:api_per_page], Pagy::OPTIONS[:api_max_per_page]].min
     end
 
     def page

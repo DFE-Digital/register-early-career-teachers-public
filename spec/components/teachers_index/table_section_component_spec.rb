@@ -10,7 +10,8 @@ RSpec.describe TeachersIndex::TableSectionComponent, type: :component do
     )
   end
 
-  let(:pagy) { double("Pagy", count: 25, page: 1, limit: 20, pages: 2, series: [1, 2], vars: {}, prev: nil, next: 2) }
+  let(:pagy_request) { Pagy::Request.new(request: vc_test_controller.request) }
+  let(:pagy) { Pagy::Offset.new(count: 25, page: 1, limit: 20, request: pagy_request) }
   let(:status) { "open" }
   let(:query) { nil }
 
@@ -135,7 +136,6 @@ RSpec.describe TeachersIndex::TableSectionComponent, type: :component do
 
     it "includes necessary helpers" do
       expect(component.class.included_modules).to include(GovukLinkHelper)
-      expect(component.class.included_modules).to include(Pagy::Frontend)
       expect(component.class.included_modules).to include(Rails.application.routes.url_helpers)
       expect(component.class.included_modules).to include(EmptyStateMessage)
     end

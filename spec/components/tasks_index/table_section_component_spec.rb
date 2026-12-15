@@ -16,7 +16,8 @@ RSpec.describe TasksIndex::TableSectionComponent, type: :component do
       .with_teacher_current_induction_period_appropriate_body
   end
 
-  let(:pagy) { double("Pagy", count: 25, page: 1, limit: 20, pages: 2, series: [1, 2], vars: {}, prev: nil, next: 2) }
+  let(:pagy_request) { Pagy::Request.new(request: vc_test_controller.request) }
+  let(:pagy) { Pagy::Offset.new(count: 25, page: 1, limit: 20, request: pagy_request) }
 
   let(:school) { FactoryBot.create(:school, :with_induction_tutor) }
   let(:appropriate_body_period) { FactoryBot.create(:appropriate_body_period) }

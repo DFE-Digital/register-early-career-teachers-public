@@ -1,9 +1,7 @@
 RSpec.describe "admin/schools/index.html.erb" do
-  include Pagy::Backend
-
   let(:number_of_schools) { 10 }
   let(:schools) { FactoryBot.create_list(:school, number_of_schools) }
-  let(:pagy) { Pagy.new(count: number_of_schools, limit: 5, page: 1) }
+  let(:pagy) { Pagy::Offset.new(count: number_of_schools, limit: 5, page: 1, request: Pagy::Request.new(request: controller.request)) }
 
   before do
     assign(:schools, schools)

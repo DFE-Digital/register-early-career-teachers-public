@@ -1,6 +1,6 @@
 RSpec.describe "admin/finance/contract_periods/index.html.erb" do
   let(:contract_periods) { FactoryBot.create_list(:contract_period, 3) }
-  let(:pagy) { Pagy.new(count: contract_periods.count, limit: 5, page: 1) }
+  let(:pagy) { Pagy::Offset.new(count: contract_periods.count, limit: 5, page: 1, request: Pagy::Request.new(request: controller.request)) }
 
   before do
     assign(:contract_periods, contract_periods)

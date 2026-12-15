@@ -5,7 +5,7 @@ class ApplicationController < ActionController::Base
 
   before_action :set_sentry_user
 
-  include Pagy::Backend
+  include Pagy::Method
 
   # Used by Blazer
   # @see config/blazer.yml

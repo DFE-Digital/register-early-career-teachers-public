@@ -1,12 +1,12 @@
 RSpec.describe "admin/appropriate_bodies/current_ects/index.html.erb" do
-  include Pagy::Backend
+  include Pagy::Method
 
   let(:appropriate_body_period) { FactoryBot.create(:appropriate_body_period) }
   let(:number_of_teachers) { 2 }
   let!(:teachers) { FactoryBot.create_list(:teacher, number_of_teachers) }
 
   before do
-    pagy, teachers = pagy(Teacher.all)
+    pagy, teachers = pagy(Teacher.all, request: controller.request)
 
     assign(:appropriate_body, appropriate_body_period)
     assign(:teachers, teachers)

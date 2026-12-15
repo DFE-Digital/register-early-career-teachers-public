@@ -1,9 +1,7 @@
 RSpec.describe "admin/appropriate_bodies/index.html.erb" do
-  include Pagy::Backend
-
   let(:number_of_appropriate_bodies) { 2 }
   let(:appropriate_bodies) { FactoryBot.create_list(:appropriate_body_period, number_of_appropriate_bodies) }
-  let(:pagy) { Pagy.new(count: number_of_appropriate_bodies, limit: 5, page: 1) }
+  let(:pagy) { Pagy::Offset.new(count: number_of_appropriate_bodies, limit: 5, page: 1, request: Pagy::Request.new(request: controller.request)) }
 
   before do
     assign(:appropriate_bodies, appropriate_bodies)

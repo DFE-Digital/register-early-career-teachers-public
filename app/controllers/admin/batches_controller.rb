@@ -1,7 +1,5 @@
 module Admin
   class BatchesController < AdminController
-    include Pagy::Backend
-
     layout "full"
 
     def index

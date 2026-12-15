@@ -193,7 +193,7 @@ RSpec.describe "GET /api/training/v4/mentors/:teacher_identifier/mentorships", t
   end
 
   describe "pagination" do
-    before { stub_const("Pagy::DEFAULT", Pagy::DEFAULT.merge(api_per_page: 1, api_max_per_page: 2)) }
+    before { stub_const("Pagy::OPTIONS", Pagy::OPTIONS.merge(api_per_page: 1, api_max_per_page: 2)) }
 
     it "defaults to the first page with the configured page size" do
       get "/api/training/v4/mentors/#{teacher.api_id}/mentorships", headers: api_headers(token: api_token.token)

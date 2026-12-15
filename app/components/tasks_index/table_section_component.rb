@@ -1,6 +1,5 @@
 module TasksIndex
   class TableSectionComponent < ApplicationComponent
-    include Pagy::Frontend
     include Rails.application.routes.url_helpers
 
     def initialize(ect_at_school_periods:, pagy:, row_component:)

@@ -1,7 +1,5 @@
 module Admin
   class SchoolsController < AdminController
-    include Pagy::Backend
-
     layout "full"
 
     def index

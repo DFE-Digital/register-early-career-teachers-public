@@ -1,6 +1,4 @@
 module ApplicationHelper
-  include Pagy::Frontend
-
   def render_test_guidance
     content_for(:test_guidance) do
       render TestGuidanceComponent.new do |component|
