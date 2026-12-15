@@ -25,7 +25,7 @@ RSpec.describe "Blazer" do
     end
 
     it "sends messages with template_id and personalisation variables" do
-      expect(message.template_id).to eq(::ApplicationMailer::NOTIFY_TEMPLATE_ID)
+      expect(message.template_id).to eq(ENV.fetch("GOVUK_NOTIFY_TEMPLATE_ID"))
       expect(message.personalisation).to eq({ subject: mail_subject, body: mail_body })
     end
   end

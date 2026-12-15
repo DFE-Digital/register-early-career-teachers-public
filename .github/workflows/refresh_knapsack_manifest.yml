@@ -16,6 +16,7 @@ jobs:
       contents: read
     env:
       RAILS_ENV: test
+      GOVUK_NOTIFY_TEMPLATE_ID: "00000000-0000-0000-0000-000000000000"
       DB_USERNAME: postgres
       DB_PASSWORD: "postgres"
       DB_HOSTNAME: 127.0.0.1
