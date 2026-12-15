@@ -16,6 +16,12 @@ RSpec.describe "Participant transfers API", type: :request do
     teacher.tap { Metadata::Handlers::Teacher.new(it).refresh_metadata! }
   end
 
+  it "returns rate limit headers", :rack_attack do
+    authenticated_api_get(api_v3_transfers_path)
+
+    expect(response).to contain_rate_limit_headers
+  end
+
   describe "#index" do
     let(:path) { api_v3_transfers_path }
 

@@ -9,6 +9,12 @@ RSpec.describe "Delivery partners API", :with_metadata, type: :request do
     FactoryBot.create(:lead_provider_delivery_partnership, framework_agreement:).delivery_partner
   end
 
+  it "returns rate limit headers", :rack_attack do
+    authenticated_api_get(api_v3_delivery_partners_path)
+
+    expect(response).to contain_rate_limit_headers
+  end
+
   describe "#index" do
     let(:path) { api_v3_delivery_partners_path }
 

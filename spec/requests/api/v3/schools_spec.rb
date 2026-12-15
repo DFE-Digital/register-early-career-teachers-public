@@ -16,6 +16,12 @@ RSpec.describe "Schools API", :with_metadata, type: :request do
     school
   end
 
+  it "returns rate limit headers", :rack_attack do
+    authenticated_api_get(api_v3_schools_path)
+
+    expect(response).to contain_rate_limit_headers
+  end
+
   describe "#index" do
     let(:path) { api_v3_schools_path(filter: { cohort: contract_period.id }) }
 

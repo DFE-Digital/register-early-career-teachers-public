@@ -20,10 +20,11 @@ RSpec.describe "GET /api/induction/v1/appropriate-bodies", type: :request do
         golden_leaf.update!(name: "Golden Leaf Teaching School Hub (north)")
       end
 
-      it "returns the active appropriate bodies ordered by name" do
+      it "returns the active appropriate bodies ordered by name", :rack_attack do
         get "/api/induction/v1/appropriate-bodies", headers: basic_auth_headers(client:)
 
         expect(response).to have_http_status(:ok)
+        expect(response).to contain_rate_limit_headers
         expect(response.parsed_body).to eq([
           { "id" => bright_futures.external_id, "name" => "Bright Futures Teaching School Hub" },
           { "id" => golden_leaf.external_id, "name" => "Golden Leaf Teaching School Hub (north)" },

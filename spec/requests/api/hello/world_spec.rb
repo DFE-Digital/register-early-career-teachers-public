@@ -1,8 +1,9 @@
 RSpec.describe "GET /api/hello/world", type: :request do
-  it "says hello" do
+  it "says hello", :rack_attack do
     get "/api/hello/world"
 
     expect(response).to have_http_status(:ok)
+    expect(response).to contain_rate_limit_headers
     expect(response.parsed_body).to eq("message" => "Hello World")
   end
 

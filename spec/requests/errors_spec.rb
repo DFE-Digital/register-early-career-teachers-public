@@ -64,6 +64,7 @@ RSpec.describe "Errors", type: :request do
 
       get root_path
 
+      expect(response).to contain_rate_limit_headers
       expect(response.headers["ratelimit-limit"].to_i).to be_zero
       expect(response.headers["ratelimit-remaining"].to_i).to be_zero
       expect(response.headers["ratelimit-reset"]).to match(/\A\d+\z/)

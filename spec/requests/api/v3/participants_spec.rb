@@ -29,6 +29,12 @@ RSpec.describe "Participants API", :with_touches, type: :request do
     end
   end
 
+  it "returns rate limit headers", :rack_attack do
+    authenticated_api_get(api_v3_participants_path)
+
+    expect(response).to contain_rate_limit_headers
+  end
+
   describe "#index" do
     let(:path) { api_v3_participants_path }
 

@@ -21,28 +21,67 @@ paths:
       responses:
         '200':
           description: The created declaration
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/DeclarationCreateResponse"
         '401':
           description: Unauthorized
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/UnauthorisedResponse"
         '400':
           description: Bad request
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/BadRequestResponse"
         '422':
           description: Unprocessable entity
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/UnprocessableContentResponse"
+        '429':
+          description: Too many requests. Retry after the rate limit period has passed.
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining-Throttled"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
+            Retry-After:
+              "$ref": "#/components/headers/Retry-After"
       requestBody:
         content:
           application/json:
@@ -71,16 +110,41 @@ paths:
       responses:
         '200':
           description: A list of declarations
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/DeclarationsResponse"
         '401':
           description: Unauthorized
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/UnauthorisedResponse"
+        '429':
+          description: Too many requests. Retry after the rate limit period has passed.
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining-Throttled"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
+            Retry-After:
+              "$ref": "#/components/headers/Retry-After"
   "/api/v3/participant-declarations/{id}":
     get:
       summary: Retrieve a single declaration
@@ -98,22 +162,54 @@ paths:
       responses:
         '200':
           description: A single declaration
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/DeclarationResponse"
         '401':
           description: Unauthorized
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/UnauthorisedResponse"
         '404':
           description: Not found
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/NotFoundResponse"
+        '429':
+          description: Too many requests. Retry after the rate limit period has passed.
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining-Throttled"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
+            Retry-After:
+              "$ref": "#/components/headers/Retry-After"
   "/api/v3/participant-declarations/{id}/void":
     put:
       summary: Void a declaration
@@ -131,28 +227,67 @@ paths:
       responses:
         '200':
           description: The declaration being voided
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/DeclarationResponse"
         '401':
           description: Unauthorized
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/UnauthorisedResponse"
         '422':
           description: Unprocessable entity
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/UnprocessableContentResponse"
         '404':
           description: Not found
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/NotFoundResponse"
+        '429':
+          description: Too many requests. Retry after the rate limit period has passed.
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining-Throttled"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
+            Retry-After:
+              "$ref": "#/components/headers/Retry-After"
   "/api/v3/delivery-partners":
     get:
       summary: Retrieve multiple delivery partners
@@ -182,16 +317,41 @@ paths:
       responses:
         '200':
           description: A list of delivery partners
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/DeliveryPartnersResponse"
         '401':
           description: Unauthorized
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/UnauthorisedResponse"
+        '429':
+          description: Too many requests. Retry after the rate limit period has passed.
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining-Throttled"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
+            Retry-After:
+              "$ref": "#/components/headers/Retry-After"
   "/api/v3/delivery-partners/{id}":
     get:
       summary: Retrieve a single delivery partner
@@ -209,22 +369,54 @@ paths:
       responses:
         '200':
           description: A single delivery partner
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/DeliveryPartnerResponse"
         '401':
           description: Unauthorized
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/UnauthorisedResponse"
         '404':
           description: Not found
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/NotFoundResponse"
+        '429':
+          description: Too many requests. Retry after the rate limit period has passed.
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining-Throttled"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
+            Retry-After:
+              "$ref": "#/components/headers/Retry-After"
   "/api/v3/participants":
     get:
       summary: Retrieve multiple participants
@@ -254,6 +446,13 @@ paths:
       responses:
         '200':
           description: A list of participants
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               examples:
@@ -298,10 +497,28 @@ paths:
                 "$ref": "#/components/schemas/ParticipantsResponse"
         '401':
           description: Unauthorized
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/UnauthorisedResponse"
+        '429':
+          description: Too many requests. Retry after the rate limit period has passed.
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining-Throttled"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
+            Retry-After:
+              "$ref": "#/components/headers/Retry-After"
   "/api/v3/participants/{id}":
     get:
       summary: Retrieve a single participant
@@ -319,6 +536,13 @@ paths:
       responses:
         '200':
           description: A single participant
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               examples:
@@ -363,16 +587,41 @@ paths:
                 "$ref": "#/components/schemas/ParticipantResponse"
         '401':
           description: Unauthorized
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/UnauthorisedResponse"
         '404':
           description: Not found
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/NotFoundResponse"
+        '429':
+          description: Too many requests. Retry after the rate limit period has passed.
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining-Throttled"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
+            Retry-After:
+              "$ref": "#/components/headers/Retry-After"
   "/api/v3/participants/{id}/withdraw":
     put:
       summary: Notify that a participant has withdrawn from their course
@@ -390,6 +639,13 @@ paths:
       responses:
         '200':
           description: The participant being withdrawn
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               examples:
@@ -436,28 +692,67 @@ paths:
                 "$ref": "#/components/schemas/ParticipantResponse"
         '401':
           description: Unauthorized
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/UnauthorisedResponse"
         '400':
           description: Bad request
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/BadRequestResponse"
         '422':
           description: Unprocessable entity
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/UnprocessableContentResponse"
         '404':
           description: Not found
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/NotFoundResponse"
+        '429':
+          description: Too many requests. Retry after the rate limit period has passed.
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining-Throttled"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
+            Retry-After:
+              "$ref": "#/components/headers/Retry-After"
       requestBody:
         content:
           application/json:
@@ -480,6 +775,13 @@ paths:
       responses:
         '200':
           description: The participant being deferred
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               examples:
@@ -526,28 +828,67 @@ paths:
                 "$ref": "#/components/schemas/ParticipantResponse"
         '401':
           description: Unauthorized
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/UnauthorisedResponse"
         '400':
           description: Bad request
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/BadRequestResponse"
         '422':
           description: Unprocessable entity
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/UnprocessableContentResponse"
         '404':
           description: Not found
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/NotFoundResponse"
+        '429':
+          description: Too many requests. Retry after the rate limit period has passed.
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining-Throttled"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
+            Retry-After:
+              "$ref": "#/components/headers/Retry-After"
       requestBody:
         content:
           application/json:
@@ -570,6 +911,13 @@ paths:
       responses:
         '200':
           description: The participant being resumed
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               examples:
@@ -614,28 +962,67 @@ paths:
                 "$ref": "#/components/schemas/ParticipantResponse"
         '401':
           description: Unauthorized
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/UnauthorisedResponse"
         '400':
           description: Bad request
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/BadRequestResponse"
         '422':
           description: Unprocessable entity
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/UnprocessableContentResponse"
         '404':
           description: Not found
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/NotFoundResponse"
+        '429':
+          description: Too many requests. Retry after the rate limit period has passed.
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining-Throttled"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
+            Retry-After:
+              "$ref": "#/components/headers/Retry-After"
       requestBody:
         content:
           application/json:
@@ -658,6 +1045,13 @@ paths:
       responses:
         '200':
           description: The participant changing schedule
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               examples:
@@ -706,28 +1100,67 @@ paths:
                 "$ref": "#/components/schemas/ParticipantResponse"
         '401':
           description: Unauthorized
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/UnauthorisedResponse"
         '400':
           description: Bad request
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/BadRequestResponse"
         '422':
           description: Unprocessable entity
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/UnprocessableContentResponse"
         '404':
           description: Not found
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/NotFoundResponse"
+        '429':
+          description: Too many requests. Retry after the rate limit period has passed.
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining-Throttled"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
+            Retry-After:
+              "$ref": "#/components/headers/Retry-After"
       requestBody:
         content:
           application/json:
@@ -762,16 +1195,41 @@ paths:
       responses:
         '200':
           description: A list of partnerships
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/PartnershipsResponse"
         '401':
           description: Unauthorized
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/UnauthorisedResponse"
+        '429':
+          description: Too many requests. Retry after the rate limit period has passed.
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining-Throttled"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
+            Retry-After:
+              "$ref": "#/components/headers/Retry-After"
     post:
       summary: Create a partnership with a school and delivery partner
       tags:
@@ -783,28 +1241,67 @@ paths:
       responses:
         '200':
           description: The created partnership
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/PartnershipResponse"
         '401':
           description: Unauthorized
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/UnauthorisedResponse"
         '400':
           description: Bad request
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/BadRequestResponse"
         '422':
           description: Unprocessable entity
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/UnprocessableContentResponse"
+        '429':
+          description: Too many requests. Retry after the rate limit period has passed.
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining-Throttled"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
+            Retry-After:
+              "$ref": "#/components/headers/Retry-After"
       requestBody:
         content:
           application/json:
@@ -827,22 +1324,54 @@ paths:
       responses:
         '200':
           description: A single partnership
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/PartnershipResponse"
         '401':
           description: Unauthorized
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/UnauthorisedResponse"
         '404':
           description: Not found
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/NotFoundResponse"
+        '429':
+          description: Too many requests. Retry after the rate limit period has passed.
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining-Throttled"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
+            Retry-After:
+              "$ref": "#/components/headers/Retry-After"
     put:
       summary: Update the delivery partner for an existing partnership in a cohort
       tags:
@@ -859,34 +1388,80 @@ paths:
       responses:
         '200':
           description: The updated partnership
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/PartnershipResponse"
         '401':
           description: Unauthorized
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/UnauthorisedResponse"
         '400':
           description: Bad request
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/BadRequestResponse"
         '422':
           description: Unprocessable entity
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/UnprocessableContentResponse"
         '404':
           description: Not found
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/NotFoundResponse"
+        '429':
+          description: Too many requests. Retry after the rate limit period has passed.
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining-Throttled"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
+            Retry-After:
+              "$ref": "#/components/headers/Retry-After"
       requestBody:
         content:
           application/json:
@@ -921,16 +1496,41 @@ paths:
       responses:
         '200':
           description: A list of schools scoped to cohort
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/SchoolsResponse"
         '401':
           description: Unauthorized
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/UnauthorisedResponse"
+        '429':
+          description: Too many requests. Retry after the rate limit period has passed.
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining-Throttled"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
+            Retry-After:
+              "$ref": "#/components/headers/Retry-After"
   "/api/v3/schools/{id}":
     get:
       summary: Retrieve a single school scoped to cohort
@@ -954,22 +1554,54 @@ paths:
       responses:
         '200':
           description: A single school scoped to cohort
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/SchoolResponse"
         '401':
           description: Unauthorized
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/UnauthorisedResponse"
         '404':
           description: Not found
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/NotFoundResponse"
+        '429':
+          description: Too many requests. Retry after the rate limit period has passed.
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining-Throttled"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
+            Retry-After:
+              "$ref": "#/components/headers/Retry-After"
   "/api/v3/statements":
     get:
       summary: Retrieve multiple financial statement details
@@ -994,16 +1626,41 @@ paths:
       responses:
         '200':
           description: A list of financial statements details
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StatementsResponse"
         '401':
           description: Unauthorized
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/UnauthorisedResponse"
+        '429':
+          description: Too many requests. Retry after the rate limit period has passed.
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining-Throttled"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
+            Retry-After:
+              "$ref": "#/components/headers/Retry-After"
   "/api/v3/statements/{id}":
     get:
       summary: Retrieve a single financial statement details
@@ -1021,22 +1678,54 @@ paths:
       responses:
         '200':
           description: A single financial statement details
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/StatementResponse"
         '401':
           description: Unauthorized
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/UnauthorisedResponse"
         '404':
           description: Not found
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/NotFoundResponse"
+        '429':
+          description: Too many requests. Retry after the rate limit period has passed.
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining-Throttled"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
+            Retry-After:
+              "$ref": "#/components/headers/Retry-After"
   "/api/v3/participants/transfers":
     get:
       summary: Retrieve all participants with transfers
@@ -1066,16 +1755,41 @@ paths:
       responses:
         '200':
           description: A list of participants with transfers
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/ParticipantsTransfersResponse"
         '401':
           description: Unauthorized
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/UnauthorisedResponse"
+        '429':
+          description: Too many requests. Retry after the rate limit period has passed.
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining-Throttled"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
+            Retry-After:
+              "$ref": "#/components/headers/Retry-After"
   "/api/v3/participants/{id}/transfers":
     get:
       summary: Retrieve transfers for a given participant
@@ -1093,22 +1807,54 @@ paths:
       responses:
         '200':
           description: Transfers for a given participant
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/ParticipantTransfersResponse"
         '401':
           description: Unauthorized
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/UnauthorisedResponse"
         '404':
           description: Not found
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/NotFoundResponse"
+        '429':
+          description: Too many requests. Retry after the rate limit period has passed.
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining-Throttled"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
+            Retry-After:
+              "$ref": "#/components/headers/Retry-After"
   "/api/v3/unfunded-mentors":
     get:
       summary: Retrieve multiple unfunded mentors
@@ -1138,16 +1884,41 @@ paths:
       responses:
         '200':
           description: A list of unfunded mentors
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/UnfundedMentorsResponse"
         '401':
           description: Unauthorized
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/UnauthorisedResponse"
+        '429':
+          description: Too many requests. Retry after the rate limit period has passed.
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining-Throttled"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
+            Retry-After:
+              "$ref": "#/components/headers/Retry-After"
   "/api/v3/unfunded-mentors/{id}":
     get:
       summary: Retrieve a single unfunded mentor
@@ -1165,28 +1936,89 @@ paths:
       responses:
         '200':
           description: A single unfunded mentor
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/UnfundedMentorResponse"
         '401':
           description: Unauthorized
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/UnauthorisedResponse"
         '404':
           description: Not found
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/NotFoundResponse"
+        '429':
+          description: Too many requests. Retry after the rate limit period has passed.
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining-Throttled"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
+            Retry-After:
+              "$ref": "#/components/headers/Retry-After"
 components:
   securitySchemes:
     api_key:
       type: http
       scheme: bearer
       description: Bearer token
+  headers:
+    RateLimit-Limit:
+      description: The maximum number of requests allowed in the rate limit window.
+      schema:
+        type: integer
+        minimum: 0
+    RateLimit-Remaining:
+      description: The number of requests remaining in the current rate limit window.
+      schema:
+        type: integer
+        minimum: 0
+    RateLimit-Remaining-Throttled:
+      description: The number of requests remaining in the current window. Always
+        0 for a throttled response.
+      schema:
+        type: integer
+        minimum: 0
+        maximum: 0
+    RateLimit-Reset:
+      description: The number of seconds until the rate limit window resets, not a
+        Unix timestamp. Matches Retry-After on a throttled response.
+      schema:
+        type: integer
+        minimum: 1
+    Retry-After:
+      description: The number of seconds to wait before retrying the request.
+      schema:
+        type: integer
+        minimum: 1
   schemas:
     IDAttribute:
       description: The unique ID of the resource.

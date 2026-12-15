@@ -63,6 +63,13 @@ paths:
       responses:
         '200':
           description: Mentorships ordered by most recently updated first.
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
@@ -71,12 +78,26 @@ paths:
                   "$ref": "#/components/schemas/Mentorship"
         '400':
           description: One or more query parameters are malformed or invalid.
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Error"
         '404':
           description: No cohort for the given year could be found.
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
@@ -84,12 +105,28 @@ paths:
         '401':
           description: The access token is missing, unknown, expired or revoked. A
             missing token returns no body.
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/OAuthError"
         '429':
           description: Too many requests. Retry after the rate limit period has passed.
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining-Throttled"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
+            Retry-After:
+              "$ref": "#/components/headers/Retry-After"
   "/api/training/v4/ects/{teacher_identifier}/mentorships":
     get:
       summary: List mentorships for an ECT
@@ -142,6 +179,13 @@ paths:
       responses:
         '200':
           description: Mentorships for this ECT ordered by most recently updated first.
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
@@ -150,12 +194,26 @@ paths:
                   "$ref": "#/components/schemas/Mentorship"
         '400':
           description: One or more query parameters are malformed or invalid.
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Error"
         '404':
           description: No teacher for the given identifier could be found.
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
@@ -163,12 +221,28 @@ paths:
         '401':
           description: The access token is missing, unknown, expired or revoked. A
             missing token returns no body.
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/OAuthError"
         '429':
           description: Too many requests. Retry after the rate limit period has passed.
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining-Throttled"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
+            Retry-After:
+              "$ref": "#/components/headers/Retry-After"
   "/api/training/v4/mentors/{teacher_identifier}/mentorships":
     get:
       summary: List mentorships for a mentor
@@ -222,6 +296,13 @@ paths:
         '200':
           description: Mentorships for this mentor ordered by most recently updated
             first.
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
@@ -230,12 +311,26 @@ paths:
                   "$ref": "#/components/schemas/Mentorship"
         '400':
           description: One or more query parameters are malformed or invalid.
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Error"
         '404':
           description: No teacher for the given identifier could be found.
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
@@ -243,18 +338,63 @@ paths:
         '401':
           description: The access token is missing, unknown, expired or revoked. A
             missing token returns no body.
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/OAuthError"
         '429':
           description: Too many requests. Retry after the rate limit period has passed.
+          headers:
+            RateLimit-Limit:
+              "$ref": "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              "$ref": "#/components/headers/RateLimit-Remaining-Throttled"
+            RateLimit-Reset:
+              "$ref": "#/components/headers/RateLimit-Reset"
+            Retry-After:
+              "$ref": "#/components/headers/Retry-After"
 components:
   securitySchemes:
     bearer:
       type: http
       scheme: bearer
       description: Existing lead provider API token
+  headers:
+    RateLimit-Limit:
+      description: The maximum number of requests allowed in the rate limit window.
+      schema:
+        type: integer
+        minimum: 0
+    RateLimit-Remaining:
+      description: The number of requests remaining in the current rate limit window.
+      schema:
+        type: integer
+        minimum: 0
+    RateLimit-Remaining-Throttled:
+      description: The number of requests remaining in the current window. Always
+        0 for a throttled response.
+      schema:
+        type: integer
+        minimum: 0
+        maximum: 0
+    RateLimit-Reset:
+      description: The number of seconds until the rate limit window resets, not a
+        Unix timestamp. Matches Retry-After on a throttled response.
+      schema:
+        type: integer
+        minimum: 1
+    Retry-After:
+      description: The number of seconds to wait before retrying the request.
+      schema:
+        type: integer
+        minimum: 1
   schemas:
     OAuthError:
       description: An OAuth 2.0 error.

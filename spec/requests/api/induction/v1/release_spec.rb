@@ -11,10 +11,11 @@ RSpec.describe "POST /api/induction/v1/teachers/:trn/release", type: :request do
     post("/api/induction/v1/teachers/#{trn}/release", params:, headers:, as: :json)
   end
 
-  it "releases the ECT" do
+  it "releases the ECT", :rack_attack do
     release
 
     expect(response).to have_http_status(:ok)
+    expect(response).to contain_rate_limit_headers
     expect(response.parsed_body).to eq(
       "trn" => trn,
       "full_name" => "John Keating",

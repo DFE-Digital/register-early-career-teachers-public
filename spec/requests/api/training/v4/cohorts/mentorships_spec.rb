@@ -22,10 +22,11 @@ RSpec.describe "GET /api/training/v4/cohorts/:year/mentorships", type: :request 
     end
   end
 
-  it "returns mentorships with their latest event timestamps as the updated_at" do
+  it "returns mentorships with their latest event timestamps as the updated_at", :rack_attack do
     get "/api/training/v4/cohorts/#{cohort}/mentorships", headers: api_headers(token: api_token.token)
 
     expect(response).to have_http_status(:ok)
+    expect(response).to contain_rate_limit_headers
     expect(response.parsed_body).to match_array(
       mentorship_periods.map { |mentorship_period|
         a_hash_including(

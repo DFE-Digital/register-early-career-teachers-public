@@ -11,10 +11,11 @@ RSpec.describe "POST /api/induction/v1/teachers/:trn/claim", type: :request do
     post("/api/induction/v1/teachers/#{trn}/claim", params:, headers:, as: :json)
   end
 
-  it "claims the ECT for the appropriate body" do
+  it "claims the ECT for the appropriate body", :rack_attack do
     claim
 
     expect(response).to have_http_status(:created)
+    expect(response).to contain_rate_limit_headers
     expect(response.parsed_body).to eq(
       "trn" => trn,
       "full_name" => "Kirk Van Houten",
