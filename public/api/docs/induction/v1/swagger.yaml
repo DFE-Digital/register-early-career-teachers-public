@@ -559,12 +559,12 @@ components:
           type: string
           format: date
           example: '2001-05-13'
-          description: The teacher's date of birth.
+          description: The teacher's date of birth, in the format YYYY-MM-DD.
         claimed_from:
           type: string
           format: date
           example: '2026-01-04'
-          description: The date you are claiming the ECT from.
+          description: The date you are claiming the ECT from, in the format YYYY-MM-DD.
         training_programme:
           type: string
           enum:
@@ -584,7 +584,7 @@ components:
           type: string
           format: date
           example: '2026-07-20'
-          description: The date the ECT passed their induction.
+          description: The date the ECT passed their induction, in the format YYYY-MM-DD.
         number_of_terms:
           type: number
           example: 3
@@ -600,7 +600,7 @@ components:
           type: string
           format: date
           example: '2026-07-20'
-          description: The date the ECT was released.
+          description: The date the ECT was released, in the format YYYY-MM-DD.
         number_of_terms:
           type: number
           example: 3

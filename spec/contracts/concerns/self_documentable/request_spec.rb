@@ -29,6 +29,12 @@ RSpec.describe SelfDocumentable::Request do
     expect { request_class.parse(params.except(:claim)) }.to raise_error(ActionController::ParameterMissing)
   end
 
+  it "rejects a request that is not valid" do
+    params[:claim][:date_of_birth] = "13/05/2001"
+
+    expect { request_class.parse(params) }.to raise_error(ActiveModel::ValidationError, /Date of birth/)
+  end
+
   it "maps the path parameter onto the parsed request" do
     expect(request_class.path_params).to eq(trn: :teacher_trn)
     expect(request_class.parse(params)).to include(trn: "1234567")

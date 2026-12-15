@@ -30,4 +30,16 @@ RSpec.describe "POST /api/induction/v1/teachers/:trn/claim", type: :request do
       oauth_client: authorization.client
     )
   end
+
+  it "rejects incorrectly formatted dates" do
+    claim(params: params.merge(date_of_birth: "13/05/2001", claimed_from: claimed_from.strftime("%d %B %Y")))
+
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(response.parsed_body).to eq("errors" => [
+      { "title" => "date_of_birth", "detail" => "Must be a valid ISO 8601 date in the format YYYY-MM-DD" },
+      { "title" => "claimed_from", "detail" => "Must be a valid ISO 8601 date in the format YYYY-MM-DD" },
+    ])
+    expect(PendingInductionSubmission.count).to eq(0)
+    expect(Teacher.find_by(trn:)).to be_nil
+  end
 end
