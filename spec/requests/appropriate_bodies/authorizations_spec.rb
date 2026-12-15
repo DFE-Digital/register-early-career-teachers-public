@@ -81,7 +81,7 @@ RSpec.describe "AppropriateBodies::Authorizations", type: :request do
           expect(response.body).not_to include("Another AB application")
         end
 
-        it "sort the active authorizations by application name" do
+        it "sorts the active authorizations by application name" do
           get ab_authorizations_path
 
           page = Capybara.string(response.body)
