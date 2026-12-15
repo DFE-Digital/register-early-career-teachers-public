@@ -74,7 +74,7 @@ module APIDocumentationHelpers
                   { type: :string, pattern: "^\\d{7}$" },
                 ]
               },
-              description: "#{description} Either the teacher's UUID or 7-digit TRN.#{' Blank values are ignored.' unless required}",
+              description: "#{description} Either the teacher's UUID or 7-digit TRN.",
               examples: {
                 uuid: {
                   value: "b56a631a-3c06-4c68-9210-ee703b2837ea"

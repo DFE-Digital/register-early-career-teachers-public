@@ -1,12 +1,8 @@
 class API::TeacherIdentifier
   private_class_method :new
 
-  attr_reader :uuid_result, :trn_result
-
   def self.resolve(teacher_identifier, &block)
-    instance = new(teacher_identifier)
-    yield instance
-    [instance.uuid_result, instance.trn_result].compact.first
+    new(teacher_identifier).tap(&block).result
   end
 
   def initialize(teacher_identifier)

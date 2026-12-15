@@ -30,7 +30,7 @@ paths:
           - type: string
             pattern: "^\\d{7}$"
         description: Filter by the mentor's teacher identifier. Either the teacher's
-          UUID or 7-digit TRN. Blank values are ignored.
+          UUID or 7-digit TRN.
         examples:
           uuid:
             value: b56a631a-3c06-4c68-9210-ee703b2837ea
@@ -46,7 +46,7 @@ paths:
           - type: string
             pattern: "^\\d{7}$"
         description: Filter by the mentee's teacher identifier. Either the teacher's
-          UUID or 7-digit TRN. Blank values are ignored.
+          UUID or 7-digit TRN.
         examples:
           uuid:
             value: b56a631a-3c06-4c68-9210-ee703b2837ea
@@ -180,7 +180,7 @@ paths:
           - type: string
             pattern: "^\\d{7}$"
         description: Filter by the mentor's teacher identifier. Either the teacher's
-          UUID or 7-digit TRN. Blank values are ignored.
+          UUID or 7-digit TRN.
         examples:
           uuid:
             value: b56a631a-3c06-4c68-9210-ee703b2837ea
@@ -314,7 +314,7 @@ paths:
           - type: string
             pattern: "^\\d{7}$"
         description: Filter by the mentee's teacher identifier. Either the teacher's
-          UUID or 7-digit TRN. Blank values are ignored.
+          UUID or 7-digit TRN.
         examples:
           uuid:
             value: b56a631a-3c06-4c68-9210-ee703b2837ea
