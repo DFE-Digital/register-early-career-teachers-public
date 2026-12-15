@@ -35,7 +35,10 @@ module API
           end
 
           def teacher_args
-            API::MentorshipTeacherArgs.teacher_args_from(params.expect(:ect_teacher_identifier))
+            API::TeacherIdentifier.resolve(params.expect(:ect_teacher_identifier)) do |identifier|
+              identifier.uuid { |id| { api_id: id } }
+              identifier.trn { |id| { trn: id } }
+            end
           end
         end
       end

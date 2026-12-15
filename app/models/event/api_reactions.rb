@@ -22,10 +22,20 @@ class Event
         api_mentorship_creation_and_update_events.where(id: latest_event_ids)
       }
       scope :for_mentor_teacher_identifier, ->(teacher_identifier) {
-        where("events.metadata -> 'payload' ->> ? = ?", API::MentorshipTeacherArgs.mentor_attr_from(teacher_identifier), teacher_identifier) if teacher_identifier.present?
+        if teacher_identifier.present?
+          API::TeacherIdentifier.resolve(teacher_identifier) do |identifier|
+            identifier.uuid { |id| where("events.metadata -> 'payload' ->> 'mentor_id' = ?", id) }
+            identifier.trn { |id| where("events.metadata -> 'payload' ->> 'mentor_trn' = ?", id) }
+          end
+        end
       }
       scope :for_mentee_teacher_identifier, ->(teacher_identifier) {
-        where("events.metadata -> 'payload' ->> ? = ?", API::MentorshipTeacherArgs.mentee_attr_from(teacher_identifier), teacher_identifier) if teacher_identifier.present?
+        if teacher_identifier.present?
+          API::TeacherIdentifier.resolve(teacher_identifier) do |identifier|
+            identifier.uuid { |id| where("events.metadata -> 'payload' ->> 'mentee_id' = ?", id) }
+            identifier.trn { |id| where("events.metadata -> 'payload' ->> 'mentee_trn' = ?", id) }
+          end
+        end
       }
     end
 
