@@ -31,7 +31,8 @@ RSpec.describe "Managing data access for applications" do
 
     when_i_choose_to_revoke_the_first_application
     and_i_click_confirm
-    then_i_return_to_the_manage_data_access_page
+    then_i_see_the_revocation_confirmation_page
+    when_i_return_to_manage_data_access
     and_i_see_the_first_application_has_been_removed_from_the_list
   end
 
@@ -82,8 +83,19 @@ private
     page.get_by_role("button", name: "Confirm remove access").click
   end
 
+  def then_i_see_the_revocation_confirmation_page
+    expect(page).to have_path(confirmation_ab_authorization_revocation_request_path(first_authorization))
+    expect(page.get_by_role("heading", name: "Access to send data to DfE removed")).to be_visible
+    expect(page.get_by_text("Alpha application can no longer send #{appropriate_body.display_name} data to DfE.", exact: true)).to be_visible
+    expect(page.locator(".govuk-notification-banner")).not_to be_visible
+  end
+
+  def when_i_return_to_manage_data_access
+    page.get_by_role("link", name: "Return to Manage data access").click
+    expect(page).to have_path(ab_authorizations_path)
+  end
+
   def and_i_see_the_first_application_has_been_removed_from_the_list
-    expect(page.locator(".govuk-notification-banner__content")).to have_text("Access successfully revoked.")
     expect(page.locator("tbody tr")).to have_count(1)
     expect(page.get_by_text("Alpha application", exact: true)).not_to be_visible
     expect(page.get_by_text("Zulu application", exact: true)).to be_visible

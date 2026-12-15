@@ -97,6 +97,53 @@ RSpec.describe "AppropriateBodies::Authorizations::RevocationRequests", type: :r
     end
   end
 
+  describe "GET /appropriate-body/authorizations/:authorization_id/revocation_request/confirmation" do
+    context "when not signed in" do
+      it "redirects to the root page" do
+        get confirmation_ab_authorization_revocation_request_path(authorization)
+
+        expect(response).to redirect_to(root_url)
+      end
+    end
+
+    context "when signed in as a school user" do
+      before { sign_in_as(:school_user, school: FactoryBot.create(:school)) }
+
+      it "does not allow access" do
+        get confirmation_ab_authorization_revocation_request_path(authorization)
+
+        expect(response).to have_http_status(:unauthorized)
+      end
+    end
+
+    context "when signed in as an appropriate body user" do
+      before { sign_in_as(:appropriate_body_user, appropriate_body:) }
+
+      context "when the authorization has been revoked" do
+        let(:authorization) do
+          FactoryBot.create(:api_oauth_authorization,
+                            :revoked,
+                            appropriate_body_period: appropriate_body,
+                            client:)
+        end
+
+        it "renders the completion page" do
+          get confirmation_ab_authorization_revocation_request_path(authorization)
+
+          expect(response).to be_successful
+          expect(response.body).to include("Access to send data to DfE removed")
+          expect(Capybara.string(response.body)).to have_link("Return to Manage data access", href: ab_authorizations_path)
+        end
+      end
+
+      it "redirects to Manage data access if the authorization has not been revoked" do
+        get confirmation_ab_authorization_revocation_request_path(authorization)
+
+        expect(response).to redirect_to(ab_authorizations_path)
+      end
+    end
+  end
+
   describe "DELETE /appropriate-body/authorizations/:authorization_id/revocation_request" do
     context "when not signed in" do
       it "redirects to the root page" do
@@ -125,8 +172,7 @@ RSpec.describe "AppropriateBodies::Authorizations::RevocationRequests", type: :r
         it "revokes the authorization when confirmed" do
           delete ab_authorization_revocation_request_path(authorization), params: { confirmed: true }
 
-          expect(response).to redirect_to(ab_authorizations_path)
-          expect(flash[:notice]).to eq("Access successfully revoked.")
+          expect(response).to redirect_to(confirmation_ab_authorization_revocation_request_path(authorization))
           expect(authorization.reload).to be_revoked
         end
       end
@@ -148,11 +194,12 @@ RSpec.describe "AppropriateBodies::Authorizations::RevocationRequests", type: :r
                             client:)
         end
 
-        it "shows a failure message" do
+        it "renders the confirmation page with an error" do
           delete ab_authorization_revocation_request_path(authorization), params: { confirmed: true }
 
-          expect(response).to redirect_to(ab_authorizations_path)
-          expect(flash[:alert]).to eq("Failed to revoke access.")
+          expect(response).to have_http_status(:unprocessable_content)
+          expect(response.body).to include("Error removing access.")
+          expect(Capybara.string(response.body)).to have_css(".govuk-error-summary")
         end
       end
 
@@ -164,11 +211,12 @@ RSpec.describe "AppropriateBodies::Authorizations::RevocationRequests", type: :r
                             client:)
         end
 
-        it "shows a failure message" do
+        it "renders the confirmation page with an error" do
           delete ab_authorization_revocation_request_path(authorization), params: { confirmed: true }
 
-          expect(response).to redirect_to(ab_authorizations_path)
-          expect(flash[:alert]).to eq("Failed to revoke access.")
+          expect(response).to have_http_status(:unprocessable_content)
+          expect(response.body).to include("Error removing access.")
+          expect(Capybara.string(response.body)).to have_css(".govuk-error-summary")
         end
       end
 
@@ -181,11 +229,12 @@ RSpec.describe "AppropriateBodies::Authorizations::RevocationRequests", type: :r
             end
         end
 
-        it "handles the authorization becoming inactive after lookup" do
+        it "renders the confirmation page with an error if the authorization becomes inactive after lookup" do
           delete ab_authorization_revocation_request_path(authorization), params: { confirmed: true }
 
-          expect(response).to redirect_to(ab_authorizations_path)
-          expect(flash[:alert]).to eq("Failed to revoke access.")
+          expect(response).to have_http_status(:unprocessable_content)
+          expect(response.body).to include("Error removing access.")
+          expect(Capybara.string(response.body)).to have_css(".govuk-error-summary")
           expect(authorization.reload).to be_revoked
         end
       end

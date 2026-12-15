@@ -33,7 +33,8 @@ namespace :appropriate_bodies, path: "appropriate-body", as: :ab do
 
   resources :authorizations, only: :index do
     resource :revocation_request, only: :destroy, module: :authorizations do
-      get :confirm, on: :collection
+      get :confirm
+      get :confirmation
     end
   end
 
