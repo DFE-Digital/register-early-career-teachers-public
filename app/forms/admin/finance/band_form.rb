@@ -42,10 +42,8 @@ module Admin
           fee_per_declaration:,
           output_fee_percentage:
         ).create!
+
         true
-      rescue ActiveRecord::RecordInvalid => e
-        errors.merge!(e.record.errors)
-        false
       end
 
     private
