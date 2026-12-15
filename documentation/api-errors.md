@@ -127,8 +127,8 @@
 | --- | --- | --- |
 | lead_provider_id | The '#/lead_provider_id' you have entered is invalid. | When the `lead_provider` does not exist. |
 | teacher_api_id | The '#/teacher_api_id' is already active. | When teacher training period is active/ongoing. |
-| teacher_api_id | The teacher is no longer at the school. Please contact the induction tutor to resolve. | When at school period is finished. |
-| teacher_api_id | The teacher is no longer at the school. Please contact the induction tutor to resolve. | When the school period finishes today, but the training period finished before today. |
+| teacher_api_id | The teacher is recorded as having left the school. Ask the school's induction tutor to register them again. | When at school period is finished. |
+| teacher_api_id | The teacher is recorded as having left the school. Ask the school's induction tutor to register them again. | When the school period finishes today, but the training period finished before today. |
 | teacher_api_id | This teacher cannot be resumed because they are already active with another provider. | When there is another active/ongoing training period for the school period at a different lead provider. |
 | teacher_api_id | This teacher cannot be resumed because they are already active with another provider. | When there is another active/ongoing training period that finishes in the future for the school period at a different lead provider. |
 | teacher_api_id | You cannot resume a teacher on the same day they were withdrawn or deferred. Resume them tomorrow or later. | When training period has finished today. |
