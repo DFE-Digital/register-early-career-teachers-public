@@ -15,13 +15,22 @@ describe Schools::Mentors::ChangeLeadProviderWizard::Steps::ConfirmationStep, ty
   end
   let(:school) { FactoryBot.create(:school) }
   let(:mentor_at_school_period) { FactoryBot.create(:mentor_at_school_period, :unfinished, school:) }
-  let!(:training_period) { FactoryBot.create(:training_period, :for_mentor, :unfinished, mentor_at_school_period:, started_on: Time.zone.today) }
-
-  let(:lead_provider) { training_period.lead_provider }
 
   describe "#new_lead_provider_name" do
-    it "returns the mentor's lead provider" do
-      expect(current_step.new_lead_provider_name).to eq(lead_provider.name)
+    context "when the training period has a school partnership" do
+      let!(:training_period) { FactoryBot.create(:training_period, :for_mentor, :unfinished, mentor_at_school_period:, started_on: Time.zone.today) }
+
+      it "returns the partnership's lead provider" do
+        expect(current_step.new_lead_provider_name).to eq(training_period.lead_provider.name)
+      end
+    end
+
+    context "when the training period has only an expression of interest" do
+      let!(:training_period) { FactoryBot.create(:training_period, :for_mentor, :unfinished, :with_only_expression_of_interest, mentor_at_school_period:, started_on: Time.zone.today) }
+
+      it "returns the expression of interest's lead provider" do
+        expect(current_step.new_lead_provider_name).to eq(training_period.expression_of_interest.lead_provider.name)
+      end
     end
   end
 end

@@ -8,6 +8,7 @@ module Schools
       before_action :set_mentor_at_school_period
       before_action :reset_store_on_entry, only: :new
       before_action :initialize_wizard
+      before_action :reject_incomplete_check_answers, only: :create, if: -> { current_step == :check_answers }
       before_action :check_allowed_step
 
       def new
@@ -28,11 +29,27 @@ module Schools
         @mentor_at_school_period = @school.mentor_at_school_periods.find(params[:mentor_id])
       end
 
-      def state_store
-        @state_store ||= ChangeLeadProviderWizard::StateStore.new(
-          repository: DfE::Wizard::Repository::Session.new(session:, key: form_key),
-          mentor_at_school_period: @mentor_at_school_period
-        )
+      def check_allowed_step
+        if @wizard.lead_provider_changed?
+          return if current_step == :confirmation
+
+          return redirect_to @wizard.resolve_step_path(:confirmation)
+        end
+
+        return redirect_to @wizard.furthest_valid_step_path unless @wizard.valid_path_to_current_step?
+
+        redirect_to @wizard.resolve_step_path(:check_answers) if current_step == :confirmation
+      end
+
+      def reject_incomplete_check_answers
+        return if @wizard.lead_provider_id.present?
+
+        redirect_to @wizard.resolve_step_path(@wizard.root_step),
+                    flash: { error: WizardStoreRescuable::EMPTY_STORE_FLASH_MESSAGE }
+      end
+
+      def store
+        @store ||= DfE::Wizard::Repository::Session.new(session:, key: form_key)
       end
 
       def form_key
@@ -44,33 +61,25 @@ module Schools
       end
 
       def initialize_wizard
-        @wizard = ChangeLeadProviderWizard::Wizard.new(current_step:, current_step_params: params, state_store:)
+        @wizard = wizard_class.new(
+          current_step:,
+          current_step_params: params,
+          state_store: ChangeLeadProviderWizard::StateStore.new(
+            repository: store,
+            mentor_at_school_period: @mentor_at_school_period
+          )
+        )
       end
 
-      def check_allowed_step
-        if state_store.lead_provider_changed?
-          return if current_step == :confirmation && request.get?
-
-          return redirect_to @wizard.resolve_step_path(:confirmation)
-        end
-
-        if @wizard.valid_path_to_current_step?
-          redirect_to @wizard.resolve_step_path(:check_answers) if current_step == :confirmation
-          return
-        end
-
-        if request.post? && current_step == :check_answers && state_store.lead_provider_id.blank?
-          flash[:error] = WizardStoreRescuable::EMPTY_STORE_FLASH_MESSAGE
-        end
-
-        redirect_to @wizard.resolve_step_path(:edit)
+      def wizard_class
+        ChangeLeadProviderWizard::Wizard
       end
 
       def reset_store_on_entry
         return unless current_step == :edit
         return if request.referer.to_s.include?("/change-lead-provider/")
 
-        state_store.clear
+        store.clear
       end
     end
   end

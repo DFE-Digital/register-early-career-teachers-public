@@ -31,12 +31,21 @@ module Schools::Mentors::ChangeLeadProviderWizard
       end
     end
 
-    def author = Current.user
+    delegate :mentor_at_school_period, :lead_provider_changed?, :lead_provider_id, to: :state_store
 
     def teacher_full_name
       ::Teachers::Name.new(mentor_at_school_period.teacher).full_name
     end
 
-    delegate :mentor_at_school_period, to: :state_store
+    def furthest_valid_step_path
+      step_id = root_step
+      while valid?(step_id) && (next_step_id = steps_processor.next_step(step_id))
+        step_id = next_step_id
+      end
+
+      resolve_step_path(step_id)
+    end
+
+    def author = Current.user
   end
 end

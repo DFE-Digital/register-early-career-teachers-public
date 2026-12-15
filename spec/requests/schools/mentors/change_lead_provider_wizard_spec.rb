@@ -64,42 +64,46 @@ describe "Schools::Mentors::ChangeLeadProviderWizard Requests" do
         end
       end
 
-      it "redirects to edit when check answers is opened without a selection" do
-        get path_for_step("check-answers")
+      context "when a step is opened out of order" do
+        it "redirects to edit when check answers is opened without a selection" do
+          get path_for_step("check-answers")
 
-        expect(response).to redirect_to(path_for_step("edit"))
+          expect(response).to redirect_to(path_for_step("edit"))
+        end
+
+        it "redirects to edit when confirmation is opened without a selection" do
+          get path_for_step("confirmation")
+
+          expect(response).to redirect_to(path_for_step("edit"))
+        end
+
+        it "redirects to check answers, keeping the selection, when confirmation is opened before confirming" do
+          post path_for_step("edit"), params: { edit: { lead_provider_id: new_lead_provider.id } }
+          get path_for_step("confirmation")
+
+          expect(response).to redirect_to(path_for_step("check-answers"))
+
+          follow_redirect!
+
+          expect(response).to have_http_status(:ok)
+          expect(response.body).to include(new_lead_provider.name)
+        end
       end
 
-      it "redirects to edit when confirmation is opened without a selection" do
-        get path_for_step("confirmation")
+      context "when returning to edit" do
+        it "retains the selection when going back and clears it when starting again" do
+          FactoryBot.create(:framework_agreement, contract_period:, lead_provider: new_lead_provider)
+          post path_for_step("edit"), params: { edit: { lead_provider_id: new_lead_provider.id } }
 
-        expect(response).to redirect_to(path_for_step("edit"))
-      end
+          get path_for_step("edit"), headers: { "HTTP_REFERER" => path_for_step("check-answers") }
 
-      it "redirects to check answers, keeping the selection, when confirmation is opened before confirming" do
-        post path_for_step("edit"), params: { edit: { lead_provider_id: new_lead_provider.id } }
-        get path_for_step("confirmation")
+          selector = "input[name='edit[lead_provider_id]'][value='#{new_lead_provider.id}'][checked]"
+          expect(response.parsed_body.at_css(selector)).to be_present
 
-        expect(response).to redirect_to(path_for_step("check-answers"))
+          get path_for_step("edit"), headers: { "HTTP_REFERER" => schools_mentor_path(mentor_at_school_period) }
 
-        follow_redirect!
-
-        expect(response).to have_http_status(:ok)
-        expect(response.body).to include(new_lead_provider.name)
-      end
-
-      it "retains the selection when going back and clears it when starting again" do
-        FactoryBot.create(:framework_agreement, contract_period:, lead_provider: new_lead_provider)
-        post path_for_step("edit"), params: { edit: { lead_provider_id: new_lead_provider.id } }
-
-        get path_for_step("edit"), headers: { "HTTP_REFERER" => path_for_step("check-answers") }
-
-        selector = "input[name='edit[lead_provider_id]'][value='#{new_lead_provider.id}'][checked]"
-        expect(response.parsed_body.at_css(selector)).to be_present
-
-        get path_for_step("edit"), headers: { "HTTP_REFERER" => schools_mentor_path(mentor_at_school_period) }
-
-        expect(response.parsed_body.at_css(selector)).to be_nil
+          expect(response.parsed_body.at_css(selector)).to be_nil
+        end
       end
     end
   end
@@ -311,23 +315,27 @@ describe "Schools::Mentors::ChangeLeadProviderWizard Requests" do
         end
       end
 
-      it "shows the unsaved changes message when check answers is submitted without a selection" do
-        post path_for_step("check-answers")
+      context "when check answers is submitted without a selection" do
+        it "redirects to edit with the unsaved changes message" do
+          post path_for_step("check-answers")
 
-        expect(response).to redirect_to(path_for_step("edit"))
-        expect(flash[:error]).to eq(WizardStoreRescuable::EMPTY_STORE_FLASH_MESSAGE)
+          expect(response).to redirect_to(path_for_step("edit"))
+          expect(flash[:error]).to eq(WizardStoreRescuable::EMPTY_STORE_FLASH_MESSAGE)
+        end
       end
 
-      it "keeps the selection separate for each mentor" do
-        other_mentor = FactoryBot.create(:mentor_at_school_period, :unfinished, school:)
-        subject
+      context "when two mentors are being changed" do
+        it "keeps the selection separate for each mentor" do
+          other_mentor = FactoryBot.create(:mentor_at_school_period, :unfinished, school:)
+          subject
 
-        other_edit_path = schools_mentors_change_lead_provider_wizard_edit_path(other_mentor)
-        post schools_mentors_change_lead_provider_wizard_check_answers_path(other_mentor)
+          other_edit_path = schools_mentors_change_lead_provider_wizard_edit_path(other_mentor)
+          post schools_mentors_change_lead_provider_wizard_check_answers_path(other_mentor)
 
-        expect(response).to redirect_to(other_edit_path)
-        get path_for_step("check-answers")
-        expect(response).to have_http_status(:ok)
+          expect(response).to redirect_to(other_edit_path)
+          get path_for_step("check-answers")
+          expect(response).to have_http_status(:ok)
+        end
       end
     end
   end
