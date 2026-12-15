@@ -64,11 +64,11 @@ RSpec.describe APIInductionSeedData::Replant do
     end
 
     it "restores the queue adapter when seeding fails" do
-      original = ActiveJob::Base.queue_adapter
+      original = ActiveJob::Base.current_queue_adapter
       allow(Kernel).to receive(:load).and_raise("boom")
 
       expect { service.call }.to raise_error("boom")
-      expect(ActiveJob::Base.queue_adapter).to eq(original)
+      expect(ActiveJob::Base.current_queue_adapter).to eq(original)
     end
 
     it "logs through the supplied logger" do
