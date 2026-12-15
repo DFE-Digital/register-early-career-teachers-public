@@ -46,6 +46,7 @@ COPY . .
 # Precompile assets
 RUN RAILS_ENV=production SECRET_KEY_BASE=required-to-run-but-not-used \
     GOVUK_NOTIFY_API_KEY=TestKey \
+    GOVUK_NOTIFY_TEMPLATE_ID=00000000-0000-0000-0000-000000000000 \
     REDIS_CACHE_URL=redis://127.0.0.1:6379 \
     bundle exec rails assets:precompile
 

@@ -11,6 +11,10 @@ RSpec.describe OTPMailer, type: :mailer do
       expect(mail.to).to eq([recipient_email])
     end
 
+    it "uses the configured Notify template" do
+      expect(mail.template_id).to eq(ENV.fetch("GOVUK_NOTIFY_TEMPLATE_ID"))
+    end
+
     it "renders the body" do
       expect(mail.body.encoded).to include recipient_name
       expect(mail.body.encoded).to include code
