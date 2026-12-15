@@ -59,8 +59,16 @@ private
 
   def errors_by_service
     errors
+      .map { |error|
+        mapped_error = mapper.map_error(title: error[:attribute], detail: error[:message])
+        error.merge(attribute: mapped_error[:title], message: mapped_error[:detail])
+      }
       .sort_by { [it[:service].name, *it.values_at(*COLUMNS)] }
       .group_by { it[:service] }
+  end
+
+  def mapper
+    @mapper ||= API::Errors::Mapper.new
   end
 
   def service_heading(service)
