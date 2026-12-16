@@ -17,10 +17,11 @@ RSpec.describe "Training ECT mentorships endpoint", openapi_spec: "training/v4/s
     identified_as "getECTMentorships"
     secured_by :bearer
 
-    parameter name: :teacher_identifier, in: :path, type: :string, format: :uuid, required: true,
-              description: "The ECT's teacher identifier."
-    parameter name: :mentor_teacher_identifier, in: :query, type: :string, format: :uuid, required: false,
-              description: "Filter by the mentor's teacher identifier."
+    teacher_identifier_parameter in: :path, required: true, description: "The ECT's teacher identifier."
+
+    teacher_identifier_parameter name: :mentor_teacher_identifier, in: :query, required: false,
+                                 description: "Filter by the mentor's teacher identifier."
+
     parameter name: :updated_since, in: :query, type: :string, format: :"date-time", required: false,
               description: "Filter by mentorships that have been updated since the provided date.",
               example: "2026-09-16T17:02:16Z"

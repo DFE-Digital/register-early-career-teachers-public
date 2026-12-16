@@ -141,6 +141,27 @@ describe Event do
             expect(framework_agreement.events.for_mentee_teacher_identifier(api_id)).to contain_exactly(event)
           end
         end
+
+        it "filters by the TRN stored in the payload, excluding missing or different TRNs" do
+          mentor_trn = "1234567"
+          mentee_trn = "7654321"
+          mentor_event = FactoryBot.create(:event, **event_attributes, metadata: { payload: { mentor_trn:, mentee_trn: "9000000" } })
+          mentee_event = FactoryBot.create(:event, **event_attributes, metadata: { payload: { mentor_id: "9000001", mentee_trn: } })
+          FactoryBot.create(:event, **event_attributes, metadata: {})
+
+          expect(framework_agreement.events.for_mentor_teacher_identifier(mentor_trn)).to contain_exactly(mentor_event)
+          expect(framework_agreement.events.for_mentee_teacher_identifier(mentee_trn)).to contain_exactly(mentee_event)
+        end
+
+        it "ignores blank TRNs" do
+          event = FactoryBot.create(:event, **event_attributes)
+          FactoryBot.create(:event, **event_attributes, framework_agreement: FactoryBot.create(:framework_agreement))
+
+          [nil, "", " "].each do |trn|
+            expect(framework_agreement.events.for_mentor_teacher_identifier(trn)).to contain_exactly(event)
+            expect(framework_agreement.events.for_mentee_teacher_identifier(trn)).to contain_exactly(event)
+          end
+        end
       end
     end
   end
