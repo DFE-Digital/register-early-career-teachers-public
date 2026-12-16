@@ -61,7 +61,7 @@ RSpec.describe API::Teachers::Resume, type: :model do
             let(:at_school_period) { FactoryBot.create(:"#{trainee_type}_at_school_period", :unfinished, started_on: 2.months.ago, finished_on: 1.month.ago) }
 
             it { is_expected.to have_one_error_per_attribute }
-            it { is_expected.to have_api_error(:teacher_api_id, "The teacher is no longer at the school. Please contact the induction tutor to resolve.") }
+            it { is_expected.to have_api_error(:teacher_api_id, "The teacher is recorded as having left the school. Ask the school's induction tutor to register them again.") }
           end
 
           context "when the school period finishes today, but the training period finished before today" do
@@ -69,7 +69,7 @@ RSpec.describe API::Teachers::Resume, type: :model do
             let(:at_school_period) { FactoryBot.create(:"#{trainee_type}_at_school_period", :unfinished, started_on: 2.months.ago, finished_on: Date.current) }
 
             it { is_expected.to have_one_error_per_attribute }
-            it { is_expected.to have_api_error(:teacher_api_id, "The teacher is no longer at the school. Please contact the induction tutor to resolve.") }
+            it { is_expected.to have_api_error(:teacher_api_id, "The teacher is recorded as having left the school. Ask the school's induction tutor to register them again.") }
           end
 
           context "when the school period finishes tomorrow" do

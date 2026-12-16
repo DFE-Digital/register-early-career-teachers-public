@@ -33,7 +33,7 @@ module API::Teachers
       return errors.add(:teacher_api_id, "This teacher cannot be resumed because they are already active with another provider.") if unfinished_training_with_a_different_provider?
       return errors.add(:teacher_api_id, "You cannot resume a teacher on the same day they were withdrawn or deferred. Resume them tomorrow or later.") if training_period&.finished_on&.today?
 
-      errors.add(:teacher_api_id, "The teacher is no longer at the school. Please contact the induction tutor to resolve.") if school_period&.finished?
+      errors.add(:teacher_api_id, "The teacher is recorded as having left the school. Ask the school's induction tutor to register them again.") if school_period&.finished?
     end
 
     def unfinished_training_with_a_different_provider?
