@@ -34,7 +34,7 @@
   The new provider will confirm the delivery partner they’re working with.
 </p>
 
-<%= form_with model: @wizard.current_step, url: @wizard.current_step_path do |form| %>
+<%= form_with model: @wizard.current_step, url: @wizard.current_step_path, scope: @wizard.current_step_name do |form| %>
   <%= content_for(:error_summary) { form.govuk_error_summary } %>
 
   <%= form.govuk_collection_radio_buttons(
