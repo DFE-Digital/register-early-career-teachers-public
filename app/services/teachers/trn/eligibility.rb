@@ -1,12 +1,29 @@
 module Teachers
   module TRN
     class Eligibility
+      class DuplicateDeclarationsError < StandardError; end
+
       def initialize(teacher:, new_trn: nil)
         @teacher = teacher
         @new_trn = new_trn
       end
 
       def can_be_merged?
+        merge_preconditions_met? && !duplicate_declarations?
+      end
+
+      def merge_blocked_by_duplicate_declarations?
+        merge_preconditions_met? && duplicate_declarations?
+      end
+
+      def can_be_replaced?
+        trn_correction_requested? &&
+          destination.nil? &&
+          source_and_destination_are_different? &&
+          !another_teacher_redirected_to_destination?
+      end
+
+      def merge_preconditions_met?
         trn_correction_requested? &&
           destination.present? &&
           source_and_destination_are_different? &&
@@ -16,11 +33,13 @@ module Teachers
           provider_led_training_periods_have_same_contract_period?(:ect_training_periods)
       end
 
-      def can_be_replaced?
-        trn_correction_requested? &&
-          destination.nil? &&
-          source_and_destination_are_different? &&
-          !another_teacher_redirected_to_destination?
+      def duplicate_declarations?
+        %i[ect_declarations mentor_declarations].any? do |association|
+          declarations = teacher.public_send(association).billable_or_changeable +
+            destination.public_send(association).billable_or_changeable
+
+          declarations.group_by(&:declaration_type).values.any?(&:many?)
+        end
       end
 
     private

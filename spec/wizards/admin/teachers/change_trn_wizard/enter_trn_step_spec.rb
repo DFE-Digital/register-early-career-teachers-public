@@ -196,7 +196,9 @@ RSpec.describe Admin::Teachers::ChangeTRNWizard::EnterTRNStep do
       end
 
       context "when the records cannot be merged" do
-        before { allow(wizard).to receive(:ineligible_for_merge?).and_return(true) }
+        before do
+          allow(wizard).to receive_messages(ineligible_for_merge?: true, raise_if_duplicate_declarations!: nil)
+        end
 
         it "continues to the cannot use TRN page" do
           step.save!

@@ -146,6 +146,7 @@ RSpec.describe Teachers::TRN::Merge do
   let(:overlapping_period_finished_on) { Date.new(2025, 7, 30) }
 
   let(:eligibility) { double(can_be_merged?: true) }
+
   let(:new_trn) { destination.trn }
 
   before do
@@ -297,6 +298,58 @@ RSpec.describe Teachers::TRN::Merge do
         expect(ECTAtSchoolPeriods::Finish).not_to receive(:new)
 
         merge!
+      end
+    end
+
+    context "when both teachers have an ECT declaration of the same type" do
+      let(:destination_declaration_status) { :no_payment }
+      let!(:destination_ect_declaration) do
+        FactoryBot.create(
+          :declaration,
+          destination_declaration_status,
+          declaration_type: ect_declaration.declaration_type,
+          training_period: destination_ect_training_period
+        )
+      end
+
+      let(:eligibility) do
+        Teachers::TRN::Eligibility.new(teacher:, new_trn:)
+      end
+
+      it "blocks the merge when ECT declarations are duplicated on non-overlapping periods" do
+        expect(merge!).to be_nil
+
+        expect(ect_declaration.reload.teacher).to eq(teacher)
+        expect(destination_ect_declaration.reload.teacher).to eq(destination)
+      end
+
+      context "when the school periods overlap" do
+        let(:second_period_started_on) { Date.new(2025, 3, 1) }
+
+        it "blocks the merge and allows a retry after one declaration is voided" do
+          expect(service.merge!).to be_nil
+
+          expect(ect_declaration.reload.teacher).to eq(teacher)
+          expect(destination_ect_declaration.reload.teacher).to eq(destination)
+
+          destination_ect_declaration.mark_as_voided!
+          service.merge!
+
+          expect(destination.reload.ect_declarations).to contain_exactly(ect_declaration, destination_ect_declaration)
+          expect(destination_ect_declaration.reload).to be_payment_status_voided
+        end
+      end
+
+      %i[awaiting_clawback clawed_back].each do |status|
+        context "when the destination declaration is #{status}" do
+          let(:destination_declaration_status) { status }
+
+          it "merges the teacher records" do
+            merge!
+
+            expect(destination.ect_declarations).to contain_exactly(ect_declaration, destination_ect_declaration)
+          end
+        end
       end
     end
 

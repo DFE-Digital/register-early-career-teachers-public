@@ -4,7 +4,7 @@ module Admin
       class EnterTRNStep < Step
         attribute :trn, :string
 
-        delegate :merge_proposed?, :ineligible_for_merge?, to: :wizard
+        delegate :merge_proposed?, :ineligible_for_merge?, :raise_if_duplicate_declarations!, to: :wizard
 
         validates :trn,
                   teacher_reference_number: true,
@@ -17,6 +17,7 @@ module Admin
 
         def next_step
           if ineligible_for_merge?
+            raise_if_duplicate_declarations!
             :cannot_use_trn
           elsif merge_proposed?
             :merge_preview
@@ -65,6 +66,7 @@ module Admin
           store.trs_last_name = nil
           store.destination_teacher_id = nil
           store.merge_previewed = nil
+          store.duplicate_declaration_destination_id = nil
         end
 
         def formatted_trn
