@@ -10,6 +10,7 @@ module "domains" {
   host_name           = each.value.origin_hostname
   cached_paths        = try(each.value.cached_paths, [])
   rate_limit_max      = try(var.rate_limit_max, null)
+  rate_limit          = var.rate_limit
   redirect_rules      = try(each.value.redirect_rules, null)
   allow_aks           = var.allow_aks
   block_ip            = var.block_ip

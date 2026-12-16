@@ -8,6 +8,23 @@ variable "rate_limit_max" {
   default = null
 }
 
+variable "rate_limit" {
+  type = list(object({
+    agent          = string
+    priority       = number
+    duration       = number
+    limit          = number
+    operator       = string
+    match_values   = list(string)
+    enabled        = optional(bool)
+    match_variable = optional(string)
+    selector       = optional(string)
+    type           = optional(string)
+    action         = optional(string)
+  }))
+  default = []
+}
+
 variable "allow_aks" {
   type    = bool
   default = false
