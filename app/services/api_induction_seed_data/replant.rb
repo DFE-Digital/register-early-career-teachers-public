@@ -15,41 +15,29 @@ module APIInductionSeedData
       raise "Only available for non-production environments" if Rails.env.production?
 
       load_support_files
-      with_inline_jobs { replant }
-      Metadata::Manager.refresh_all_metadata!(async: false, track_changes: false)
+
+      SemanticLogger.silence(:warn) do
+        log "🪴 replanting #{@seed[:file]}"
+        replant
+        log "🚜 replanting complete 🌱🌱🌱"
+      end
     end
 
   private
 
     def replant
-      SemanticLogger.silence(:warn) do
-        DeclarativeUpdates.skip(:metadata) do
-          log "🪴 replanting #{@seed[:file]}"
-
-          ApplicationRecord.transaction do
-            if @seed[:search]
-              RemoveInductionSeedData.remove_teachers(search: @seed[:search])
-            else
-              RemoveInductionSeedData.remove_teachers
-            end
-            Kernel.load(@seed[:file], true)
-          end
+      ApplicationRecord.transaction do
+        if @seed[:search]
+          RemoveInductionSeedData.remove_teachers(search: @seed[:search])
+        else
+          RemoveInductionSeedData.remove_teachers
         end
-        log "🚜 replanting complete 🌱🌱🌱"
+        Kernel.load(@seed[:file], true)
       end
     end
 
     def load_support_files
       Rails.root.glob("db/seeds/support/{*.rb,teacher_histories/*.rb,builders/**/*.rb}").each { require(it) }
-    end
-
-    # Restore the adapter so a long-lived worker isn't left inline
-    def with_inline_jobs
-      original = ActiveJob::Base.current_queue_adapter
-      ActiveJob::Base.current_queue_adapter = ActiveJob::QueueAdapters.lookup(:inline).new
-      yield
-    ensure
-      ActiveJob::Base.current_queue_adapter = original
     end
 
     def log(message)

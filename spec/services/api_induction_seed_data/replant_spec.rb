@@ -8,7 +8,6 @@ RSpec.describe APIInductionSeedData::Replant do
     allow(Rails.root).to receive(:glob).and_return([])
     allow(Kernel).to receive(:load)
     allow(RemoveInductionSeedData).to receive(:remove_teachers)
-    allow(Metadata::Manager).to receive(:refresh_all_metadata!)
   end
 
   describe "#initialize" do
@@ -30,7 +29,6 @@ RSpec.describe APIInductionSeedData::Replant do
 
       expect(RemoveInductionSeedData).to have_received(:remove_teachers).with(no_args)
       expect(Kernel).to have_received(:load).with("db/seeds/api/clients.rb", true)
-      expect(Metadata::Manager).to have_received(:refresh_all_metadata!).with(async: false, track_changes: false)
     end
 
     context "with the ECT Manager scope" do
