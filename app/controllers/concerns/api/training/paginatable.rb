@@ -1,10 +1,15 @@
 module API::Training::Paginatable
   extend ActiveSupport::Concern
+  include Pagy::Method
 
 private
 
   def paginate(scope)
-    Pagy::Offset::Countless.new(page:, limit:, headless: true).records(scope)
+    @pagy, records = pagy(:offset, scope, page:, limit:, headless: true)
+
+    response.headers.merge!(@pagy.headers_hash(headers_map:))
+
+    records
   end
 
   def limit
@@ -16,5 +21,14 @@ private
 
   def page
     params[:page] || 1
+  end
+
+  def headers_map
+    {
+      page: false,
+      limit: false,
+      pages: false,
+      count: false,
+    }.freeze
   end
 end
