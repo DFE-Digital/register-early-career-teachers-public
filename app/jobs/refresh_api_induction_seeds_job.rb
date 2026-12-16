@@ -1,6 +1,5 @@
-class RefreshAPIInductionSeedsJob < ApplicationJob
+class RefreshAPIInductionSeedsJob < RecurringJob
   queue_as :api_seeds
-  retry_on StandardError, attempts: 1
 
   def perform(scope = "all")
     return if Rails.env.production?
