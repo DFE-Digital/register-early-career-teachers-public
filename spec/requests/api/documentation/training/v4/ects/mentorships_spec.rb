@@ -34,6 +34,7 @@ RSpec.describe "Training ECT mentorships endpoint", openapi_spec: "training/v4/s
 
     responds_with 200, "Mentorships for this ECT ordered by most recently updated first." do
       schema type: :array, items: API::Training::V4::MentorshipSerializer.openapi_ref
+      with_pagination_headers
     end
 
     responds_with 400, "One or more query parameters are malformed or invalid." do
