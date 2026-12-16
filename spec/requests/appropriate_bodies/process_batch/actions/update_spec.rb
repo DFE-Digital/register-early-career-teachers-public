@@ -44,5 +44,25 @@ RSpec.describe "Appropriate Body bulk actions confirmation", type: :request do
         }.not_to have_enqueued_job(AppropriateBodies::ProcessBatch::ActionJob)
       end
     end
+
+    context "when the batch belongs to another appropriate body" do
+      let(:other_batch) do
+        FactoryBot.create(:pending_induction_submission_batch, :action, :processed,
+                          appropriate_body_period: FactoryBot.create(:appropriate_body_period),
+                          data:,
+                          file_name:)
+      end
+
+      include_context "2 valid actions"
+
+      it "does not complete or enqueue the batch" do
+        expect {
+          put ab_batch_action_path(other_batch)
+        }.not_to have_enqueued_job(AppropriateBodies::ProcessBatch::ActionJob)
+
+        expect(response).to have_http_status(:unauthorized)
+        expect(other_batch.reload).to be_processed
+      end
+    end
   end
 end

@@ -1,12 +1,13 @@
 RSpec.describe "AppropriateBodies::InductionPeriodsController", type: :request do
-  include_context "sign in as non-DfE user"
-
   let(:appropriate_body_period) { FactoryBot.create(:appropriate_body_period) }
+
   let(:teacher) { FactoryBot.create(:teacher, :with_name, trs_qts_awarded_on: 1.year.ago) }
 
   let!(:induction_period) do
     FactoryBot.create(:induction_period, :unfinished, teacher:, appropriate_body_period:, started_on: 9.months.ago)
   end
+
+  before { sign_in_as(:appropriate_body_user, appropriate_body: appropriate_body_period) }
 
   describe "GET /appropriate-body/teachers/:teacher_id/induction-periods/:id/edit" do
     it "returns success" do
@@ -17,13 +18,36 @@ RSpec.describe "AppropriateBodies::InductionPeriodsController", type: :request d
     end
   end
 
+  context "when the induction period belongs to another appropriate body" do
+    let(:other_appropriate_body_period) { FactoryBot.create(:appropriate_body_period) }
+    let!(:other_induction_period) do
+      FactoryBot.create(:induction_period, :unfinished, appropriate_body_period: other_appropriate_body_period, started_on: 9.months.ago)
+    end
+
+    it "cannot edit it" do
+      get edit_ab_teacher_induction_period_path(other_induction_period.teacher, other_induction_period)
+
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "cannot update it or reassign it" do
+      expect {
+        patch(
+          ab_teacher_induction_period_path(other_induction_period.teacher, other_induction_period),
+          params: { induction_period: { started_on: 5.months.ago.to_date, appropriate_body_period_id: appropriate_body_period.id } }
+        )
+      }.not_to(change { other_induction_period.reload.attributes })
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
   describe "PATCH /appropriate-body/teachers/:teacher_id/induction-periods/:id" do
     let(:params) do
       {
         induction_period: {
           started_on:,
-          induction_programme:,
-          appropriate_body_period_id: appropriate_body_period.id
+          induction_programme:
         }
       }
     end
@@ -68,8 +92,7 @@ RSpec.describe "AppropriateBodies::InductionPeriodsController", type: :request d
           {
             induction_period: {
               started_on:,
-              training_programme:,
-              appropriate_body_period_id: appropriate_body_period.id
+              training_programme:
             }
           }
         end
