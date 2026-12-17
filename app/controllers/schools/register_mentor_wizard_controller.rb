@@ -12,7 +12,7 @@ module Schools
     WIZARD_CLASS = Schools::RegisterMentorWizard::Wizard.freeze
 
     def start
-      @ect = ECTAtSchoolPeriod.find(params.expect(:ect_id))
+      @ect = find_ect_at_school(params.expect(:ect_id))
       session[:register_mentor_for_ect_id] = @ect.id
       @ect_name = Teachers::Name.new(@ect.teacher).full_name
       @new_mentor_requested = params[:new_mentor_requested]
@@ -37,12 +37,16 @@ module Schools
         current_step:,
         author: current_user,
         step_params: params,
-        ect_id: session[:register_mentor_for_ect_id],
+        ect_id: find_ect_at_school(session[:register_mentor_for_ect_id]).id,
         store:
       )
       @ect_name = Teachers::Name.new(@wizard.ect.teacher).full_name
       @mentor = @wizard.mentor
       @decorated_mentor = Schools::DecoratedMentor.new(@mentor) if @mentor.present?
+    end
+
+    def find_ect_at_school(ect_id)
+      Schools::FindECTAtSchoolPeriod.new(school: @school, ect_at_school_period_id: ect_id).find
     end
 
     def check_allowed_step
