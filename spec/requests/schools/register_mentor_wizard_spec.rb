@@ -19,6 +19,31 @@ describe "Schools::RegisterMentorWizardController" do
     it_behaves_like "a route blocked when the registration window is closed"
   end
 
+  describe "GET #start" do
+    subject { get schools_register_mentor_wizard_start_path(ect_id: ect_at_school_period.id) }
+
+    before { sign_in_as(:school_user, school:, method: :dfe_sign_in) }
+
+    context "when the ECT is at the signed in school" do
+      let(:ect_at_school_period) { FactoryBot.create(:ect_at_school_period, :unfinished, school:) }
+
+      it "renders the start page" do
+        subject
+        expect(response).to have_http_status(:ok)
+      end
+    end
+
+    context "when the ECT is at another school" do
+      let(:ect_at_school_period) { FactoryBot.create(:ect_at_school_period, :unfinished) }
+
+      it "is not found and does not store the ECT in the session" do
+        subject
+        expect(response).to have_http_status(:not_found)
+        expect(session[:register_mentor_for_ect_id]).to be_nil
+      end
+    end
+  end
+
 private
 
   def path_for_step(step)
