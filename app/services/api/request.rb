@@ -182,7 +182,7 @@ module API
       # @param token [String]
       # @return [API::AnalyticsUser, nil]
       def fetch_bearer_analytics_user(token)
-        lead_provider = ::API::TokenManager.find_lead_provider_api_token(token:)&.lead_provider
+        lead_provider = ::API::Token.lead_provider_tokens.find_by(token:)&.lead_provider
         return ::API::AnalyticsUser.new(lead_provider:) if lead_provider
 
         authorization = ::API::OAuth::Authorization.active.with_token(token).includes(:appropriate_body_period, :client).take
