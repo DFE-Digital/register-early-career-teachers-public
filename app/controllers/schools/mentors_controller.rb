@@ -27,7 +27,7 @@ module Schools
     end
 
     def set_mentor
-      @mentor = MentorAtSchoolPeriod.find(params.expect(:id))
+      @mentor = Schools::FindMentorAtSchoolPeriod.new(school:, mentor_at_school_period_id: params.expect(:id)).find
     end
 
     def set_decorated_mentor
