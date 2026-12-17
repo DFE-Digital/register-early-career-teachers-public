@@ -5,8 +5,13 @@
 author = Events::SystemAuthor.new
 
 Teacher
-  .where(trs_induction_status: "RequiredToComplete")
+  .where(trs_induction_status: %w[RequiredToComplete None])
   .where.not(ect_first_became_eligible_for_training_at: nil)
+  .where.missing(:induction_periods)
+  .joins(:ect_at_school_periods)
+  .joins("LEFT JOIN events ON events.teacher_id = teachers.id AND (events.heading = 'DQT data import rejected' OR events.event_type = 'teacher_trs_deactivated')")
+  .where("events.id is null")
+  .distinct
   .find_each do |teacher|
     ActiveRecord::Base.transaction do
       teacher.ect_first_became_eligible_for_training_at = nil
