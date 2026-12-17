@@ -88,6 +88,8 @@ paths:
               "$ref": "#/components/headers/RateLimit-Remaining"
             RateLimit-Reset:
               "$ref": "#/components/headers/RateLimit-Reset"
+            Link:
+              "$ref": "#/components/headers/Link"
           content:
             application/json:
               schema:
@@ -222,6 +224,8 @@ paths:
               "$ref": "#/components/headers/RateLimit-Remaining"
             RateLimit-Reset:
               "$ref": "#/components/headers/RateLimit-Reset"
+            Link:
+              "$ref": "#/components/headers/Link"
           content:
             application/json:
               schema:
@@ -357,6 +361,8 @@ paths:
               "$ref": "#/components/headers/RateLimit-Remaining"
             RateLimit-Reset:
               "$ref": "#/components/headers/RateLimit-Reset"
+            Link:
+              "$ref": "#/components/headers/Link"
           content:
             application/json:
               schema:
@@ -449,6 +455,11 @@ components:
       schema:
         type: integer
         minimum: 1
+    Link:
+      description: A set of URI references which serve as pagination controls for
+        the client.
+      schema:
+        type: string
   schemas:
     OAuthError:
       description: An OAuth 2.0 error.

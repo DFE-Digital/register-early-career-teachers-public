@@ -85,6 +85,10 @@ module APIDocumentationHelpers
               }
   end
 
+  def with_pagination_headers
+    header "Link", API::PaginationHeaders.openapi_header_ref("Link")
+  end
+
 private
 
   def ensure_required_metadata!
