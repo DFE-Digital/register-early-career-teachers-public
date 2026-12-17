@@ -86,7 +86,7 @@ module APIDocumentationHelpers
   end
 
   def with_pagination_headers
-    header "link", API::PaginationHeaders.openapi_header_ref("link")
+    header "Link", API::PaginationHeaders.openapi_header_ref("Link")
   end
 
 private

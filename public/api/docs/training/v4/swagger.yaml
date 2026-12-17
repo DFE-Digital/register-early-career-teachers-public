@@ -88,8 +88,8 @@ paths:
               "$ref": "#/components/headers/RateLimit-Remaining"
             RateLimit-Reset:
               "$ref": "#/components/headers/RateLimit-Reset"
-            link:
-              "$ref": "#/components/headers/link"
+            Link:
+              "$ref": "#/components/headers/Link"
           content:
             application/json:
               schema:
@@ -224,8 +224,8 @@ paths:
               "$ref": "#/components/headers/RateLimit-Remaining"
             RateLimit-Reset:
               "$ref": "#/components/headers/RateLimit-Reset"
-            link:
-              "$ref": "#/components/headers/link"
+            Link:
+              "$ref": "#/components/headers/Link"
           content:
             application/json:
               schema:
@@ -361,8 +361,8 @@ paths:
               "$ref": "#/components/headers/RateLimit-Remaining"
             RateLimit-Reset:
               "$ref": "#/components/headers/RateLimit-Reset"
-            link:
-              "$ref": "#/components/headers/link"
+            Link:
+              "$ref": "#/components/headers/Link"
           content:
             application/json:
               schema:
@@ -455,7 +455,7 @@ components:
       schema:
         type: integer
         minimum: 1
-    link:
+    Link:
       description: A set of URI references which serve as pagination controls for
         the client.
       schema:

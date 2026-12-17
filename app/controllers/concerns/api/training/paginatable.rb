@@ -7,7 +7,7 @@ private
   def paginate(scope)
     @pagy, records = pagy(:offset, scope, page:, limit:, headless: true)
 
-    response.headers.merge!(@pagy.headers_hash(headers_map:, querify: ->(query) { query[:limit] = @pagy.limit }))
+    response.headers.merge!(@pagy.headers_hash(headers_map: {}, querify: ->(query) { query[:limit] = @pagy.limit }))
 
     records
   end
@@ -21,14 +21,5 @@ private
 
   def page
     params[:page] || 1
-  end
-
-  def headers_map
-    {
-      page: false,
-      limit: false,
-      pages: false,
-      count: false,
-    }.freeze
   end
 end
