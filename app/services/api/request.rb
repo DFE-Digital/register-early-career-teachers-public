@@ -57,9 +57,12 @@ module API
         return if path_excluded?(request)
 
         user = fetch_user(request.session) || fetch_analytics_user(request)
+        data = user.event_data if user.respond_to?(:event_data)
         event = web_request_event(request, ActionDispatch::Response.new(429))
 
-        event.with_user(user) if user
+        event.with_user(user) if user.present?
+        event.with_data(data:) if data.present?
+
         DfE::Analytics::SendEvents.do([event.as_json])
       end
 
@@ -100,6 +103,7 @@ module API
 
         event.with_user(analytics_user)
         event.with_data(data:) if data.present?
+
         DfE::Analytics::SendEvents.do([event.as_json])
       end
 

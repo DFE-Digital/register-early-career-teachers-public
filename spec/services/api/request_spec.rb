@@ -206,11 +206,12 @@ RSpec.describe API::Request do
   describe ".send_throttled_request" do
     let(:lead_provider) { FactoryBot.create(:lead_provider) }
     let(:token) { API::TokenManager.create_lead_provider_api_token!(lead_provider:).token }
+    let(:http_authorization) { "Bearer #{token}" }
     let(:env) do
       {
         "REQUEST_METHOD" => "GET",
         "PATH_INFO" => "/api/v3/statements",
-        "HTTP_AUTHORIZATION" => "Bearer #{token}",
+        "HTTP_AUTHORIZATION" => http_authorization,
         "rack.session" => {}
       }
     end
@@ -230,6 +231,71 @@ RSpec.describe API::Request do
           "user_id" => lead_provider.id
         }
         expect(DfE::Analytics::SendEvents).to have_received(:do).with(array_including(hash_including(expected_values)))
+      end
+
+      context "when the caller is an appropriate body" do
+        let(:appropriate_body_period) { FactoryBot.create(:appropriate_body_period) }
+        let(:authorization) { FactoryBot.create(:api_oauth_authorization, :with_token, appropriate_body_period:) }
+        let(:http_authorization) { "Bearer #{authorization.token}" }
+
+        it "sends the appropriate body and client in the data" do
+          described_class.send_throttled_request(env)
+
+          expect(DfE::Analytics::SendEvents).to have_received(:do).with(
+            array_including(
+              hash_including(
+                "user_id" => "appropriate-body-#{appropriate_body_period.id}",
+                "data" => array_including(
+                  { "key" => "appropriate_body_id", "value" => [appropriate_body_period.id] },
+                  { "key" => "client_id", "value" => [authorization.client.client_id] }
+                )
+              )
+            )
+          )
+        end
+      end
+
+      context "when the caller is a client" do
+        let(:client) { FactoryBot.create(:api_oauth_client) }
+        let(:http_authorization) do
+          ActionController::HttpAuthentication::Basic.encode_credentials(client.client_id, client.client_secret)
+        end
+
+        it "sends the client in the data" do
+          described_class.send_throttled_request(env)
+
+          expect(DfE::Analytics::SendEvents).to have_received(:do).with(
+            array_including(
+              hash_including(
+                "user_id" => "client-#{client.id}",
+                "data" => array_including(
+                  { "key" => "client_id", "value" => [client.client_id] },
+                  { "key" => "client_name", "value" => [client.name] }
+                )
+              )
+            )
+          )
+        end
+      end
+
+      context "when the secret does not match" do
+        let(:client) { FactoryBot.create(:api_oauth_client) }
+        let(:http_authorization) do
+          ActionController::HttpAuthentication::Basic.encode_credentials(client.client_id, "wrong")
+        end
+
+        it "sends the event without a user" do
+          described_class.send_throttled_request(env)
+
+          expect(DfE::Analytics::SendEvents).to have_received(:do).with(
+            array_including(hash_including("response_status" => 429))
+          ) do |events|
+            event = events.first
+
+            expect(event).not_to have_key("user_id")
+            expect(event).not_to have_key("data")
+          end
+        end
       end
 
       context "when the path is excluded from analytics" do
