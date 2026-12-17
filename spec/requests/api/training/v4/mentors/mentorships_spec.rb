@@ -1,6 +1,4 @@
 RSpec.describe "GET /api/training/v4/mentors/:teacher_identifier/mentorships", type: :request do
-  include MentorshipEventCreator
-
   let(:lead_provider) { framework_agreement.lead_provider }
   let(:api_token) { FactoryBot.create(:api_token, lead_provider:) }
   let(:framework_agreement) { FactoryBot.create(:framework_agreement) }
@@ -16,8 +14,8 @@ RSpec.describe "GET /api/training/v4/mentors/:teacher_identifier/mentorships", t
 
   before do
     mentorship_periods.each do |mentorship_period|
-      create_mentorship_event(mentorship_period, happened_at: timestamp - 1.day)
-      create_mentorship_event(mentorship_period, type: :updated)
+      FactoryBot.create(:api_mentorship_event, mentorship_period:, framework_agreement:, happened_at: timestamp - 1.day)
+      FactoryBot.create(:api_mentorship_event, :updated, mentorship_period:, framework_agreement:, happened_at: timestamp)
     end
   end
 
@@ -58,7 +56,7 @@ RSpec.describe "GET /api/training/v4/mentors/:teacher_identifier/mentorships", t
                                                   year: framework_agreement.contract_period_year + 1, lead_provider:)
     other_mentee = FactoryBot.create(:ect_at_school_period, :unfinished, school: mentor.school, started_on: mentor.started_on)
     other_mentorship_period = FactoryBot.create(:mentorship_period, mentee: other_mentee, mentor:)
-    create_mentorship_event(other_mentorship_period, framework_agreement: other_framework_agreement)
+    FactoryBot.create(:api_mentorship_event, mentorship_period: other_mentorship_period, framework_agreement: other_framework_agreement, happened_at: timestamp)
 
     get "/api/training/v4/mentors/#{teacher.api_id}/mentorships", headers: api_headers(token: api_token.token)
 
@@ -68,7 +66,7 @@ RSpec.describe "GET /api/training/v4/mentors/:teacher_identifier/mentorships", t
 
   it "excludes mentorships recorded for another teacher with the same provider" do
     other_mentorship_period = FactoryBot.create(:mentorship_period)
-    create_mentorship_event(other_mentorship_period, framework_agreement:)
+    FactoryBot.create(:api_mentorship_event, mentorship_period: other_mentorship_period, framework_agreement:, happened_at: timestamp)
 
     get "/api/training/v4/mentors/#{teacher.api_id}/mentorships", headers: api_headers(token: api_token.token)
 
@@ -80,7 +78,7 @@ RSpec.describe "GET /api/training/v4/mentors/:teacher_identifier/mentorships", t
     other_framework_agreement = FactoryBot.create(:framework_agreement, :for_year, year: framework_agreement.contract_period_year)
     other_mentee = FactoryBot.create(:ect_at_school_period, :unfinished, school: mentor.school, started_on: mentor.started_on)
     other_mentorship_period = FactoryBot.create(:mentorship_period, mentee: other_mentee, mentor:)
-    create_mentorship_event(other_mentorship_period, framework_agreement: other_framework_agreement)
+    FactoryBot.create(:api_mentorship_event, mentorship_period: other_mentorship_period, framework_agreement: other_framework_agreement, happened_at: timestamp)
 
     get "/api/training/v4/mentors/#{teacher.api_id}/mentorships", headers: api_headers(token: api_token.token)
 
@@ -89,7 +87,7 @@ RSpec.describe "GET /api/training/v4/mentors/:teacher_identifier/mentorships", t
   end
 
   it "excludes a mentorship when its latest event for the framework agreement is a deletion" do
-    create_mentorship_event(mentorship_periods.first, type: :deleted, happened_at: timestamp + 1.hour)
+    FactoryBot.create(:api_mentorship_event, :deleted, mentorship_period: mentorship_periods.first, framework_agreement:, happened_at: timestamp + 1.hour)
 
     get "/api/training/v4/mentors/#{teacher.api_id}/mentorships", headers: api_headers(token: api_token.token)
 
@@ -98,8 +96,8 @@ RSpec.describe "GET /api/training/v4/mentors/:teacher_identifier/mentorships", t
   end
 
   it "returns a mentorship when a creation follows its deletion" do
-    create_mentorship_event(mentorship_periods.first, type: :deleted, happened_at: timestamp + 1.hour)
-    create_mentorship_event(mentorship_periods.first, happened_at: timestamp + 2.hours)
+    FactoryBot.create(:api_mentorship_event, :deleted, mentorship_period: mentorship_periods.first, framework_agreement:, happened_at: timestamp + 1.hour)
+    FactoryBot.create(:api_mentorship_event, mentorship_period: mentorship_periods.first, framework_agreement:, happened_at: timestamp + 2.hours)
 
     get "/api/training/v4/mentors/#{teacher.api_id}/mentorships", headers: api_headers(token: api_token.token)
 
@@ -128,8 +126,8 @@ RSpec.describe "GET /api/training/v4/mentors/:teacher_identifier/mentorships", t
 
     it "filters by updated_since" do
       updated_since = timestamp + 1.hour
-      create_mentorship_event(mentorship_periods.first, type: :updated, happened_at: updated_since)
-      create_mentorship_event(mentorship_periods.second, happened_at: updated_since + 1.hour)
+      FactoryBot.create(:api_mentorship_event, :updated, mentorship_period: mentorship_periods.first, framework_agreement:, happened_at: updated_since)
+      FactoryBot.create(:api_mentorship_event, mentorship_period: mentorship_periods.second, framework_agreement:, happened_at: updated_since + 1.hour)
 
       get "/api/training/v4/mentors/#{teacher.api_id}/mentorships",
           params: { updated_since: updated_since.iso8601 }, headers: api_headers(token: api_token.token)
@@ -143,7 +141,7 @@ RSpec.describe "GET /api/training/v4/mentors/:teacher_identifier/mentorships", t
     timestamps = [timestamp + 1.hour, timestamp + 5.hours, timestamp + 2.hours]
 
     mentorship_periods.zip(timestamps).each do |mentorship_period, happened_at|
-      create_mentorship_event(mentorship_period, type: :updated, happened_at:)
+      FactoryBot.create(:api_mentorship_event, :updated, mentorship_period:, framework_agreement:, happened_at:)
     end
 
     get "/api/training/v4/mentors/#{teacher.api_id}/mentorships", headers: api_headers(token: api_token.token)
