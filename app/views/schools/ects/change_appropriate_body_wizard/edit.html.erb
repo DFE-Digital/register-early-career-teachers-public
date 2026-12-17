@@ -8,7 +8,9 @@
   We share the ECT’s details with the appropriate body to check the ECT has been registered correctly.
 </p>
 
-<%= form_with model: @wizard.current_step, url: @wizard.current_step_path do |form| %>
+<%= form_with model: @wizard.current_step,
+              url: @wizard.current_step_path,
+              scope: @wizard.current_step_name do |form| %>
   <%= content_for(:error_summary) { form.govuk_error_summary } %>
 
   <% if @wizard.ect_at_school_period.school.independent? %>

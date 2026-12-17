@@ -38,6 +38,18 @@ describe "Schools::ECTs::ChangeAppropriateBodyWizardController" do
         end
       end
 
+      context "when the ECT does not belong to the school" do
+        let(:ect_at_school_period) do
+          FactoryBot.create(:ect_at_school_period)
+        end
+
+        it "returns not found" do
+          subject
+
+          expect(response).to have_http_status(:not_found)
+        end
+      end
+
       context "when the school user is from an independent school" do
         let(:school) { FactoryBot.create(:school, :independent) }
 
@@ -119,6 +131,16 @@ describe "Schools::ECTs::ChangeAppropriateBodyWizardController" do
           subject
 
           expect(response).to have_http_status(:unprocessable_content)
+        end
+      end
+
+      context "when check answers is submitted without a saved selection" do
+        it "redirects to edit without changing the appropriate body" do
+          post path_for_step("check-answers")
+
+          expect(response).to redirect_to(path_for_step("edit"))
+          expect(ect_at_school_period.reload.school_reported_appropriate_body).to eq(current_appropriate_body)
+          expect(Event.where(event_type: "teacher_appropriate_body_changed")).to be_empty
         end
       end
 
