@@ -50,7 +50,7 @@ describe Schools::ECTs::ChangeAppropriateBodyWizard::EditStep do
 
     context "when the AB type is teaching hub" do
       let(:params) { { appropriate_body_id: appropriate_body_period.id.to_s, appropriate_body_type: } }
-      let(:appropriate_body_type) { "teaching_hub" }
+      let(:appropriate_body_type) { "teaching_school_hub" }
 
       it "fetches the AB from the ID given" do
         expect(subject.appropriate_body_id).to eq(appropriate_body_period.id.to_s)
