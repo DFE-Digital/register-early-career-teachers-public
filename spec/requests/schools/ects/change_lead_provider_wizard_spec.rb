@@ -127,6 +127,47 @@ describe "Schools::ECTs::ChangeLeadProviderWizardController" do
           expect(response.body).not_to include(lead_provider.name)
         end
       end
+
+      context "when a step is opened out of order" do
+        it "redirects to edit when check answers is opened without a selection" do
+          get path_for_step("check-answers")
+
+          expect(response).to redirect_to(path_for_step("edit"))
+        end
+
+        it "redirects to edit when confirmation is opened without a selection" do
+          get path_for_step("confirmation")
+
+          expect(response).to redirect_to(path_for_step("edit"))
+        end
+
+        it "redirects to check answers, keeping the selection, when confirmation is opened before confirming" do
+          post path_for_step("edit"), params: { edit: { lead_provider_id: other_lead_provider.id } }
+          get path_for_step("confirmation")
+
+          expect(response).to redirect_to(path_for_step("check-answers"))
+
+          follow_redirect!
+
+          expect(response).to have_http_status(:ok)
+          expect(response.body).to include(other_lead_provider.name)
+        end
+      end
+
+      context "when returning to edit" do
+        it "retains the selection when going back and clears it when starting again" do
+          post path_for_step("edit"), params: { edit: { lead_provider_id: other_lead_provider.id } }
+
+          get path_for_step("edit"), headers: { "HTTP_REFERER" => path_for_step("check-answers") }
+
+          selector = "input[name='edit[lead_provider_id]'][value='#{other_lead_provider.id}'][checked]"
+          expect(response.parsed_body.at_css(selector)).to be_present
+
+          get path_for_step("edit"), headers: { "HTTP_REFERER" => schools_ect_path(ect_at_school_period) }
+
+          expect(response.parsed_body.at_css(selector)).to be_nil
+        end
+      end
     end
   end
 
@@ -276,17 +317,45 @@ describe "Schools::ECTs::ChangeLeadProviderWizardController" do
         end
 
         it "creates an event only after confirmation" do
+          events = Event.where(event_type: "teacher_training_lead_provider_updated")
+
           subject
 
-          expect(Event.where(event_type: "teacher_training_lead_provider_updated")).to be_empty
+          expect(events).to be_empty
           expect(response).to redirect_to(path_for_step("check-answers"))
 
           follow_redirect!
 
-          post path_for_step("check-answers")
-
-          expect(Event.where(event_type: "teacher_training_lead_provider_updated")).to be_present
+          expect { post path_for_step("check-answers") }.to change(events, :count).by(1)
           expect(response).to redirect_to(path_for_step("confirmation"))
+
+          follow_redirect!
+          expect(response).to have_http_status(:ok)
+          expect(response.body).to include(other_lead_provider.name)
+
+          expect { post path_for_step("check-answers") }.not_to change(events, :count)
+          expect(response).to redirect_to(path_for_step("confirmation"))
+        end
+
+        context "when the change has been confirmed" do
+          before do
+            subject
+            post path_for_step("check-answers")
+          end
+
+          it "returns to confirmation when going back to edit" do
+            get path_for_step("edit"), headers: { "HTTP_REFERER" => path_for_step("check-answers") }
+
+            expect(response).to redirect_to(path_for_step("confirmation"))
+          end
+
+          it "allows changing back to the original lead provider from the ECT page" do
+            get path_for_step("edit"), headers: { "HTTP_REFERER" => schools_ect_path(ect_at_school_period) }
+            expect(response).to have_http_status(:ok)
+
+            post path_for_step("edit"), params: { edit: { lead_provider_id: lead_provider.id } }
+            expect(response).to redirect_to(path_for_step("check-answers"))
+          end
         end
       end
 
@@ -357,6 +426,35 @@ describe "Schools::ECTs::ChangeLeadProviderWizardController" do
         it "returns not found for the check-answers post step" do
           post path_for_step("check-answers")
           expect(response).to have_http_status(:not_found)
+        end
+
+        it "returns not found for the confirmation get step" do
+          get path_for_step("confirmation")
+          expect(response).to have_http_status(:not_found)
+        end
+      end
+
+      context "when check answers is submitted without a selection" do
+        it "redirects to edit with the unsaved changes message, changing nothing" do
+          expect { post path_for_step("check-answers") }
+            .not_to change(Event.where(event_type: "teacher_training_lead_provider_updated"), :count)
+
+          expect(response).to redirect_to(path_for_step("edit"))
+          expect(flash[:error]).to eq(WizardStoreRescuable::EMPTY_STORE_FLASH_MESSAGE)
+        end
+      end
+
+      context "when two ECTs are being changed" do
+        it "keeps the selection separate for each ECT" do
+          other_ect = FactoryBot.create(:ect_at_school_period, :unfinished, school:, started_on: contract_period.started_on)
+          FactoryBot.create(:training_period, :unfinished, :for_ect, :provider_led, ect_at_school_period: other_ect, started_on: other_ect.started_on)
+          subject
+
+          post schools_ects_change_lead_provider_wizard_check_answers_path(ect_id: other_ect.id)
+
+          expect(response).to redirect_to(schools_ects_change_lead_provider_wizard_edit_path(ect_id: other_ect.id))
+          get path_for_step("check-answers")
+          expect(response).to have_http_status(:ok)
         end
       end
     end
