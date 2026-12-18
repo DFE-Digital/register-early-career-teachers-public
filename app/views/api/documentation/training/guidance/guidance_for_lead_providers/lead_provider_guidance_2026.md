@@ -15,7 +15,7 @@ We expect to close the 2023 cohort in 2027. We’ll let lead providers know when
 
 Lead providers should continue to do what they’ve been doing for the 2023 and 2024 cohorts. They need to make sure that they can manage 4 open cohorts at one time.
 
-If lead providers continue to train and make declarations for partially trained ECTs or mentors, they need to make sure participants are on an extended schedule. Lead provers will need to move participants onto an extended schedule if they are not already. 
+If lead providers continue to train and make declarations for partially trained ECTs or mentors, they need to make sure participants are on an extended schedule. Lead providers will need to move participants onto an extended schedule if they are not already. 
 
 If lead providers are assigned 2023 participants, they’ll need to partner with the school for the 2023 cohort to be able to train and declare against them.
 
@@ -58,24 +58,33 @@ Where a mentor has this completion reason, lead providers should check their own
 
 A 2021 or 2022 cohort mentor is considered fully trained and not eligible for further training if either they:
 
-* had more than 2 years access to funded training while assigned to one or more ECTs
+* had more than 2 years’ access to funded training while assigned to one or more ECTs
 * were never withdrawn during that time
 
-If a mentor has had fewer than 2 years access to funded training before they were last withdrawn, they may be eligible for additional training. This is dependent on the number of paid declarations.
+If a mentor has had fewer than 2 years’ access to funded training before they were last withdrawn, they may be eligible for additional training. This is dependent on the number of paid declarations.
 
-#### Mentors in the 2021 or 2022 cohorts with no declarations 
+#### Mentors in the 2021 or 2022 cohorts previously registered with a different lead provider
 
-If these mentors have had less than 2 years access to training materials, they’re eligible to restart training under the ECTPM contract from 2025 onwards. 
+A mentor in the 2021 or 2022 cohort may be re-registered with a lead provider, or assigned to one of their ECTs. If the lead provider cannot view the mentor in GET participants, or cannot confirm how many declarations were previously submitted, they should:
 
-If lead providers can confirm this criteria, they can use the API to transfer the mentor into the current cohort and declare against them.
+1. Check that there’s an expression of interest set to ‘true’ in GET schools, and that there’s no existing partnership for that school and cohort in GET partnerships.
+2. Check whether the mentor’s details can be found in GET participants, GET unfunded mentors or GET mentorships.
+3. Contact the DfE product team. They’ll confirm how many declarations the mentor has (none, one, or more than one) and which cohort the mentor will be moved to.
+4. Create a partnership for the relevant school and cohort, if one does not already exist.
 
-#### Mentors in the 2021 or 2022 cohorts with one declaration
+#### Mentors in the 2021 or 2022 cohorts with no declarations who are restarting with the same lead provider
+
+If these mentors have had less than 2 years’ access to training materials, they’re eligible to restart training under the ECTPM contract from 2025 onwards. 
+
+If lead providers can confirm these criteria, they can use the API to transfer the mentor into the current cohort and declare against them.
+
+#### Mentors in the 2021 or 2022 cohorts with one declaration who are restarting with the same lead provider
 
 These mentors should continue to train on either programme in the 2021 or 2022 cohort as applicable. Declarations cannot be submitted over the API and must be submitted manually to contract managers.
 
 Training status can be set back to ‘active’ if needed.
 
-#### Mentors in the 2021 or 2022 cohorts with more than one declaration
+#### Mentors in the 2021 or 2022 cohorts with more than one declaration who are restarting with the same lead provider
 
 These mentors are eligible for a maximum of 3 additional declarations, if this will not exceed 6 paid declarations in total. Lead providers should refer to guidance shared by the contract management team and should check with them if they’re uncertain. 
 
@@ -111,7 +120,7 @@ Some mentor data might be returned with an unpopulated mentor funding end date (
 
 This is because it’s possible 2023 and 2024 cohort mentors without a completion reason may still have met one of the contract management definitions of being a fully trained mentor.
 
-If a lead provider can confirm that a mentor has had more than 2 years access to funded training without having been withdrawn, they are considered fully trained and not eligible for further training.
+If a lead provider can confirm that a mentor has had more than 2 years’ access to funded training without having been withdrawn, they are considered fully trained and not eligible for further training.
 
 Lead providers should check with contract managers if they’re uncertain.  
 
@@ -135,7 +144,7 @@ Lead providers will be able to create partnerships as soon as the cohort opens, 
 
 Schools can also reuse partnerships from any previous cohort where a partnership was in place. Lead providers will not need to create new ones. 
 
-Lead providers can find out more about partnerships in our [create view and update partnership guidance](https://www.register-early-career-teachers.education.gov.uk/api/docs/training/guidance-for-lead-providers/create-view-and-update-partnerships) 
+Lead providers can find out more about partnerships in our [create, view and update partnerships guidance](https://www.register-early-career-teachers.education.gov.uk/api/docs/training/guidance/guidance-for-lead-providers/create-view-and-update-partnerships). 
 
 ### Sharing data with delivery partners
 
