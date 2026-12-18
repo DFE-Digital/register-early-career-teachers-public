@@ -7,6 +7,7 @@ module API
           include API::Training::DateFilterable
           include API::Training::ErrorHandleable
           include API::Training::Paginatable
+          include API::Loggable
 
           self.accept_legacy_lead_provider_api_tokens = true
 

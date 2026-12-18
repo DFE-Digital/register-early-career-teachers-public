@@ -3,6 +3,7 @@ module API
     module V1
       class AppropriateBodiesController < ActionController::API
         include API::OAuth::ClientAuthenticable
+        include API::Loggable
 
         def index
           render json: API::Induction::V1::AppropriateBodySerializer.render(appropriate_bodies)
