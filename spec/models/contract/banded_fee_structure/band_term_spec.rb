@@ -39,7 +39,11 @@ RSpec.describe Contract::BandedFeeStructure::BandTerm, type: :model do
       it "must be present and greater than zero" do
         band_term.fee_per_declaration = nil
         expect(band_term).to be_invalid
-        expect(band_term.errors[:fee_per_declaration]).to eq(["Fee per declaration is required", "Fee per declaration must be a number greater than zero"])
+        expect(band_term.errors[:fee_per_declaration]).to eq(["Fee per declaration is required"])
+
+        band_term.fee_per_declaration = ""
+        expect(band_term).to be_invalid
+        expect(band_term.errors[:fee_per_declaration]).to eq(["Fee per declaration is required"])
 
         band_term.fee_per_declaration = "foo"
         expect(band_term).to be_invalid

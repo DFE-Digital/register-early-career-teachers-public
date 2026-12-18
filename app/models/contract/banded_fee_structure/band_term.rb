@@ -19,7 +19,7 @@ class Contract::BandedFeeStructure::BandTerm < ApplicationRecord
   validates :output_fee_percentage,
             presence: { message: "Output fee percentage is required" },
             numericality: {
-              allow_nil: true,
+              allow_blank: true,
               only_numeric: true,
               in: 0..100,
               message: "Output fee percentage must be between 0 and 100"

@@ -346,7 +346,7 @@ RSpec.describe "Admin finance framework agreement contracts", type: :request do
           expect(band_term.service_fee_proportion).to eq(0.2)
         end
 
-        context "when numeric values are provided as a string" do
+        context "when a non-numeric string is provided" do
           let(:output_fee_percentage) { "foo" }
 
           it "errors rather than coerce to zero" do
