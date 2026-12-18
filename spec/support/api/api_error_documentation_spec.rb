@@ -17,7 +17,7 @@ module API
     include ActiveModel::Model
     include API::ErrorDocumentationAncestorErrorStubConcern
 
-    validates :rails_validator, presence: true
+    validates :teacher_api_id, presence: true
     validates :custom_validator, api_date_time_format: true
 
   private
@@ -87,7 +87,20 @@ RSpec.describe APIErrorDocumentation do
       )
 
       with_written_markdown do |markdown|
-        expect(markdown).to include("| zebra | Invalid at <datetime> for the <contract period year> contract period | Unspecified. |")
+        expect(markdown).to include("| zebra | Invalid at <datetime> for the <cohort year> cohort | Unspecified. |")
+      end
+    end
+
+    it "maps error attributes and messages to API terminology" do
+      documentation.add_error(
+        example: RSpec.current_example,
+        service: alpha_service,
+        attribute: :teacher_api_id,
+        message: "The teacher_api_id for this teacher is invalid for contract_period_year"
+      )
+
+      with_written_markdown do |markdown|
+        expect(markdown).to include("| participant_id | The participant_id for this participant is invalid for cohort | Unspecified. |")
       end
     end
 
@@ -187,7 +200,7 @@ RSpec.describe APIErrorDocumentation do
     let(:service) { API::ErrorDocumentationCompletenessStubService }
 
     it "does not raise when all errors are documented" do
-      attributes = %i[add_error add_error_in_ancestor rails_validator custom_validator]
+      attributes = %i[add_error add_error_in_ancestor teacher_api_id custom_validator]
       attributes.each do |attribute|
         documentation.add_error(
           example: RSpec.current_example,
@@ -198,6 +211,10 @@ RSpec.describe APIErrorDocumentation do
       end
 
       expect { documentation.verify_completeness! }.not_to raise_error
+
+      with_written_markdown do
+        expect { documentation.verify_completeness! }.not_to raise_error
+      end
     end
 
     it "does not raise if no errors have been documented" do
@@ -215,7 +232,7 @@ RSpec.describe APIErrorDocumentation do
       expect { documentation.verify_completeness! }
         .to raise_error(
           described_class::UndocumentedError,
-          "Missing validation error documentation for #{service}: add_error_in_ancestor, rails_validator, custom_validator"
+          "Missing validation error documentation for #{service}: add_error_in_ancestor, teacher_api_id, custom_validator"
         )
     end
   end

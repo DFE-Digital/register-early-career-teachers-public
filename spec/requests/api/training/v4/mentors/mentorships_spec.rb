@@ -19,11 +19,18 @@ RSpec.describe "GET /api/training/v4/mentors/:teacher_identifier/mentorships", t
     end
   end
 
-  it "returns mentorships with their latest event timestamps as the updated_at", :rack_attack do
+  it "returns mentorships with their latest event timestamps as updated_at when the api_id is used", :rack_attack do
     get "/api/training/v4/mentors/#{teacher.api_id}/mentorships", headers: api_headers(token: api_token.token)
 
     expect(response).to have_http_status(:ok)
     expect(response).to contain_rate_limit_headers
+    expect(response).to contain_mentorships(mentorship_periods, updated_at: timestamp)
+  end
+
+  it "returns mentorships with their latest event timestamps as updated_at when the TRN is used" do
+    get "/api/training/v4/mentors/#{teacher.trn}/mentorships", headers: api_headers(token: api_token.token)
+
+    expect(response).to have_http_status(:ok)
     expect(response).to contain_mentorships(mentorship_periods, updated_at: timestamp)
   end
 
@@ -106,11 +113,21 @@ RSpec.describe "GET /api/training/v4/mentors/:teacher_identifier/mentorships", t
   end
 
   describe "filtering" do
-    it "filters by mentee_teacher_identifier" do
+    it "filters by mentee_teacher_identifier as an api_id" do
       mentee = mentorship_periods.first.mentee.teacher
 
       get "/api/training/v4/mentors/#{teacher.api_id}/mentorships",
           params: { mentee_teacher_identifier: mentee.api_id }, headers: api_headers(token: api_token.token)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body.pluck("id")).to eq([mentorship_periods.first.api_id])
+    end
+
+    it "filters by mentee_teacher_identifier as a TRN" do
+      mentee = mentorship_periods.first.mentee.teacher
+
+      get "/api/training/v4/mentors/#{teacher.api_id}/mentorships",
+          params: { mentee_teacher_identifier: mentee.trn }, headers: api_headers(token: api_token.token)
 
       expect(response).to have_http_status(:ok)
       expect(response.parsed_body.pluck("id")).to eq([mentorship_periods.first.api_id])
@@ -156,5 +173,6 @@ RSpec.describe "GET /api/training/v4/mentors/:teacher_identifier/mentorships", t
 
     expect(response).to have_http_status(:ok)
     expect(response.parsed_body.pluck("id")).to eq([mentorship_periods.second.api_id])
+    expect(response).to have_pagination_headers
   end
 end

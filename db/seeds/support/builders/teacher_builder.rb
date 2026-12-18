@@ -68,7 +68,7 @@ module TeacherHistories
       )
 
       if induction_period.save
-        print_seed_info("🆎 induction overseen by #{appropriate_body.name} #{describe_period(induction_period)}", indent: indent(2))
+        print_seed_info("🆎 induction overseen by #{appropriate_body.display_name} #{describe_period(induction_period)}", indent: indent(2))
       else
         print_seed_info("Error messages: #{induction_period.errors.messages}", error: true, indent: indent(2))
 

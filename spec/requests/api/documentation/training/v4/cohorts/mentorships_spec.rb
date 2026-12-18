@@ -18,10 +18,13 @@ RSpec.describe "Training mentorships endpoint", openapi_spec: "training/v4/swagg
     secured_by :bearer
 
     parameter name: :year, in: :path, type: :integer, required: true, description: "The cohort year.", example: 2026
-    parameter name: :mentor_teacher_identifier, in: :query, type: :string, format: :uuid, required: false,
-              description: "Filter by the mentor's teacher UUID. Blank values are ignored."
-    parameter name: :mentee_teacher_identifier, in: :query, type: :string, format: :uuid, required: false,
-              description: "Filter by the mentee's teacher UUID. Blank values are ignored."
+
+    teacher_identifier_parameter name: :mentor_teacher_identifier, in: :query, required: false,
+                                 description: "Filter by the mentor's teacher identifier."
+
+    teacher_identifier_parameter name: :mentee_teacher_identifier, in: :query, required: false,
+                                 description: "Filter by the mentee's teacher identifier."
+
     parameter name: :updated_since, in: :query, type: :string, format: :"date-time", required: false,
               description: "Filter by mentorships that have been updated since the provided date.",
               example: "2026-09-16T17:02:16Z"
@@ -34,6 +37,7 @@ RSpec.describe "Training mentorships endpoint", openapi_spec: "training/v4/swagg
 
     responds_with 200, "Mentorships ordered by most recently updated first." do
       schema type: :array, items: API::Training::V4::MentorshipSerializer.openapi_ref
+      with_pagination_headers
     end
 
     responds_with 400, "One or more query parameters are malformed or invalid." do

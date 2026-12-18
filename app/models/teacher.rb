@@ -157,6 +157,13 @@ class Teacher < ApplicationRecord
   normalizes :trs_first_name, :trs_last_name, with: -> { it&.squish }
   normalizes :corrected_name, with: -> { it&.squish }
 
+  def self.find_by_teacher_identifier(teacher_identifier)
+    API::TeacherIdentifier.resolve(teacher_identifier) do |identifier|
+      identifier.trn  { |id| find_by(trn: id) }
+      identifier.uuid { |id| find_by(api_id: id) }
+    end
+  end
+
   # Methods
   def eligible_for_funding?
     Teachers::MentorFundingEligibility.new(trn:).eligible?

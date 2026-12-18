@@ -431,6 +431,21 @@ RSpec.describe Teachers::TRN::Eligibility do
             end
 
             it { is_expected.to be true }
+
+            context "when both teachers have a started mentor declaration" do
+              before do
+                FactoryBot.create(:declaration, :no_payment, declaration_type: :started, training_period: first_period)
+                FactoryBot.create(:declaration, :no_payment, declaration_type: :started, training_period: second_period)
+              end
+
+              it { is_expected.to be false }
+
+              it "identifies duplicate declarations as the reason the merge is blocked" do
+                eligibility = described_class.new(teacher:)
+
+                expect(eligibility.merge_blocked_by_duplicate_declarations?).to be(true)
+              end
+            end
           end
         end
 

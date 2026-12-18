@@ -30,7 +30,7 @@ module API
           end
 
           def teacher
-            @teacher ||= Teacher.find_by(api_id: params.expect(:mentor_teacher_identifier)) ||
+            @teacher ||= Teacher.find_by_teacher_identifier(params.expect(:mentor_teacher_identifier)) ||
               raise(API::Training::TeacherNotFoundError, "No teacher for the given identifier could be found.")
           end
         end

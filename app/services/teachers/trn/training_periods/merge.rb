@@ -97,10 +97,6 @@ module Teachers
           )
         end
 
-        def declarations
-          @declarations ||= redundant_periods.flat_map(&:declarations).uniq
-        end
-
         def update_related_records!
           successor_period.school_partnership ||= periods.filter_map(&:school_partnership).first
           move_declarations!
@@ -109,7 +105,9 @@ module Teachers
         end
 
         def move_declarations!
-          declarations.each { |declaration| declaration.update!(attrs) }
+          Declaration.where(training_period: redundant_periods).find_each do |declaration|
+            declaration.update!(attrs)
+          end
         end
 
         def reset_related_records!(period)

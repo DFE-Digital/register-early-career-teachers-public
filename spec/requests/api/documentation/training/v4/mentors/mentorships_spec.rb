@@ -17,10 +17,11 @@ RSpec.describe "Training mentor mentorships endpoint", openapi_spec: "training/v
     identified_as "getMentorMentorships"
     secured_by :bearer
 
-    parameter name: :teacher_identifier, in: :path, type: :string, format: :uuid, required: true,
-              description: "The mentor's teacher identifier."
-    parameter name: :mentee_teacher_identifier, in: :query, type: :string, format: :uuid, required: false,
-              description: "Filter by the mentee's teacher identifier."
+    teacher_identifier_parameter in: :path, required: true, description: "The mentor's teacher identifier."
+
+    teacher_identifier_parameter name: :mentee_teacher_identifier, in: :query, required: false,
+                                 description: "Filter by the mentee's teacher identifier."
+
     parameter name: :updated_since, in: :query, type: :string, format: :"date-time", required: false,
               description: "Filter by mentorships that have been updated since the provided date.",
               example: "2026-09-16T17:02:16Z"
@@ -33,6 +34,7 @@ RSpec.describe "Training mentor mentorships endpoint", openapi_spec: "training/v
 
     responds_with 200, "Mentorships for this mentor ordered by most recently updated first." do
       schema type: :array, items: API::Training::V4::MentorshipSerializer.openapi_ref
+      with_pagination_headers
     end
 
     responds_with 400, "One or more query parameters are malformed or invalid." do

@@ -16,6 +16,8 @@ module Admin
                   with: :redirect_ineligible_for_replacement
       rescue_from Admin::Teachers::ChangeTRNWizard::Wizard::IneligibleForMergeError,
                   with: :redirect_cannot_use_trn
+      rescue_from Admin::Teachers::ChangeTRNWizard::Wizard::DuplicateDeclarationsError,
+                  with: :redirect_duplicate_declarations
 
       before_action :set_teacher
       before_action :reset_store_on_start, only: :new
@@ -88,6 +90,14 @@ module Admin
 
       def redirect_cannot_use_trn
         store.reset
+
+        redirect_to admin_teacher_change_trn_wizard_cannot_use_trn_path(@teacher)
+      end
+
+      def redirect_duplicate_declarations
+        destination_teacher_id = store.destination_teacher_id
+        store.reset
+        store.duplicate_declaration_destination_id = destination_teacher_id
 
         redirect_to admin_teacher_change_trn_wizard_cannot_use_trn_path(@teacher)
       end

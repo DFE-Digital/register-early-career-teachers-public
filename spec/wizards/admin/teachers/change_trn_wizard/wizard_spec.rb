@@ -287,6 +287,24 @@ RSpec.describe Admin::Teachers::ChangeTRNWizard::Wizard do
         it_behaves_like "it does not change the TRN"
       end
 
+      context "when the merge would result in duplicate declarations" do
+        let(:expected_error) { described_class::DuplicateDeclarationsError }
+        let(:school_partnership) { FactoryBot.create(:school_partnership) }
+
+        before do
+          FactoryBot.create(
+            :declaration, :with_ect,
+            teacher:, school_partnership:, started_on: Date.new(2025, 9, 1), declaration_type: "started"
+          )
+          FactoryBot.create(
+            :declaration, :with_ect,
+            teacher: destination, school_partnership:, started_on: Date.new(2025, 9, 1), declaration_type: "started"
+          )
+        end
+
+        include_examples "it does not change the TRN"
+      end
+
       context "when eligibility changes before the destination is locked" do
         before do
           FactoryBot.create(:induction_period, teacher:)
@@ -312,6 +330,19 @@ RSpec.describe Admin::Teachers::ChangeTRNWizard::Wizard do
         allow(Teachers::TRN::Merge).to receive(:new)
           .with(teacher: wizard.teacher, new_trn: store.trn, author:).and_return(service)
         allow(service).to receive(:merge!).and_raise(ActiveRecord::RecordInvalid)
+      end
+
+      let(:expected_error) { described_class::IneligibleForMergeError }
+
+      include_examples "it does not change the TRN"
+    end
+
+    context "when the merge service skips the merge" do
+      before do
+        service = instance_double(Teachers::TRN::Merge)
+        allow(Teachers::TRN::Merge).to receive(:new)
+          .with(teacher: wizard.teacher, new_trn: store.trn, author:).and_return(service)
+        allow(service).to receive(:merge!).and_return(nil)
       end
 
       let(:expected_error) { described_class::IneligibleForMergeError }

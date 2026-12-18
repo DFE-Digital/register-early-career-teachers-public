@@ -22,18 +22,36 @@ paths:
           type: integer
       - name: mentor_teacher_identifier
         in: query
-        format: uuid
         required: false
-        description: Filter by the mentor's teacher UUID. Blank values are ignored.
         schema:
-          type: string
+          oneOf:
+          - type: string
+            format: uuid
+          - type: string
+            pattern: "^\\d{7}$"
+        description: Filter by the mentor's teacher identifier. Either the teacher's
+          UUID or 7-digit TRN.
+        examples:
+          uuid:
+            value: b56a631a-3c06-4c68-9210-ee703b2837ea
+          trn:
+            value: '9012345'
       - name: mentee_teacher_identifier
         in: query
-        format: uuid
         required: false
-        description: Filter by the mentee's teacher UUID. Blank values are ignored.
         schema:
-          type: string
+          oneOf:
+          - type: string
+            format: uuid
+          - type: string
+            pattern: "^\\d{7}$"
+        description: Filter by the mentee's teacher identifier. Either the teacher's
+          UUID or 7-digit TRN.
+        examples:
+          uuid:
+            value: b56a631a-3c06-4c68-9210-ee703b2837ea
+          trn:
+            value: '9012345'
       - name: updated_since
         in: query
         format: date-time
@@ -70,6 +88,8 @@ paths:
               "$ref": "#/components/headers/RateLimit-Remaining"
             RateLimit-Reset:
               "$ref": "#/components/headers/RateLimit-Reset"
+            Link:
+              "$ref": "#/components/headers/Link"
           content:
             application/json:
               schema:
@@ -138,18 +158,36 @@ paths:
       parameters:
       - name: teacher_identifier
         in: path
-        format: uuid
         required: true
-        description: The ECT's teacher identifier.
         schema:
-          type: string
+          oneOf:
+          - type: string
+            format: uuid
+          - type: string
+            pattern: "^\\d{7}$"
+        description: The ECT's teacher identifier. Either the teacher's UUID or 7-digit
+          TRN.
+        examples:
+          uuid:
+            value: b56a631a-3c06-4c68-9210-ee703b2837ea
+          trn:
+            value: '9012345'
       - name: mentor_teacher_identifier
         in: query
-        format: uuid
         required: false
-        description: Filter by the mentor's teacher identifier.
         schema:
-          type: string
+          oneOf:
+          - type: string
+            format: uuid
+          - type: string
+            pattern: "^\\d{7}$"
+        description: Filter by the mentor's teacher identifier. Either the teacher's
+          UUID or 7-digit TRN.
+        examples:
+          uuid:
+            value: b56a631a-3c06-4c68-9210-ee703b2837ea
+          trn:
+            value: '9012345'
       - name: updated_since
         in: query
         format: date-time
@@ -186,6 +224,8 @@ paths:
               "$ref": "#/components/headers/RateLimit-Remaining"
             RateLimit-Reset:
               "$ref": "#/components/headers/RateLimit-Reset"
+            Link:
+              "$ref": "#/components/headers/Link"
           content:
             application/json:
               schema:
@@ -254,18 +294,36 @@ paths:
       parameters:
       - name: teacher_identifier
         in: path
-        format: uuid
         required: true
-        description: The mentor's teacher identifier.
         schema:
-          type: string
+          oneOf:
+          - type: string
+            format: uuid
+          - type: string
+            pattern: "^\\d{7}$"
+        description: The mentor's teacher identifier. Either the teacher's UUID or
+          7-digit TRN.
+        examples:
+          uuid:
+            value: b56a631a-3c06-4c68-9210-ee703b2837ea
+          trn:
+            value: '9012345'
       - name: mentee_teacher_identifier
         in: query
-        format: uuid
         required: false
-        description: Filter by the mentee's teacher identifier.
         schema:
-          type: string
+          oneOf:
+          - type: string
+            format: uuid
+          - type: string
+            pattern: "^\\d{7}$"
+        description: Filter by the mentee's teacher identifier. Either the teacher's
+          UUID or 7-digit TRN.
+        examples:
+          uuid:
+            value: b56a631a-3c06-4c68-9210-ee703b2837ea
+          trn:
+            value: '9012345'
       - name: updated_since
         in: query
         format: date-time
@@ -303,6 +361,8 @@ paths:
               "$ref": "#/components/headers/RateLimit-Remaining"
             RateLimit-Reset:
               "$ref": "#/components/headers/RateLimit-Reset"
+            Link:
+              "$ref": "#/components/headers/Link"
           content:
             application/json:
               schema:
@@ -395,6 +455,11 @@ components:
       schema:
         type: integer
         minimum: 1
+    Link:
+      description: A set of URI references which serve as pagination controls for
+        the client.
+      schema:
+        type: string
   schemas:
     OAuthError:
       description: An OAuth 2.0 error.

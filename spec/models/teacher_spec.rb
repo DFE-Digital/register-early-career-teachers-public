@@ -310,6 +310,26 @@ describe Teacher do
     end
   end
 
+  describe ".find_by_teacher_identifier" do
+    let!(:teacher) { FactoryBot.create(:teacher, trn:, api_id:) }
+    let(:trn) { "1234567" }
+    let(:api_id) { SecureRandom.uuid }
+
+    it "finds the teacher by their TRN" do
+      expect(Teacher.find_by_teacher_identifier(trn)).to eq teacher
+    end
+
+    it "finds the teacher by their api_id" do
+      expect(Teacher.find_by_teacher_identifier(api_id)).to eq teacher
+    end
+
+    context "when there is no match" do
+      it "returns nil" do
+        expect(Teacher.find_by_teacher_identifier("banana")).to be_nil
+      end
+    end
+  end
+
   describe "validations" do
     subject { FactoryBot.build(:teacher, trn:) }
 

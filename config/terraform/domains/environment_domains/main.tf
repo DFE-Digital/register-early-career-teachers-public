@@ -13,4 +13,6 @@ module "domains" {
   redirect_rules      = try(each.value.redirect_rules, null)
   allow_aks           = var.allow_aks
   block_ip            = var.block_ip
+  # Only applied where the module limits nonprod traffic to the UK
+  notify_callback_path = "/notify/delivery_receipts"
 }

@@ -7,7 +7,7 @@ module AppropriateBodies
     end
 
     def update
-      service = nil
+      @induction_period = induction_period
       service = update_induction_period_service
       service.update_induction_period!
       redirect_to ab_teacher_path(@induction_period.teacher), alert: "Induction period updated successfully"
@@ -33,17 +33,16 @@ module AppropriateBodies
           number_of_terms
           induction_programme
           training_programme
-          appropriate_body_period_id
         ]
       )
     end
 
-    def teacher
-      @teacher ||= Teacher.find(params.expect(:teacher_id))
-    end
-
     def induction_period
-      @induction_period ||= InductionPeriod.find(params.expect(:id))
+      @induction_period ||= Induction::Periods::FindInductionPeriod.new(
+        appropriate_body_period: @appropriate_body,
+        teacher_id: params.expect(:teacher_id),
+        induction_period_id: params.expect(:id)
+      ).find
     end
 
     def update_induction_period_service

@@ -23,6 +23,7 @@ ActiveSupport::Inflector.inflections(:en) do |inflect|
   inflect.acronym "ERO" # Early Roll Out (ECF1 pre-launch mentor participants)
   inflect.acronym "GIAS" # Get Information About Schools
   inflect.acronym "HAR" # HTTP Archive
+  inflect.acronym "ISO8601"
   inflect.acronym "ITT" # Initial teacher training
   inflect.acronym "OAuth" # Open Authorization
   inflect.acronym "OmniAuth"

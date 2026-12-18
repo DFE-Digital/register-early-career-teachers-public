@@ -313,12 +313,24 @@ School.find_by!(urn: 1_759_427).update!(last_chosen_appropriate_body: umber_peri
 
 # Persona: Velma Dinkley
 golden_leaf_teaching_school_hub = teaching_school_hub("Golden Leaf Teaching School Hub")
-golden_leaf_teaching_school_hub.period(
+golden_leaf_teaching_school_hub_period = golden_leaf_teaching_school_hub.period(
   "2021-09-01 ->",
   name_override: nil,
   provisioning_school: 141_888
 ) do
   region "ZZ7", districts: %w[Camelot Avalon], lead_school: 141_888
+end
+
+(1..2).each do |i|
+  name = "Platform #{i}"
+  client = FactoryBot.create(:api_oauth_client, name:)
+
+  FactoryBot.create(
+    :api_oauth_authorization,
+    :with_token,
+    client:,
+    appropriate_body_period: golden_leaf_teaching_school_hub_period
+  )
 end
 
 print_seed_info("")

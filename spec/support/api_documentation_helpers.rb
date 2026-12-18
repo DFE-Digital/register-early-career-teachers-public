@@ -66,6 +66,29 @@ module APIDocumentationHelpers
     end
   end
 
+  def teacher_identifier_parameter(in:, description:, required:, name: :teacher_identifier)
+    parameter name:, in:, required:,
+              schema: {
+                oneOf: [
+                  { type: :string, format: :uuid },
+                  { type: :string, pattern: "^\\d{7}$" },
+                ]
+              },
+              description: "#{description} Either the teacher's UUID or 7-digit TRN.",
+              examples: {
+                uuid: {
+                  value: "b56a631a-3c06-4c68-9210-ee703b2837ea"
+                },
+                trn: {
+                  value: "9012345"
+                },
+              }
+  end
+
+  def with_pagination_headers
+    header "Link", API::PaginationHeaders.openapi_header_ref("Link")
+  end
+
 private
 
   def ensure_required_metadata!

@@ -112,7 +112,7 @@ describe Navigation::Primary, type: :component do
         let(:current_path) { "/appropriate-body/teachers" }
         let(:current_user) { FactoryBot.build(:appropriate_body_user, :at_random_appropriate_body) }
 
-        it { is_expected.to be_empty }
+        it { is_expected.to eql({ "Manage data access" => "/appropriate-body/authorizations" }) }
       end
 
       context "when logged in as a DfE staff user but impersonating an appropriate body user" do
@@ -127,7 +127,7 @@ describe Navigation::Primary, type: :component do
           )
         end
 
-        it { is_expected.to be_empty }
+        it { is_expected.to eql({ "Manage data access" => "/appropriate-body/authorizations" }) }
       end
 
       context "when looking at the API guidance" do
@@ -191,7 +191,13 @@ describe Navigation::Primary, type: :component do
         describe "appropriate_body_user" do
           subject { instance.send(:items_by_area).fetch(:appropriate_body_user) }
 
-          it { is_expected.to be_blank }
+          it "has the correct nodes and paths" do
+            expect(subject).to eql(
+              [
+                { text: "Manage data access", href: "/appropriate-body/authorizations", active_when: "/appropriate-body/authorizations" }
+              ]
+            )
+          end
         end
 
         describe "dfe_staff_user" do

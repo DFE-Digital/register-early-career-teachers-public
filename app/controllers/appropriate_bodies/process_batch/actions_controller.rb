@@ -1,6 +1,18 @@
 module AppropriateBodies
   module ProcessBatch
     class ActionsController < PendingInductionSubmissionBatchController
+      before_action :find_batch, only: %i[show edit update]
+
+      def show
+        respond_to do |format|
+          format.html
+
+          format.csv do
+            send_data download.to_csv, filename: download.filename, type: download.type
+          end
+        end
+      end
+
       def index
         @pending_induction_submission_batches = PendingInductionSubmissionBatch
             .for_appropriate_body_period(@appropriate_body)
@@ -39,8 +51,6 @@ module AppropriateBodies
       end
 
       def update
-        @pending_induction_submission_batch = PendingInductionSubmissionBatch.find(params.expect(:id))
-
         if @pending_induction_submission_batch.processed?
           @pending_induction_submission_batch.completing!
           process_batch_action

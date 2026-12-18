@@ -10,7 +10,7 @@ class API::Induction::V1::PassRequest
     type: :string,
     format: :date,
     example: "2026-07-20",
-    description: "The date the ECT passed their induction."
+    description: "The date the ECT passed their induction, in the format YYYY-MM-DD."
   )
 
   schema_field(
@@ -19,4 +19,6 @@ class API::Induction::V1::PassRequest
     example: 3,
     description: "The number of terms the ECT completed with you."
   )
+
+  validates :passed_on, iso8601_date: true
 end

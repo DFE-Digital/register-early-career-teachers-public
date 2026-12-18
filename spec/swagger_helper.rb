@@ -216,7 +216,8 @@ RSpec.configure do |config|
           },
         },
         headers: {
-          **API::RateLimitHeaders.openapi_headers_definition
+          **API::RateLimitHeaders.openapi_headers_definition,
+          **API::PaginationHeaders.openapi_headers_definition,
         },
         schemas: {
           **API::OAuth::ErrorSerializer.openapi_schema_definition(include_namespace: true),

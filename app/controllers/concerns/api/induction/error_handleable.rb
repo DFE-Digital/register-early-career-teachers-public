@@ -3,6 +3,7 @@ module API::Induction::ErrorHandleable
 
   included do
     rescue_from ActionController::ParameterMissing, with: :bad_request_response
+    rescue_from(ActiveModel::ValidationError) { invalid_response(it.model) }
     rescue_from API::AppropriateBodies::Induction::TeacherNotFound, with: :not_found_response
     rescue_from API::AppropriateBodies::Induction::AlreadyClaimed, with: :conflict_response
     rescue_from API::AppropriateBodies::Induction::NotEligible, with: :unprocessable_content_response
