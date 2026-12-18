@@ -164,14 +164,14 @@ class AppropriateBodyPeriod < ApplicationRecord
       provisioning_school&.name
   end
 
-  # @return [Boolean]
+  def short_name = display_name.parameterize
+
   def active? = dfe_sign_in_organisation_id.present?
+  def compatible_with_independent_schools? = national? || teaching_school_hub?
+  def compatible_with_state_funded_schools? = teaching_school_hub?
 
   # @return [Array<Region::Award>]
   def active_region_awards = region_awards.select(&:active?)
-
-  def compatible_with_independent_schools? = national? || teaching_school_hub?
-  def compatible_with_state_funded_schools? = teaching_school_hub?
 
 private
 

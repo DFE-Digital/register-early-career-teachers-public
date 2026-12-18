@@ -39,4 +39,8 @@ private
       head :unauthorized
     end
   end
+
+  def api_user
+    current_authorization&.appropriate_body || current_legacy_lead_provider_api_token&.lead_provider
+  end
 end

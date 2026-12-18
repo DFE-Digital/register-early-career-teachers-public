@@ -1060,9 +1060,7 @@ describe AppropriateBodyPeriod do
     end
   end
 
-  describe "#display_name" do
-    subject(:display_name) { appropriate_body_period.display_name }
-
+  describe "names" do
     let(:teaching_school_hub) do
       FactoryBot.create(:teaching_school_hub, name: "Bright Futures Teaching School Hub")
     end
@@ -1075,7 +1073,8 @@ describe AppropriateBodyPeriod do
       let(:name) { "Star Institute" }
 
       it "prefers it to the parent organisation name" do
-        expect(display_name).to eq("Star Institute")
+        expect(appropriate_body_period.display_name).to eq("Star Institute")
+        expect(appropriate_body_period.short_name).to eq("star-institute")
       end
 
       context "when the period is a legacy teaching school that has since been renamed" do
@@ -1084,7 +1083,8 @@ describe AppropriateBodyPeriod do
         end
 
         it "shows the name the school had then, and not the school's name now" do
-          expect(display_name).to eq("Star Institute")
+          expect(appropriate_body_period.display_name).to eq("Star Institute")
+          expect(appropriate_body_period.short_name).to eq("star-institute")
         end
       end
     end
@@ -1093,7 +1093,8 @@ describe AppropriateBodyPeriod do
       let(:name) { nil }
 
       it "delegates to the teaching school hub" do
-        expect(display_name).to eq(teaching_school_hub.name)
+        expect(appropriate_body_period.display_name).to eq("Bright Futures Teaching School Hub")
+        expect(appropriate_body_period.short_name).to eq("bright-futures-teaching-school-hub")
       end
 
       context "when the period is backed by a national body" do
@@ -1103,7 +1104,8 @@ describe AppropriateBodyPeriod do
         end
 
         it "delegates to the national body" do
-          expect(display_name).to eq(national_body.name)
+          expect(appropriate_body_period.display_name).to eq("National Body X")
+          expect(appropriate_body_period.short_name).to eq("national-body-x")
         end
       end
 
@@ -1114,7 +1116,7 @@ describe AppropriateBodyPeriod do
         end
 
         it "delegates to the local authority" do
-          expect(display_name).to eq(local_authority.name)
+          expect(appropriate_body_period.display_name).to eq("Some Local Authority")
         end
       end
 
@@ -1124,7 +1126,7 @@ describe AppropriateBodyPeriod do
         end
 
         it "delegates to the provisioning school" do
-          expect(display_name).to eq(provisioning_school.name)
+          expect(appropriate_body_period.display_name).to eq(provisioning_school.name)
         end
       end
     end

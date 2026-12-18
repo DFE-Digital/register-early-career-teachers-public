@@ -30,4 +30,6 @@ private
     headers["WWW-Authenticate"] = %(Basic realm="Application")
     render json: API::OAuth::ErrorSerializer.render({ error: "invalid_client" }), status: :unauthorized
   end
+
+  def api_user = current_client
 end
