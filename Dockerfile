@@ -81,7 +81,8 @@ RUN addgroup -S appgroup -g 20001 && adduser -S appuser -G appgroup -u 10001
 # libpq: required to run postgres
 # zlib: required for runtime compression support
 RUN apk add --no-cache libpq zlib && \
-    apk upgrade --no-cache zlib
+    apk upgrade --no-cache zlib && \
+    apk add --no-cache "busybox>=1.38.0-r12" "busybox-binsh>=1.38.0-r12" "ssl_client>=1.38.0-r12"
 
 # Copy files generated in the builder image
 COPY --from=builder /app /app
