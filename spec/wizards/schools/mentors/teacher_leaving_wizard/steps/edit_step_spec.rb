@@ -81,7 +81,7 @@ RSpec.describe Schools::Mentors::TeacherLeavingWizard::Steps::EditStep, type: :m
         allow(Schools::Validation::PeriodBoundary).to receive(:new).and_return(validator)
         allow(validator).to receive_messages(
           valid?: false,
-          type: "mentoring",
+          type: "teaching",
           started_on_formatted: "1 September 2024",
           earliest_valid_input_date_formatted: "2 September 2024"
         )
@@ -90,7 +90,26 @@ RSpec.describe Schools::Mentors::TeacherLeavingWizard::Steps::EditStep, type: :m
       it "names the period and its start date" do
         expect(current_step).to have_error(
           :leaving_on,
-          "Our records show that #{teacher_name} started mentoring at your school on 1 September 2024. Enter a date after 2 September 2024."
+          "Our records show that #{teacher_name} started teaching at your school on 1 September 2024. Enter a date after 2 September 2024."
+        )
+      end
+    end
+
+    context "when the date clashes with the latest training period" do
+      before do
+        allow(Schools::Validation::PeriodBoundary).to receive(:new).and_return(validator)
+        allow(validator).to receive_messages(
+          valid?: false,
+          type: "their latest training",
+          started_on_formatted: "31 December 2024",
+          earliest_valid_input_date_formatted: "1 January 2025"
+        )
+      end
+
+      it "names the training period and its start date" do
+        expect(current_step).to have_error(
+          :leaving_on,
+          "Our records show that #{teacher_name} started their latest training at your school on 31 December 2024. Enter a date after 1 January 2025."
         )
       end
     end
