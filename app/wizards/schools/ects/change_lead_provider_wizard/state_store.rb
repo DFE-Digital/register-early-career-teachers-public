@@ -39,11 +39,9 @@ module Schools::ECTs::ChangeLeadProviderWizard
     end
 
     def contract_period_reassignment
-      @contract_period_reassignment ||= ContractPeriods::Reassignment.new(training_period:)
-    end
-
-    def training_period
-      ect_at_school_period.current_or_next_training_period || ect_at_school_period.latest_training_period
+      @contract_period_reassignment ||= ContractPeriods::Reassignment.new(
+        training_period: ect_at_school_period.current_or_next_or_latest_training_period
+      )
     end
   end
 end
