@@ -1,5 +1,5 @@
 class ApplicationWizard < DfE::Wizard::Base
-  def allowed_steps = raise NotImplementedError
+  def allowed_steps = raise(NotImplementedError)
 
   def allowed_step? = allowed_steps.include?(current_step_name)
 
