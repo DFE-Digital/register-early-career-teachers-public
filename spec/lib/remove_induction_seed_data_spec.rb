@@ -37,6 +37,33 @@ RSpec.describe RemoveInductionSeedData, :aggregate_failures do
       end
     end
 
+    context "when a mentor is referenced by a retained mentee's metadata" do
+      let!(:mentor_at_school_period) { FactoryBot.create(:mentor_at_school_period, teacher: ect_manager_teacher) }
+      let!(:mentee_metadata) do
+        FactoryBot.create(:teacher_lead_provider_metadata,
+                          teacher: other_teacher,
+                          ect_assigned_mentor_latest_school_period: mentor_at_school_period)
+      end
+
+      it "removes the mentor and clears the reference without removing the mentee's metadata" do
+        described_class.remove_teachers
+
+        expect(Teacher.exists?(ect_manager_teacher.id)).to be false
+        expect(MentorAtSchoolPeriod.exists?(mentor_at_school_period.id)).to be false
+        expect(Teacher.exists?(other_teacher.id)).to be true
+        expect(mentee_metadata.reload.ect_assigned_mentor_latest_school_period_id).to be_nil
+      end
+
+      it "advances the affected mentee's API timestamp", :with_touches do
+        travel 1.minute do
+          expect {
+            described_class.remove_teachers
+          }.to change { other_teacher.reload.api_updated_at }.to(Time.current)
+            .and(not_change { other_reserved_teacher.reload.api_updated_at })
+        end
+      end
+    end
+
     context "when a teacher cannot be removed" do
       before do
         allow(RemoveTeacher).to receive(:new).and_call_original
