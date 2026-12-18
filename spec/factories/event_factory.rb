@@ -40,5 +40,23 @@ FactoryBot.define do
     trait :with_mentorship_period do
       mentorship_period
     end
+
+    factory(:api_mentorship_event) do
+      mentorship_period
+      framework_agreement
+      lead_provider { framework_agreement.lead_provider }
+      author_type { "system" }
+      event_type { "api_mentorship_created" }
+      metadata { { payload: Event::Payloads::Mentorship.from(mentorship_period, lead_provider_id: framework_agreement.lead_provider_id).as_payload } }
+
+      trait(:updated) do
+        event_type { "api_mentorship_updated" }
+      end
+
+      trait(:deleted) do
+        event_type { "api_mentorship_deleted" }
+        metadata { {} }
+      end
+    end
   end
 end
