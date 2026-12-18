@@ -166,34 +166,59 @@ RSpec.describe FrameworkAgreement::Band, type: :model do
       context "when there is a contract in place" do
         let!(:contract) { FactoryBot.create(:contract, framework_agreement:) }
 
-        it "prevents adding a band" do
+        it "permits adding a band" do
           expect {
             framework_agreement.bands.create(capacity: 400)
-          }.not_to change(FrameworkAgreement::Band, :count)
+          }.to change(FrameworkAgreement::Band, :count).by(1)
         end
       end
     end
 
     context "when the contract period has started" do
-      it "prevents adding a band" do
+      it "permits adding a band" do
         travel_to(contract_period.started_on + 1.day) do
           expect {
             framework_agreement.bands.create(capacity: 400)
-          }.not_to change(FrameworkAgreement::Band, :count)
+          }.to change(FrameworkAgreement::Band, :count).by(1)
         end
       end
 
       context "when there is a contract in place" do
         let!(:contract) { FactoryBot.create(:contract, framework_agreement:) }
 
-        it "prevents adding a band" do
+        it "permits adding a band" do
           travel_to(contract_period.started_on + 1.day) do
             expect {
               framework_agreement.bands.create(capacity: 400)
-            }.not_to change(FrameworkAgreement::Band, :count)
+            }.to change(FrameworkAgreement::Band, :count).by(1)
           end
         end
       end
+    end
+
+    context "when payments are frozen" do
+      let(:contract_period) { FactoryBot.create(:contract_period, :with_payments_frozen) }
+
+      it "prevents adding a band" do
+        band = framework_agreement.bands.build(capacity: 400)
+
+        expect { band.save }.not_to change(FrameworkAgreement::Band, :count)
+
+        expect(band).to have_error(:base, "Bands cannot be added once payments have been frozen for the contract period")
+      end
+    end
+  end
+
+  describe "changing a band once payments are frozen" do
+    let(:contract_period) { FactoryBot.create(:contract_period, :next) }
+    let(:framework_agreement) { FactoryBot.create(:framework_agreement, contract_period:) }
+
+    it "prevents updating the capacity of the band" do
+      band = FactoryBot.create(:framework_agreement_band, framework_agreement:, capacity: 400)
+      contract_period.update!(payments_frozen_at: 1.day.ago)
+
+      expect(band.update(capacity: 500)).to be(false)
+      expect(band).to have_error(:base, "Bands cannot be changed once payments have been frozen for the contract period")
     end
   end
 
@@ -214,6 +239,10 @@ RSpec.describe FrameworkAgreement::Band, type: :model do
           expect {
             existing_band.destroy
           }.not_to change(FrameworkAgreement::Band, :count)
+
+          expect(existing_band.errors[:base]).to include(
+            "Bands cannot be deleted once a contract is in place or the contract period has begun"
+          )
         end
       end
     end
@@ -224,17 +253,25 @@ RSpec.describe FrameworkAgreement::Band, type: :model do
           expect {
             existing_band.destroy
           }.not_to change(FrameworkAgreement::Band, :count)
+
+          expect(existing_band.errors[:base]).to include(
+            "Bands cannot be deleted once a contract is in place or the contract period has begun"
+          )
         end
       end
 
       context "when there is a contract in place" do
         let!(:contract) { FactoryBot.create(:contract, framework_agreement:) }
 
-        it "prevents adding a band" do
+        it "prevents removing a band" do
           travel_to(contract_period.started_on + 1.day) do
             expect {
               existing_band.destroy
             }.not_to change(FrameworkAgreement::Band, :count)
+
+            expect(existing_band.errors[:base]).to include(
+              "Bands cannot be deleted once a contract is in place or the contract period has begun"
+            )
           end
         end
       end

@@ -3,13 +3,13 @@ RSpec.describe "admin/finance/framework_agreements/bands/new.html.erb" do
   let(:framework_agreement) { FactoryBot.create(:framework_agreement, contract_period:) }
   let(:band_a) { FactoryBot.create(:framework_agreement_band, framework_agreement:, capacity: 500) }
   let(:band_b) { FactoryBot.create(:framework_agreement_band, framework_agreement:, capacity: 1500) }
-  let(:band_c) { framework_agreement.bands.new }
+  let(:band_form) { Admin::Finance::BandForm.new(framework_agreement:) }
 
   let(:index_path) { admin_contract_period_framework_agreement_bands_path(contract_period, framework_agreement) }
 
   before do
     assign(:framework_agreement, framework_agreement)
-    assign(:band, band_c)
+    assign(:band_form, band_form)
     assign(:breadcrumbs, {
       "Finance" => admin_finance_path,
       "Contract periods" => admin_contract_periods_path,
@@ -29,11 +29,14 @@ RSpec.describe "admin/finance/framework_agreements/bands/new.html.erb" do
 
     expect(rendered).to have_css("form[action='#{index_path}']")
     expect(rendered).to have_field("framework_agreement_band[capacity]")
+    expect(rendered).to have_css("input[type='text'][name='framework_agreement_band[fee_per_declaration]'][inputmode='decimal']")
+    expect(rendered).to have_css("input[type='text'][name='framework_agreement_band[output_fee_percentage]'][inputmode='numeric']")
+    expect(rendered).to have_text(/every contract/i)
     expect(rendered).to have_button("Add new band")
   end
 
   context "when the form is invalid" do
-    let(:band_c) { framework_agreement.bands.new.tap(&:valid?) }
+    let(:band_form) { Admin::Finance::BandForm.new(framework_agreement:).tap(&:valid?) }
 
     it "prefixes the page title with 'Error:' and renders an error summary" do
       render

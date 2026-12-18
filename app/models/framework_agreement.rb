@@ -36,11 +36,13 @@ class FrameworkAgreement < ApplicationRecord
   }
 
   delegate :name, to: :lead_provider, prefix: true
-  delegate :finished_on_before_today?, to: :contract_period
+  delegate :finished_on_before_today?, :payments_frozen?, to: :contract_period
 
-  def editable? = !contract_period.payments_frozen?
+  def editable? = !payments_frozen?
 
-  def bands_can_be_added_and_removed?
+  def bands_can_be_added? = editable?
+
+  def bands_can_be_removed?
     contracts.none? && contract_period.started_on.future?
   end
 end

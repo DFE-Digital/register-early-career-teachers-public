@@ -35,6 +35,15 @@ RSpec.describe "admin/finance/framework_agreements/contracts/show.html.erb" do
     expect(rendered).to have_css("h2", text: "Banded fee structure")
   end
 
+  it "links to the page for adding a band" do
+    render
+
+    expect(rendered).to have_link(
+      "Add band",
+      href: new_admin_contract_period_framework_agreement_band_path(contract_period, framework_agreement)
+    )
+  end
+
   context "when the contract has no flat rate fee structure" do
     let(:contract) { FactoryBot.create(:contract, :for_ecf, framework_agreement:) }
 
@@ -56,11 +65,12 @@ RSpec.describe "admin/finance/framework_agreements/contracts/show.html.erb" do
   context "when the contract period is payments frozen" do
     let(:contract_period) { FactoryBot.create(:contract_period, :with_payments_frozen) }
 
-    it "does not show edit or delete buttons" do
+    it "does not show edit, delete or add band controls" do
       render
 
       expect(rendered).to have_no_link("Edit")
       expect(rendered).to have_no_button("Delete")
+      expect(rendered).to have_no_link("Add band")
     end
   end
 end

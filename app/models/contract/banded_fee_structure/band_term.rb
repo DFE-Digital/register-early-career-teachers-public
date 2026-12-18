@@ -13,6 +13,7 @@ class Contract::BandedFeeStructure::BandTerm < ApplicationRecord
             presence: { message: "Fee per declaration is required" },
             numericality: {
               greater_than: 0,
+              allow_blank: true,
               message: "Fee per declaration must be a number greater than zero"
             }
   validates :output_fee_percentage,

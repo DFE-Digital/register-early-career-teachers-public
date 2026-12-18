@@ -33,36 +33,59 @@ RSpec.describe "admin/finance/framework_agreements/bands/index.html.erb" do
     )
   end
 
-  context "when the contract period is editable" do
-    it "shows a delete button and an add band link" do
-      render
+  context "when the contract period has not started" do
+    before { render }
 
+    it "shows a delete button" do
       expect(rendered).to have_button("Delete Band B")
+    end
+
+    it "shows an add band link" do
       expect(rendered).to have_link("Add band")
     end
   end
 
-  context "when the contract period is not editable" do
-    it "does not show delete button or add band link" do
+  context "when the contract period has started" do
+    it "shows the add band link but hides the delete button" do
       travel_to contract_period.started_on do
         render
 
+        expect(rendered).to have_link(
+          "Add band",
+          href: new_admin_contract_period_framework_agreement_band_path(contract_period, framework_agreement)
+        )
         expect(rendered).to have_no_button("Delete Band B")
-        expect(rendered).to have_no_link("Add band")
       end
+    end
+  end
+
+  context "when payments are frozen" do
+    before do
+      contract_period.update!(payments_frozen_at: 1.week.ago)
+      render
+    end
+
+    it "hides the add band link" do
+      expect(rendered).to have_no_link("Add band")
     end
   end
 
   context "when the provider has a contract" do
     before do
       FactoryBot.create(:contract, framework_agreement:)
+
+      render
     end
 
-    it "does not show delete or add band links" do
-      render
+    it "hides the delete button" do
+      expect(rendered).to have_no_button("Delete Band B")
+    end
 
-      expect(rendered).to have_no_link("Delete Band B")
-      expect(rendered).to have_no_link("Add band")
+    it "shows an add band link" do
+      expect(rendered).to have_link(
+        "Add band",
+        href: new_admin_contract_period_framework_agreement_band_path(contract_period, framework_agreement)
+      )
     end
   end
 
