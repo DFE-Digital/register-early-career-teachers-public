@@ -225,12 +225,16 @@ maintenance-image-push:
 
 maintenance-fail-over: get-cluster-credentials
 	$(eval export CONFIG)
+	$(eval export TEMP_ROUTE)
 	./maintenance_page/scripts/failover.sh
+	$(if $(filter true,$(STOP_SERVICE)),make ci ${CONFIG} scale-app REPLICAS=0,)
 
 enable-maintenance: maintenance-image-push maintenance-fail-over
 
 disable-maintenance: get-cluster-credentials
 	$(eval export CONFIG)
+	$(eval REPLICAS=$(shell jq -r '.webapp_replicas // 1' config/terraform/application/config/${CONFIG}.tfvars.json)) make ci ${CONFIG} scale-app REPLICAS=${REPLICAS}
+	kubectl -n "$$(jq -r '.namespace' config/terraform/application/config/${CONFIG}.tfvars.json)" rollout status deployment/${SERVICE_NAME}$(if $(PR_NUMBER),-pr-$(PR_NUMBER),-${CONFIG})-web --timeout=300s
 	./maintenance_page/scripts/failback.sh
 
 ##@ Postgres upgrade commands
